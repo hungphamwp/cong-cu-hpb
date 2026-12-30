@@ -1,0 +1,29 @@
+---
+// Nút dùng chung. Có href thì ra thẻ <a>, không thì ra <button>.
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  kieu?: 'chinh' | 'phu' | 'ma' | 'sang' | 'vien-sang';
+  co?: 'vua' | 'lon';
+  href?: string;
+  icon?: string;
+  iconSau?: string;
+  day?: boolean;
+  class?: string;
+  [thuocTinh: string]: unknown;
+}
+
+const { kieu = 'chinh', co = 'vua', href, icon, iconSau, day = false, class: lop = '', ...conLai } = Astro.props;
+const The = href ? 'a' : 'button';
+// chỉ mở tab mới khi ra ngoài bộ công cụ (hmarketing.vn), link giữa các subdomain công cụ mở tại chỗ
+const ngoai = href ? /^https?:\/\/(www\.)?hmarketing\.vn(\/|$)/.test(href) : false;
+const thuocTinh = href
+  ? { href, ...(ngoai ? { target: '_blank', rel: 'noopener' } : {}) }
+  : { type: 'button' };
+---
+
+<The class:list={['nut', `nut-${kieu}`, co === 'lon' && 'nut-lon', day && 'nut-day', lop]} {...thuocTinh} {...conLai}>
+  {icon && <Icon name={icon} aria-hidden="true" />}
+  <span data-chu><slot /></span>
+  {iconSau && <Icon name={iconSau} aria-hidden="true" />}
+</The>

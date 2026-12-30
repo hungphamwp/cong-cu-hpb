@@ -1,0 +1,121 @@
+---
+// Khối "Định dạng và chất lượng xuất" dùng chung cho các công cụ ảnh.
+// Nối với script bằng ganKhoiXuat() trong src/lib/xuat-anh.ts. Mọi ô có data-luu nên ganTuDongLuu() của app tự nhớ.
+// Dùng: <KhoiXuatAnh id="xuat" dinhDang={['image/jpeg','image/png','image/webp']} macDinh="image/jpeg" chatLuong={85} coTen />
+interface Props {
+  id: string;
+  /** các định dạng cho chọn, theo thứ tự hiện. 'giu' = giữ nguyên định dạng gốc */
+  dinhDang?: string[];
+  macDinh?: string;
+  chatLuong?: number;
+  clMin?: number;
+  clMax?: number;
+  /** hiện 2 ô tiền tố, hậu tố tên file */
+  coTen?: boolean;
+  /** chữ gợi ý cho ô hậu tố, ví dụ "-da-nen" */
+  goiYHauTo?: string;
+  /** câu ghi chú riêng cho PNG */
+  ghiChuPng?: string;
+  class?: string;
+}
+const {
+  id,
+  dinhDang = ['image/jpeg', 'image/png', 'image/webp'],
+  macDinh = dinhDang[0],
+  chatLuong = 85,
+  clMin = 30,
+  clMax = 100,
+  coTen = true,
+  goiYHauTo = '',
+  ghiChuPng = 'PNG giữ nguyên từng điểm ảnh, giữ được nền trong suốt nên không có thanh chất lượng.',
+  class: lop = '',
+} = Astro.props;
+const TEN: Record<string, string> = {
+  giu: 'Giữ nguyên',
+  'image/jpeg': 'JPG',
+  'image/png': 'PNG',
+  'image/webp': 'WebP',
+  'image/avif': 'AVIF',
+};
+---
+
+<div id={id} class:list={['khoi-xuat', lop]} data-khoi-xuat>
+  <fieldset>
+    <legend class="nhan-o">Định dạng</legend>
+    <div class="chon-nhom">
+      {
+        dinhDang.map((d) => (
+          <label class="chon chon-radio">
+            <input type="radio" class="sr-only" name={`${id}-kieu`} value={d} checked={d === macDinh} data-xuat-kieu data-luu={`${id}-kieu`} />
+            {TEN[d] ?? d}
+          </label>
+        ))
+      }
+    </div>
+    {
+      dinhDang.includes('image/avif') && (
+        <p class="ghi-chu mt-2" data-xuat-khong-ho-tro="image/avif" hidden>
+          Trình duyệt này chưa xuất được AVIF nên tuỳ chọn được ẩn. Chrome, Edge và Firefox bản mới xuất được.
+        </p>
+      )
+    }
+    {
+      dinhDang.includes('image/webp') && (
+        <p class="ghi-chu mt-2" data-xuat-khong-ho-tro="image/webp" hidden>
+          Trình duyệt này chưa xuất được WebP nên tuỳ chọn được ẩn.
+        </p>
+      )
+    }
+  </fieldset>
+
+  <div data-xuat-dong-cl>
+    <label for={`${id}-cl`} class="nhan-o flex justify-between">
+      <span>Chất lượng</span><output data-xuat-so-cl for={`${id}-cl`} class="font-bold text-xanh-dam tabular-nums">{chatLuong}</output>
+    </label>
+    <input type="range" id={`${id}-cl`} class="truot" min={clMin} max={clMax} step="1" value={chatLuong} data-xuat-chat-luong data-luu={`${id}-cl`} />
+    <p class="ghi-chu flex justify-between" aria-hidden="true"><span>Nhẹ hơn</span><span>Nét hơn</span></p>
+  </div>
+  <p class="ghi-chu" data-xuat-ghi-png hidden>{ghiChuPng}</p>
+
+  {
+    coTen && (
+      <div class="o-ten">
+        <div>
+          <label for={`${id}-tien-to`} class="nhan-o">Tiền tố tên file</label>
+          <input id={`${id}-tien-to`} class="o-nhap" type="text" maxlength="40" placeholder="ví dụ shop-" autocomplete="off" spellcheck="false" data-xuat-tien-to data-luu={`${id}-tien-to`} />
+        </div>
+        <div>
+          <label for={`${id}-hau-to`} class="nhan-o">Hậu tố tên file</label>
+          <input id={`${id}-hau-to`} class="o-nhap" type="text" maxlength="40" placeholder={goiYHauTo || 'ví dụ -web'} autocomplete="off" spellcheck="false" data-xuat-hau-to data-luu={`${id}-hau-to`} />
+        </div>
+      </div>
+    )
+  }
+</div>
+
+<style>
+  .khoi-xuat {
+    display: grid;
+    gap: 1rem;
+  }
+  fieldset {
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  .chon-radio:has(input:checked) {
+    background: var(--color-xanh-nhat);
+    border-color: var(--color-xanh);
+    color: var(--color-xanh-dam);
+  }
+  .chon-radio:has(input:focus-visible) {
+    outline: 3px solid var(--color-xanh);
+    outline-offset: 2px;
+  }
+  .o-ten {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0.75rem;
+  }
+</style>

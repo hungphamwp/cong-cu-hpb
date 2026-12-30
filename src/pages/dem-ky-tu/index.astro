@@ -1,0 +1,1046 @@
+---
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+
+const gioiHan = [
+  { ma: 'meta-title', ten: 'Thẻ meta title (SEO)', toiDa: 60 },
+  { ma: 'tieu-de-youtube', ten: 'Tiêu đề YouTube', toiDa: 100 },
+  { ma: 'tieu-su-instagram', ten: 'Tiểu sử Instagram', toiDa: 150 },
+  { ma: 'meta-description', ten: 'Thẻ meta description (SEO)', toiDa: 160 },
+  { ma: 'bai-x', ten: 'Bài X (Twitter)', toiDa: 280 },
+  { ma: 'threads', ten: 'Bài Threads', toiDa: 500 },
+  { ma: 'zalo', ten: 'Tin nhắn Zalo OA', toiDa: 2000 },
+  { ma: 'mo-ta-tiktok', ten: 'Mô tả TikTok', toiDa: 2200 },
+  { ma: 'chu-thich-instagram', ten: 'Chú thích Instagram', toiDa: 2200 },
+  { ma: 'linkedin', ten: 'Bài LinkedIn', toiDa: 3000 },
+  { ma: 'mo-ta-youtube', ten: 'Mô tả YouTube', toiDa: 5000 },
+  { ma: 'facebook', ten: 'Bài Facebook', toiDa: 63206 },
+];
+const so = (n: number) => n.toLocaleString('vi-VN');
+
+const kieuChu = [
+  { ma: 'hoa', ten: 'CHỮ HOA' },
+  { ma: 'thuong', ten: 'chữ thường' },
+  { ma: 'hoa-dau-tu', ten: 'Viết Hoa Đầu Từ' },
+  { ma: 'hoa-dau-cau', ten: 'Viết hoa đầu câu' },
+  { ma: 'bo-dau', ten: 'Bỏ dấu' },
+  { ma: 'slug', ten: 'slug-cho-link' },
+];
+const kieuDon = [
+  { ma: 'tat-ca', ten: 'Dọn tất cả', icon: 'ph:sparkle' },
+  { ma: 'khoang-trang', ten: 'Gộp khoảng trắng thừa', icon: 'ph:arrows-in-line-horizontal' },
+  { ma: 'dong-trong-thua', ten: 'Bớt dòng trống thừa', icon: 'ph:rows' },
+  { ma: 'moi-dong-trong', ten: 'Xoá mọi dòng trống', icon: 'ph:list-dashes' },
+  { ma: 'noi-dong', ten: 'Nối thành 1 đoạn', icon: 'ph:text-align-justify' },
+];
+
+const buoc: [string, string, string] = [
+  'Gõ hoặc dán chữ vào ô (chữ tự lưu trên máy bạn). Xem ngay số ký tự, số từ, câu, đoạn, thời gian đọc và thời gian nói theo tốc độ bạn chỉnh.',
+  'Dùng các tab bên dưới ô chữ để đổi kiểu chữ, dọn khoảng trắng, tìm và thay. Bôi đen 1 đoạn thì chỉ đổi và đếm riêng đoạn đó.',
+  'Xem bảng giới hạn của 12 nền tảng (thêm giới hạn riêng nếu cần), mật độ từ khoá và câu quá dài. Sửa xong bấm “Sao chép” hoặc tải file .txt.',
+];
+const hoiDap = [
+  {
+    hoi: 'Dấu cách, dấu xuống dòng và emoji có tính là ký tự không?',
+    dap: 'Có. Hầu hết nền tảng như Facebook, YouTube, TikTok, X đều tính cả dấu cách và dấu xuống dòng. Công cụ hiện cả số có khoảng trắng và không khoảng trắng. Mỗi chữ có dấu như “ế” và mỗi emoji, kể cả emoji ghép màu da, được tính là 1 ký tự.',
+  },
+  {
+    hoi: 'Mật độ từ khoá được tính thế nào?',
+    dap: 'Công cụ đếm từ đơn, cụm 2 từ và cụm 3 từ lặp lại nhiều nhất, bỏ các từ dừng như “và”, “của”, “là”, “những”. Mật độ bằng số lần xuất hiện nhân số từ trong cụm, chia tổng số từ. Từ khoá chính của bài SEO thường nên ở mức 1% đến 3%, cao quá dễ bị coi là nhồi từ khoá.',
+  },
+  {
+    hoi: 'Thời gian đọc và thời gian nói khác nhau thế nào?',
+    dap: 'Thời gian đọc là đọc thầm bằng mắt, mặc định 200 từ mỗi phút. Thời gian nói là đọc thành tiếng khi quay video hay thu âm, mặc định 150 từ mỗi phút. Bạn kéo 2 thanh tốc độ cho khớp nhịp của mình, công cụ sẽ nhớ cho lần sau.',
+  },
+  {
+    hoi: 'Tiêu đề và mô tả SEO nên dài bao nhiêu? Có thêm được giới hạn khác không?',
+    dap: 'Thẻ meta title nên dưới 60 ký tự, meta description dưới 160 ký tự để Google hiện đủ. Bảng có sẵn 12 nền tảng gồm Facebook, Threads, LinkedIn, Zalo, YouTube, TikTok, Instagram, X. Cần mức khác như tin SMS 160 ký tự thì nhập tên và số ở ô “Thêm giới hạn riêng”.',
+  },
+  {
+    hoi: 'Chữ tôi dán vào có bị gửi đi đâu không?',
+    dap: 'Không. Mọi phép đếm chạy ngay trên trình duyệt. Chữ và tuỳ chọn chỉ được lưu trong bộ nhớ của trình duyệt trên máy bạn để mở lại không mất bài. Bấm “Xoá, làm bài khác” là xoá luôn bản lưu.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="dem-ky-tu"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Đếm ký tự, từ, câu online, giới hạn Facebook, TikTok, YouTube, SEO; mật độ từ khoá, đổi chữ hoa thường, bỏ dấu, tìm thay. Chữ tự lưu trên máy, miễn phí."
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-7">
+    <div class="min-w-0 lg:col-span-7">
+      <div class="mb-1.5 flex items-end justify-between gap-3">
+        <label for="o-chu" class="nhan-o mb-0!">Chữ cần đếm</label>
+        <span id="da-luu" class="ghi-chu flex items-center gap-1.5 text-[0.8125rem]!" hidden>
+          <Icon name="ph:check-circle" class="size-4 text-luc" aria-hidden="true" />Đã lưu trên máy
+        </span>
+      </div>
+      <textarea
+        id="o-chu"
+        class="o-nhap o-chu"
+        placeholder="Gõ hoặc dán chữ vào đây"
+        spellcheck="false"
+        aria-describedby="goi-y-chu"></textarea>
+      <p id="goi-y-chu" class="ghi-chu mt-2" aria-live="polite">Chưa có chữ nào. Gõ, dán chữ vào ô hoặc bấm “Dùng thử mẫu”.</p>
+      <div id="loi" class="bao-loi mt-3" role="alert" hidden>
+        <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+      </div>
+      <div class="hang-nut mt-4">
+        <Nut id="nut-mau" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+        <Nut id="nut-chep" kieu="phu" icon="ph:copy" disabled>Sao chép</Nut>
+        <Nut id="nut-txt" kieu="phu" icon="ph:file-text" disabled>Tải .txt</Nut>
+        <Nut id="nut-hoan-tac" kieu="phu" icon="ph:arrow-u-up-left" hidden>Hoàn tác</Nut>
+        <Nut id="nut-xoa" kieu="ma" icon="ph:eraser" disabled>Xoá, làm bài khác</Nut>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+      <dl class="bang-so" aria-live="off">
+        <div class="lon"><dt>Ký tự</dt><dd id="so-ky-tu">0</dd></div>
+        <div class="lon"><dt>Từ</dt><dd id="so-tu">0</dd></div>
+        <div><dt>Ký tự không tính khoảng trắng</dt><dd id="so-ky-tu-khong">0</dd></div>
+        <div><dt>Câu</dt><dd id="so-cau">0</dd></div>
+        <div><dt>Đoạn</dt><dd id="so-doan">0</dd></div>
+        <div><dt>Hashtag · emoji · link</dt><dd id="so-phu">0 · 0 · 0</dd></div>
+        <div><dt>Thời gian đọc thầm</dt><dd id="thoi-gian-doc">0 giây</dd></div>
+        <div><dt>Thời gian nói thành tiếng</dt><dd id="thoi-gian">0 giây</dd></div>
+      </dl>
+
+      <div id="dem-chon" class="dem-chon mt-3" aria-live="polite" hidden>
+        <Icon name="ph:selection" aria-hidden="true" />
+        <span>Đang bôi đen: <b id="chon-ky-tu">0</b> ký tự · <b id="chon-tu">0</b> từ</span>
+      </div>
+
+      <div class="toc-do mt-5">
+        <p class="text-sm font-bold">Tốc độ để tính thời gian</p>
+        <div class="mt-2">
+          <div class="flex items-baseline justify-between gap-3">
+            <label for="toc-do-doc" class="text-sm font-medium text-chu-phu">Đọc thầm</label>
+            <output for="toc-do-doc" id="nhan-toc-do-doc" class="text-sm font-bold tabular-nums">200 từ/phút</output>
+          </div>
+          <input id="toc-do-doc" type="range" class="truot" min="100" max="400" step="10" value="200" data-luu />
+        </div>
+        <div>
+          <div class="flex items-baseline justify-between gap-3">
+            <label for="toc-do-noi" class="text-sm font-medium text-chu-phu">Nói thành tiếng</label>
+            <output for="toc-do-noi" id="nhan-toc-do-noi" class="text-sm font-bold tabular-nums">150 từ/phút</output>
+          </div>
+          <input id="toc-do-noi" type="range" class="truot" min="80" max="250" step="5" value="150" data-luu />
+        </div>
+        <Nut id="nut-dat-lai" kieu="ma" icon="ph:arrow-counter-clockwise" class="mt-1 -ml-2">Đặt lại mặc định</Nut>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-7 lg:row-start-2">
+      <div class="khoi-tab" data-nhom-tab>
+        <div class="hang-tab" role="tablist" aria-label="Sửa chữ">
+          <button type="button" role="tab" class="tab" id="tab-kieu" aria-controls="pn-kieu" aria-selected="true">
+            <Icon name="ph:text-aa" aria-hidden="true" />Đổi kiểu chữ
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-don" aria-controls="pn-don" aria-selected="false" tabindex="-1">
+            <Icon name="ph:broom" aria-hidden="true" />Dọn khoảng trắng
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-tim" aria-controls="pn-tim" aria-selected="false" tabindex="-1">
+            <Icon name="ph:magnifying-glass" aria-hidden="true" />Tìm và thay
+          </button>
+        </div>
+        <div class="noi-dung-tab">
+          <div id="pn-kieu" role="tabpanel" aria-labelledby="tab-kieu">
+            <p class="ghi-chu mb-3">Bôi đen 1 đoạn thì chỉ đổi đoạn đó, không bôi đen thì đổi cả bài.</p>
+            <div class="luoi-3">
+              {kieuChu.map((k) => <button type="button" class="chon" data-kieu-chu={k.ma}>{k.ten}</button>)}
+            </div>
+          </div>
+          <div id="pn-don" role="tabpanel" aria-labelledby="tab-don" hidden>
+            <p class="ghi-chu mb-3">Dọn chữ dán từ Word, PDF, web: dấu cách đôi, dấu cách đầu cuối dòng, dòng trống liền nhau.</p>
+            <div class="luoi-3">
+              {
+                kieuDon.map((k) => (
+                  <button type="button" class="chon" data-don={k.ma}>
+                    <Icon name={k.icon} aria-hidden="true" />
+                    {k.ten}
+                  </button>
+                ))
+              }
+            </div>
+            <p id="ket-qua-don" class="ghi-chu mt-3 font-semibold text-chu!" aria-live="polite"></p>
+          </div>
+          <div id="pn-tim" role="tabpanel" aria-labelledby="tab-tim" hidden>
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="o-tim" class="nhan-o">Tìm</label>
+                <input id="o-tim" type="text" class="o-nhap" autocomplete="off" placeholder="Chữ cần tìm" />
+              </div>
+              <div>
+                <label for="o-thay" class="nhan-o">Thay bằng</label>
+                <input id="o-thay" type="text" class="o-nhap" autocomplete="off" placeholder="Để trống là xoá" />
+              </div>
+            </div>
+            <div class="mt-3 flex flex-wrap gap-x-5 gap-y-1">
+              <label class="hop-chon"><input type="checkbox" id="tim-hoa" data-luu /> Phân biệt hoa, thường</label>
+              <label class="hop-chon"><input type="checkbox" id="tim-nguyen-tu" data-luu /> Chỉ khớp nguyên từ</label>
+            </div>
+            <div class="mt-3 flex flex-wrap items-center gap-3">
+              <Nut id="nut-thay" icon="ph:swap" disabled>Thay tất cả</Nut>
+              <p id="so-khop" class="text-sm font-semibold text-chu-phu" aria-live="polite">Nhập chữ cần tìm</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="khoi-tab mt-8 border-t border-vien pt-7" data-nhom-tab>
+    <div class="hang-tab" role="tablist" aria-label="Phân tích">
+      <button type="button" role="tab" class="tab" id="tab-gioi-han" aria-controls="pn-gioi-han" aria-selected="true">
+        <Icon name="ph:gauge" aria-hidden="true" />Giới hạn nền tảng
+      </button>
+      <button type="button" role="tab" class="tab" id="tab-mat-do" aria-controls="pn-mat-do" aria-selected="false" tabindex="-1">
+        <Icon name="ph:chart-bar-horizontal" aria-hidden="true" />Mật độ từ khoá
+      </button>
+      <button type="button" role="tab" class="tab" id="tab-cau" aria-controls="pn-cau" aria-selected="false" tabindex="-1">
+        <Icon name="ph:ruler" aria-hidden="true" />Độ dài câu
+      </button>
+    </div>
+    <div class="noi-dung-tab">
+      <div id="pn-gioi-han" role="tabpanel" aria-labelledby="tab-gioi-han">
+        <ul id="ds-gioi-han" class="grid gap-x-10 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+          {
+            gioiHan.map((g) => (
+              <li class="gioi-han" data-gioi-han={g.toiDa}>
+                <div class="flex items-baseline justify-between gap-3">
+                  <span class="text-sm font-semibold">{g.ten}</span>
+                  <span class="dem text-sm">
+                    <span data-dang>0</span> / {so(g.toiDa)}
+                  </span>
+                </div>
+                <div class="ranh" role="progressbar" aria-label={`Mức dùng ${g.ten}`} aria-valuemin="0" aria-valuemax={g.toiDa} aria-valuenow="0">
+                  <div class="vach" data-vach />
+                </div>
+                <p class="trang-thai" data-trang-thai>Còn {so(g.toiDa)} ký tự</p>
+              </li>
+            ))
+          }
+        </ul>
+        <template id="mau-gioi-han">
+          <li class="gioi-han" data-gioi-han="0" data-rieng>
+            <div class="flex items-baseline justify-between gap-3">
+              <span class="flex min-w-0 items-center gap-1 text-sm font-semibold"><span class="truncate" data-ten></span></span>
+              <span class="dem text-sm"><span data-dang>0</span> / <span data-toi-da></span></span>
+            </div>
+            <div class="ranh" role="progressbar" aria-valuemin="0" aria-valuenow="0"><div class="vach" data-vach></div></div>
+            <div class="flex items-center justify-between gap-2">
+              <p class="trang-thai" data-trang-thai></p>
+              <button type="button" class="nut-xoa-rieng" data-xoa-rieng aria-label="Xoá giới hạn này">
+                <Icon name="ph:trash" aria-hidden="true" />
+              </button>
+            </div>
+          </li>
+        </template>
+        <form id="form-rieng" class="them-rieng mt-7">
+          <p class="nhan-o w-full">Thêm giới hạn riêng</p>
+          <input id="ten-rieng" type="text" class="o-nhap" placeholder="Tên, ví dụ: Tin SMS" maxlength="40" autocomplete="off" aria-label="Tên giới hạn riêng" />
+          <input id="so-rieng" type="number" inputmode="numeric" class="o-nhap" placeholder="Số ký tự" min="1" max="1000000" aria-label="Số ký tự tối đa" />
+          <Nut id="nut-them-rieng" kieu="phu" icon="ph:plus" type="submit">Thêm</Nut>
+        </form>
+      </div>
+
+      <div id="pn-mat-do" role="tabpanel" aria-labelledby="tab-mat-do" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <p class="ghi-chu">Mật độ = số lần × số từ trong cụm ÷ tổng số từ. Cụm trên 3% hiện màu đỏ, dễ bị coi là nhồi từ khoá.</p>
+          <label class="hop-chon"><input type="checkbox" id="bo-tu-dung" checked data-luu /> Bỏ từ dừng (và, của, là…)</label>
+        </div>
+        <p id="mat-do-rong" class="rong-nho mt-4">Chưa đủ chữ để phân tích. Dán bài viết vào ô phía trên.</p>
+        <div id="mat-do" class="mt-4 grid gap-6 md:grid-cols-3" hidden>
+          <section><h3 class="tieu-de-cot">Từ đơn</h3><ol class="bang-tu" data-mat-do="don"></ol></section>
+          <section><h3 class="tieu-de-cot">Cụm 2 từ</h3><ol class="bang-tu" data-mat-do="doi"></ol></section>
+          <section><h3 class="tieu-de-cot">Cụm 3 từ</h3><ol class="bang-tu" data-mat-do="ba"></ol></section>
+        </div>
+      </div>
+
+      <div id="pn-cau" role="tabpanel" aria-labelledby="tab-cau" hidden>
+        <dl class="bang-cau">
+          <div><dt>Độ dài câu trung bình</dt><dd id="cau-tb">0 từ</dd></div>
+          <div><dt>Câu dài nhất</dt><dd id="cau-dai-nhat">0 từ</dd></div>
+          <div><dt>Câu quá 25 từ</dt><dd id="cau-qua-dai">0</dd></div>
+        </dl>
+        <p class="ghi-chu mt-4">Câu dưới 20 từ dễ đọc nhất trên điện thoại. Câu quá 25 từ nên tách đôi.</p>
+        <ol id="ds-cau-dai" class="ds-cau-dai mt-3"></ol>
+      </div>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  .o-chu {
+    min-height: 17rem;
+    padding: 1rem 1.125rem;
+    line-height: 1.65;
+    resize: vertical;
+  }
+  .hang-nut {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  @media (max-width: 39.99rem) {
+    .hang-nut {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .hang-nut > :first-child {
+      grid-column: 1 / -1;
+    }
+    .hang-nut > :global(*) {
+      min-width: 0;
+      padding-inline: 0.75rem;
+      white-space: normal;
+    }
+  }
+  /* tab */
+  .hang-tab {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-vien);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    min-height: 46px;
+    padding: 0.5rem 0.875rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .tab :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .tab:hover {
+    color: var(--color-chu);
+  }
+  .tab[aria-selected='true'] {
+    color: var(--color-xanh-dam);
+    border-bottom-color: var(--color-xanh);
+  }
+  @media (max-width: 39.99rem) {
+    .hang-tab {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .tab {
+      flex-direction: column;
+      gap: 0.125rem;
+      padding: 0.5rem 0.25rem;
+      font-size: 0.8125rem;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+  .noi-dung-tab {
+    padding-top: 1.125rem;
+  }
+  .luoi-3 {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .luoi-3 {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .luoi-3 :global(.chon) {
+    justify-content: flex-start;
+    text-align: left;
+  }
+  .hop-chon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-chu);
+    cursor: pointer;
+  }
+  .hop-chon input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+  }
+  .bang-so {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    overflow: hidden;
+    background: var(--color-vien);
+    gap: 1px;
+  }
+  .bang-so > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-nen);
+    min-width: 0;
+  }
+  .bang-so dt {
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.35;
+    color: var(--color-chu-phu);
+  }
+  .bang-so dd {
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .bang-so .lon {
+    background: #fff;
+    padding-block: 1.25rem;
+  }
+  .bang-so .lon dd {
+    font-size: 2.75rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+  }
+  .bang-so .lon dt {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-chu);
+  }
+  .dem-chon {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0.5rem 0.875rem;
+    background: var(--color-xanh-nhat);
+    border-radius: var(--radius-nut);
+    font-size: 0.875rem;
+    color: var(--color-xanh-dam);
+  }
+  .dem-chon :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .toc-do {
+    padding: 1rem 1rem 0.5rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+  }
+  .gioi-han .dem {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .gioi-han .ranh {
+    height: 6px;
+    margin-top: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-vien);
+    overflow: hidden;
+  }
+  .gioi-han .vach {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-xanh);
+    transition: width 0.15s ease, background-color 0.15s ease;
+  }
+  .gioi-han .trang-thai {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .gioi-han[data-vuot] .vach {
+    background: var(--color-do);
+  }
+  .gioi-han[data-vuot] .trang-thai,
+  .gioi-han[data-vuot] .dem [data-dang] {
+    color: var(--color-do);
+    font-weight: 700;
+  }
+  .gioi-han[data-rieng] .trang-thai {
+    margin-top: 0;
+  }
+  .nut-xoa-rieng {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    margin-right: -0.625rem;
+    border-radius: var(--radius-nut);
+    color: var(--color-chu-phu);
+  }
+  .nut-xoa-rieng:hover {
+    background: var(--color-do-nhat);
+    color: var(--color-do);
+  }
+  .nut-xoa-rieng :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .them-rieng {
+    display: grid;
+    grid-template-columns: 1fr 8rem;
+    gap: 0.5rem;
+    max-width: 36rem;
+  }
+  .them-rieng > p {
+    grid-column: 1 / -1;
+    margin-bottom: 0;
+  }
+  .them-rieng :global(.nut) {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 40rem) {
+    .them-rieng {
+      grid-template-columns: 1fr 8rem auto;
+    }
+    .them-rieng :global(.nut) {
+      grid-column: auto;
+    }
+  }
+  .rong-nho {
+    padding: 1.25rem;
+    background: var(--color-nen);
+    border-radius: var(--radius-nut);
+    font-size: 0.9375rem;
+    color: var(--color-chu-phu);
+  }
+  .tieu-de-cot {
+    padding-bottom: 0.5rem;
+    border-bottom: 2px solid var(--color-chu);
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .bang-tu {
+    counter-reset: so-thu-tu;
+  }
+  .bang-tu :global(li) {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-vien);
+    font-size: 0.9375rem;
+    counter-increment: so-thu-tu;
+  }
+  .bang-tu :global(li)::before {
+    content: counter(so-thu-tu);
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: #8a90ab;
+  }
+  .bang-tu :global(.cum) {
+    font-weight: 600;
+    overflow-wrap: anywhere;
+  }
+  .bang-tu :global(.lan) {
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .bang-tu :global(.pt) {
+    min-width: 3.25rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+  }
+  .bang-tu :global(.pt[data-cao]) {
+    color: var(--color-do);
+  }
+  .bang-tu :global(.thanh) {
+    position: absolute;
+    left: 2.125rem;
+    bottom: -1px;
+    height: 2px;
+    background: var(--color-tim);
+  }
+  .bang-tu :global(.rong) {
+    display: block;
+    padding: 0.75rem 0;
+    font-size: 0.875rem;
+    color: var(--color-chu-phu);
+  }
+  .bang-tu :global(.rong)::before {
+    content: none;
+  }
+  .bang-cau {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--color-vien);
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    overflow: hidden;
+  }
+  .bang-cau > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.875rem 1rem;
+    background: var(--color-nen);
+  }
+  .bang-cau dt {
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .bang-cau dd {
+    font-size: 1.375rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .bang-cau dd[data-canh-bao] {
+    color: var(--color-do);
+  }
+  .ds-cau-dai :global(li) {
+    padding: 0.75rem 0;
+    border-top: 1px solid var(--color-vien);
+    font-size: 0.9375rem;
+    line-height: 1.6;
+  }
+  .ds-cau-dai :global(.so-tu) {
+    display: inline-block;
+    margin-right: 0.5rem;
+    padding: 0 0.5rem;
+    border-radius: 6px;
+    background: var(--color-do-nhat);
+    color: #8f0b20;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  import { lay, baoLoi, nhayChu } from '../../lib/giao-dien';
+  import { so } from '../../lib/chu';
+  import { taiBlob } from '../../lib/tai-ve';
+  import { ganTuDongLuu, napTuyChon, luuTuyChon, xoaTuyChon } from '../../lib/luu-tuy-chon';
+  import {
+    demKyTu,
+    demTu,
+    demCau,
+    demDoan,
+    demHashtag,
+    demEmoji,
+    demLink,
+    thoiGian,
+    matDoTuKhoa,
+    phanTichCau,
+    doiKieuChu,
+    donKhoangTrang,
+    taoMauTim,
+    demKhop,
+    thayTatCa,
+    taoSlug,
+    type KieuChu,
+    type KieuDon,
+    type MucTuKhoa,
+  } from '../../lib/dem-chu';
+
+  const APP = 'dem-ky-tu';
+  const KHOA_CHU = 'dem-ky-tu-chu';
+  const KHOA_RIENG = 'dem-ky-tu-rieng';
+  const CHU_MAU = `5 mẹo viết tiêu đề video khiến người xem phải dừng lại ngay trong 3 giây đầu
+
+Tiêu đề hay không cần dài. Hãy thử đặt 1 câu hỏi, đưa ra 1 con số cụ thể hoặc hứa 1 kết quả rõ ràng! Tiêu đề video ngắn gọn giúp người xem hiểu ngay video nói về điều gì.
+
+Mẹo viết tiêu đề video: đặt từ khoá chính ở đầu, dùng số, và đừng hứa điều video không có, vì người xem bỏ đi sớm thì nền tảng sẽ ít đề xuất video của bạn hơn cho những người khác trong những ngày tiếp theo. #tieude #video`;
+
+  const o = lay<HTMLTextAreaElement>('#o-chu');
+  const goiY = lay('#goi-y-chu');
+  const loi = lay('#loi');
+  const daLuu = lay('#da-luu');
+  const nutChep = lay<HTMLButtonElement>('#nut-chep');
+  const nutXoa = lay<HTMLButtonElement>('#nut-xoa');
+  const nutTxt = lay<HTMLButtonElement>('#nut-txt');
+  const nutHoanTac = lay<HTMLButtonElement>('#nut-hoan-tac');
+  const tocDoDoc = lay<HTMLInputElement>('#toc-do-doc');
+  const tocDoNoi = lay<HTMLInputElement>('#toc-do-noi');
+  const boTuDung = lay<HTMLInputElement>('#bo-tu-dung');
+  const oTim = lay<HTMLInputElement>('#o-tim');
+  const oThay = lay<HTMLInputElement>('#o-thay');
+  const timHoa = lay<HTMLInputElement>('#tim-hoa');
+  const timNguyenTu = lay<HTMLInputElement>('#tim-nguyen-tu');
+  const nutThay = lay<HTMLButtonElement>('#nut-thay');
+  const soKhop = lay('#so-khop');
+  const dsGioiHan = lay('#ds-gioi-han');
+  const fmt1 = (n: number) => n.toLocaleString('vi-VN', { maximumFractionDigits: 1 });
+
+  // ---------- Tab ----------
+  document.querySelectorAll<HTMLElement>('[data-nhom-tab]').forEach((nhom) => {
+    const tabs = Array.from(nhom.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] [role="tab"]'));
+    const chon = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const la = x === t;
+        x.setAttribute('aria-selected', String(la));
+        x.tabIndex = la ? 0 : -1;
+        lay(`#${x.getAttribute('aria-controls')}`).hidden = !la;
+      });
+      if (focus) t.focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        chon(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+
+  // ---------- Giới hạn riêng ----------
+  type Rieng = { ten: string; toiDa: number };
+  let rieng: Rieng[] = (napTuyChon(KHOA_RIENG, { ds: [] as Rieng[] }).ds ?? []).filter(
+    (r) => r && typeof r.ten === 'string' && Number.isFinite(r.toiDa) && r.toiDa > 0,
+  );
+  const mauRieng = lay<HTMLTemplateElement>('#mau-gioi-han');
+  function veRieng() {
+    dsGioiHan.querySelectorAll('[data-rieng]').forEach((e) => e.remove());
+    rieng.forEach((r, i) => {
+      const li = mauRieng.content.firstElementChild!.cloneNode(true) as HTMLElement;
+      li.dataset.gioiHan = String(r.toiDa);
+      lay('[data-ten]', li).textContent = r.ten;
+      lay('[data-toi-da]', li).textContent = so(r.toiDa);
+      const thanh = lay('[role="progressbar"]', li);
+      thanh.setAttribute('aria-label', `Mức dùng ${r.ten}`);
+      thanh.setAttribute('aria-valuemax', String(r.toiDa));
+      lay('[data-xoa-rieng]', li).addEventListener('click', () => {
+        rieng.splice(i, 1);
+        luuTuyChon(KHOA_RIENG, { ds: rieng });
+        veRieng();
+        dem();
+      });
+      dsGioiHan.append(li);
+    });
+  }
+  lay<HTMLFormElement>('#form-rieng').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const ten = lay<HTMLInputElement>('#ten-rieng');
+    const soO = lay<HTMLInputElement>('#so-rieng');
+    const n = Math.round(Number(soO.value));
+    if (!ten.value.trim() || !(n > 0)) {
+      baoLoi(loi, 'Nhập tên và số ký tự tối đa (lớn hơn 0) để thêm giới hạn riêng.');
+      (ten.value.trim() ? soO : ten).focus();
+      return;
+    }
+    rieng.push({ ten: ten.value.trim().slice(0, 40), toiDa: Math.min(n, 1_000_000) });
+    luuTuyChon(KHOA_RIENG, { ds: rieng });
+    ten.value = soO.value = '';
+    baoLoi(loi, null);
+    veRieng();
+    dem();
+  });
+
+  // ---------- Đếm ----------
+  function veBangTu(el: HTMLElement, ds: MucTuKhoa[]) {
+    el.replaceChildren();
+    if (!ds.length) {
+      const li = document.createElement('li');
+      li.className = 'rong';
+      li.textContent = 'Chưa có cụm nào lặp từ 2 lần';
+      el.append(li);
+      return;
+    }
+    const max = ds[0].phanTram || 1;
+    for (const m of ds) {
+      const li = document.createElement('li');
+      const cum = document.createElement('span');
+      cum.className = 'cum';
+      cum.textContent = m.cum;
+      const lan = document.createElement('span');
+      lan.className = 'lan';
+      lan.textContent = `${so(m.lan)} lần`;
+      const pt = document.createElement('span');
+      pt.className = 'pt';
+      pt.textContent = `${fmt1(m.phanTram)}%`;
+      if (m.phanTram > 3 && el.dataset.matDo !== 'don') pt.dataset.cao = '';
+      const thanh = document.createElement('span');
+      thanh.className = 'thanh';
+      thanh.style.width = `calc((100% - 2.125rem) * ${m.phanTram / max})`;
+      li.append(cum, lan, pt, thanh);
+      el.append(li);
+    }
+  }
+
+  function phanTich(chu: string) {
+    const md = matDoTuKhoa(chu, boTuDung.checked);
+    const du = md.tongTu >= 3;
+    lay('#mat-do').hidden = !du;
+    lay('#mat-do-rong').hidden = du;
+    if (du) {
+      veBangTu(lay('[data-mat-do="don"]'), md.don);
+      veBangTu(lay('[data-mat-do="doi"]'), md.doi);
+      veBangTu(lay('[data-mat-do="ba"]'), md.ba);
+    }
+    const pc = phanTichCau(chu);
+    lay('#cau-tb').textContent = `${fmt1(pc.trungBinh)} từ`;
+    lay('#cau-dai-nhat').textContent = `${so(pc.dai?.tu ?? 0)} từ`;
+    const qd = lay('#cau-qua-dai');
+    qd.textContent = so(pc.quaDai.length);
+    qd.toggleAttribute('data-canh-bao', pc.quaDai.length > 0);
+    lay('#cau-dai-nhat').toggleAttribute('data-canh-bao', (pc.dai?.tu ?? 0) > 25);
+    const ds = lay('#ds-cau-dai');
+    ds.replaceChildren();
+    for (const c of pc.quaDai.slice(0, 20)) {
+      const li = document.createElement('li');
+      const b = document.createElement('span');
+      b.className = 'so-tu';
+      b.textContent = `${c.tu} từ`;
+      li.append(b, document.createTextNode(c.cau));
+      ds.append(li);
+    }
+  }
+
+  let henPhanTich = 0;
+  function dem() {
+    const chu = o.value;
+    const kyTu = demKyTu(chu);
+    const tu = demTu(chu);
+    lay('#so-ky-tu').textContent = so(kyTu);
+    lay('#so-ky-tu-khong').textContent = so(demKyTu(chu.replace(/\s/g, '')));
+    lay('#so-tu').textContent = so(tu);
+    lay('#so-cau').textContent = so(demCau(chu));
+    lay('#so-doan').textContent = so(demDoan(chu));
+    lay('#so-phu').textContent = `${so(demHashtag(chu))} · ${so(demEmoji(chu))} · ${so(demLink(chu))}`;
+    lay('#thoi-gian-doc').textContent = thoiGian(tu, Number(tocDoDoc.value));
+    lay('#thoi-gian').textContent = thoiGian(tu, Number(tocDoNoi.value));
+
+    document.querySelectorAll<HTMLElement>('[data-gioi-han]').forEach((g) => {
+      const toiDa = Number(g.dataset.gioiHan);
+      const vuot = kyTu > toiDa;
+      g.toggleAttribute('data-vuot', vuot);
+      lay('[data-dang]', g).textContent = so(kyTu);
+      lay('[data-vach]', g).style.width = `${Math.min(100, (kyTu / toiDa) * 100)}%`;
+      lay('[role="progressbar"]', g).setAttribute('aria-valuenow', String(Math.min(kyTu, toiDa)));
+      lay('[data-trang-thai]', g).textContent = vuot
+        ? `Vượt ${so(kyTu - toiDa)} ký tự`
+        : kyTu === toiDa
+          ? 'Vừa đúng giới hạn'
+          : `Còn ${so(toiDa - kyTu)} ký tự`;
+    });
+
+    const rong = kyTu === 0;
+    nutChep.disabled = nutXoa.disabled = nutTxt.disabled = rong;
+    goiY.textContent = rong
+      ? 'Chưa có chữ nào. Gõ, dán chữ vào ô hoặc bấm “Dùng thử mẫu”.'
+      : 'Số liệu đổi ngay khi bạn gõ. Chữ chỉ lưu trên máy bạn.';
+    capNhatTim();
+    demChon();
+    clearTimeout(henPhanTich);
+    if (chu.length < 20000) phanTich(chu);
+    else henPhanTich = window.setTimeout(() => phanTich(o.value), 250);
+  }
+
+  // ---------- Lưu chữ ----------
+  let henLuu = 0;
+  function luuChu() {
+    clearTimeout(henLuu);
+    henLuu = window.setTimeout(() => {
+      if (o.value) luuTuyChon(KHOA_CHU, { chu: o.value });
+      else xoaTuyChon(KHOA_CHU);
+      daLuu.hidden = !o.value;
+    }, 400);
+  }
+
+  // ---------- Đếm phần bôi đen ----------
+  function demChon() {
+    const a = o.selectionStart ?? 0;
+    const b = o.selectionEnd ?? 0;
+    const khung = lay('#dem-chon');
+    if (document.activeElement !== o && !khung.hidden && a === b) {
+      khung.hidden = true;
+      return;
+    }
+    if (a === b) {
+      khung.hidden = true;
+      return;
+    }
+    const phan = o.value.slice(a, b);
+    lay('#chon-ky-tu').textContent = so(demKyTu(phan));
+    lay('#chon-tu').textContent = so(demTu(phan));
+    khung.hidden = false;
+  }
+  document.addEventListener('selectionchange', () => {
+    if (document.activeElement === o) demChon();
+  });
+  o.addEventListener('select', demChon);
+  o.addEventListener('keyup', demChon);
+  o.addEventListener('mouseup', demChon);
+
+  // ---------- Sửa chữ có hoàn tác ----------
+  const lichSu: { chu: string; a: number; b: number }[] = [];
+  function datChu(chuMoi: string, chon?: [number, number]) {
+    if (chuMoi === o.value) return false;
+    lichSu.push({ chu: o.value, a: o.selectionStart, b: o.selectionEnd });
+    if (lichSu.length > 30) lichSu.shift();
+    o.value = chuMoi;
+    if (chon) o.setSelectionRange(chon[0], chon[1]);
+    nutHoanTac.hidden = false;
+    dem();
+    luuChu();
+    return true;
+  }
+  nutHoanTac.addEventListener('click', () => {
+    const cu = lichSu.pop();
+    if (!cu) return;
+    o.value = cu.chu;
+    o.setSelectionRange(cu.a, cu.b);
+    nutHoanTac.hidden = !lichSu.length;
+    dem();
+    luuChu();
+  });
+  o.addEventListener('input', () => {
+    // gõ tay thì hoàn tác của trình duyệt (Ctrl + Z) lo, bỏ lịch sử của công cụ cho khỏi lẫn
+    lichSu.length = 0;
+    nutHoanTac.hidden = true;
+  });
+
+  document.querySelectorAll<HTMLButtonElement>('[data-kieu-chu]').forEach((nut) =>
+    nut.addEventListener('click', () => {
+      if (!o.value) {
+        baoLoi(loi, 'Ô chữ đang trống. Gõ hoặc dán chữ vào trước nhé.');
+        return;
+      }
+      baoLoi(loi, null);
+      const kieu = nut.dataset.kieuChu as KieuChu;
+      const a = o.selectionStart;
+      const b = o.selectionEnd;
+      if (a !== b) {
+        const moi = doiKieuChu(o.value.slice(a, b), kieu);
+        datChu(o.value.slice(0, a) + moi + o.value.slice(b), [a, a + moi.length]);
+      } else {
+        datChu(doiKieuChu(o.value, kieu));
+      }
+      nhayChu(nut, 'Đã đổi', 900);
+    }),
+  );
+
+  document.querySelectorAll<HTMLButtonElement>('[data-don]').forEach((nut) =>
+    nut.addEventListener('click', () => {
+      const kq = lay('#ket-qua-don');
+      if (!o.value) {
+        kq.textContent = 'Ô chữ đang trống.';
+        return;
+      }
+      const truoc = demKyTu(o.value);
+      const doi = datChu(donKhoangTrang(o.value, nut.dataset.don as KieuDon));
+      const bot = truoc - demKyTu(o.value);
+      kq.textContent = doi ? `Đã bớt ${so(Math.max(0, bot))} ký tự thừa.` : 'Chữ đã gọn, không có gì để dọn.';
+    }),
+  );
+
+  // ---------- Tìm và thay ----------
+  function capNhatTim() {
+    const re = taoMauTim(oTim.value, timHoa.checked, timNguyenTu.checked);
+    const n = demKhop(o.value, re);
+    nutThay.disabled = !n;
+    soKhop.textContent = !oTim.value ? 'Nhập chữ cần tìm' : n ? `Tìm thấy ${so(n)} chỗ` : 'Không thấy chỗ nào';
+  }
+  [oTim, timHoa, timNguyenTu].forEach((e) => e.addEventListener('input', capNhatTim));
+  [timHoa, timNguyenTu].forEach((e) => e.addEventListener('change', capNhatTim));
+  oTim.addEventListener('keydown', (e) => e.key === 'Enter' && nutThay.click());
+  oThay.addEventListener('keydown', (e) => e.key === 'Enter' && nutThay.click());
+  nutThay.addEventListener('click', () => {
+    const re = taoMauTim(oTim.value, timHoa.checked, timNguyenTu.checked);
+    const { ket, so: n } = thayTatCa(o.value, re, oThay.value);
+    if (!n) return;
+    datChu(ket);
+    soKhop.textContent = `Đã thay ${so(n)} chỗ`;
+    nutThay.disabled = true;
+  });
+
+  // ---------- Tốc độ, tuỳ chọn ----------
+  const nhanToc = () => {
+    lay('#nhan-toc-do-doc').textContent = `${tocDoDoc.value} từ/phút`;
+    lay('#nhan-toc-do-noi').textContent = `${tocDoNoi.value} từ/phút`;
+  };
+  [tocDoDoc, tocDoNoi].forEach((e) =>
+    e.addEventListener('input', () => {
+      nhanToc();
+      dem();
+    }),
+  );
+  boTuDung.addEventListener('change', () => phanTich(o.value));
+
+  const cacOLuu = Array.from(document.querySelectorAll<HTMLInputElement>('[data-luu]'));
+  const macDinh = new Map(cacOLuu.map((e) => [e, e.type === 'checkbox' ? e.checked : e.value] as const));
+  ganTuDongLuu(APP);
+  lay('#nut-dat-lai').addEventListener('click', (e) => {
+    xoaTuyChon(APP);
+    for (const [el, v] of macDinh) {
+      if (typeof v === 'boolean') el.checked = v;
+      else el.value = v;
+    }
+    nhanToc();
+    dem();
+    xoaTuyChon(APP);
+    nhayChu(e.currentTarget as HTMLElement, 'Đã đặt lại');
+  });
+
+  // ---------- Nút chính ----------
+  o.addEventListener('input', () => {
+    dem();
+    luuChu();
+  });
+  lay('#nut-mau').addEventListener('click', () => {
+    datChu(CHU_MAU);
+    o.focus();
+    o.setSelectionRange(0, 0);
+  });
+  nutXoa.addEventListener('click', () => {
+    datChu('');
+    o.focus();
+  });
+  nutChep.addEventListener('click', async () => {
+    try {
+      await navigator.clipboard.writeText(o.value);
+      nhayChu(nutChep, 'Đã sao chép');
+    } catch {
+      o.select();
+      const duoc = document.execCommand?.('copy');
+      if (duoc) nhayChu(nutChep, 'Đã sao chép');
+      else baoLoi(loi, 'Trình duyệt không cho sao chép tự động. Bạn bôi đen chữ rồi bấm Ctrl + C (hoặc Cmd + C) giúp nhé.');
+    }
+  });
+  nutTxt.addEventListener('click', () => {
+    const ten = taoSlug(o.value.trim().split(/\s+/).slice(0, 6).join(' ')) || 'van-ban';
+    taiBlob(new Blob([o.value.replace(/\r?\n/g, '\r\n')], { type: 'text/plain;charset=utf-8' }), `${ten}.txt`);
+  });
+
+  // nạp lại chữ đã lưu
+  const daCo = napTuyChon(KHOA_CHU, { chu: '' }).chu;
+  if (daCo) {
+    o.value = daCo;
+    daLuu.hidden = false;
+  }
+  veRieng();
+  nhanToc();
+  dem();
+</script>

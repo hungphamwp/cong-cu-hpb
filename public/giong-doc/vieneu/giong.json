@@ -1,0 +1,1409 @@
+{
+ "macDinh": "hai-dang",
+ "ds": [
+  {
+   "ma": "truc-ly",
+   "ten": "Trúc Ly",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên",
+   "noiBat": 1
+  },
+  {
+   "ma": "adam-bua",
+   "ten": "Hoàng Nam",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên",
+   "noiBat": 2
+  },
+  {
+   "ma": "thien-minh",
+   "ten": "Thiện Minh",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "bac",
+   "phongCach": "Kể chuyện",
+   "noiBat": 3
+  },
+  {
+   "ma": "mai-anh",
+   "ten": "Mai Anh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tin tức",
+   "noiBat": 4
+  },
+  {
+   "ma": "hai-dang",
+   "ten": "Hải Đăng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên",
+   "noiBat": 5
+  },
+  {
+   "ma": "thuy-dung",
+   "ten": "Thùy Dung",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Tin tức",
+   "noiBat": 6
+  },
+  {
+   "ma": "thien-tam-duc",
+   "ten": "Thiền Tâm Đức",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "bac",
+   "phongCach": "Kể chuyện",
+   "noiBat": 7
+  },
+  {
+   "ma": "ngoc-huyen",
+   "ten": "Ngọc Huyền",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên",
+   "noiBat": 8
+  },
+  {
+   "ma": "quang-son",
+   "ten": "Quang Sơn",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "trung",
+   "phongCach": "Tự nhiên",
+   "noiBat": 9
+  },
+  {
+   "ma": "ngoc-tran",
+   "ten": "Ngọc Trân",
+   "gioi": "nu",
+   "tuoi": "trung-nien",
+   "mien": "trung",
+   "phongCach": "Tự nhiên",
+   "noiBat": 10
+  },
+  {
+   "ma": "minh-duc",
+   "ten": "Minh Đức",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tin tức"
+  },
+  {
+   "ma": "pham-tuyen",
+   "ten": "Gia Tuyên",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "bac",
+   "phongCach": "Tự nhiên"
+  },
+  {
+   "ma": "thai-son",
+   "ten": "Thái Sơn",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Kể chuyện"
+  },
+  {
+   "ma": "xuan-vinh",
+   "ten": "Xuân Vĩnh",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "bac",
+   "phongCach": "Tự nhiên"
+  },
+  {
+   "ma": "thanh-binh",
+   "ten": "Thanh Bình",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Kể chuyện"
+  },
+  {
+   "ma": "ngoc-linh",
+   "ten": "Ngọc Linh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Kể chuyện"
+  },
+  {
+   "ma": "doan-trang",
+   "ten": "Đoan Trang",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên"
+  },
+  {
+   "ma": "thuc-doan",
+   "ten": "Thục Đoan",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Kể chuyện"
+  },
+  {
+   "ma": "minh-triet",
+   "ten": "Minh Triết",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Tin tức"
+  },
+  {
+   "ma": "my-duyen",
+   "ten": "Mỹ Duyên",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Đọc truyện"
+  },
+  {
+   "ma": "quynh-anh",
+   "ten": "Quỳnh Anh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Đọc truyện"
+  },
+  {
+   "ma": "duc-tri",
+   "ten": "Đức Trí",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "nam",
+   "phongCach": "Đọc truyện"
+  },
+  {
+   "ma": "kim-thanh",
+   "ten": "Kim Thanh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "nam",
+   "phongCach": "Đọc truyện"
+  },
+  {
+   "ma": "adam",
+   "ten": "Adam",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "nam",
+   "phongCach": "Tự nhiên"
+  },
+  {
+   "ma": "quoc-tuan",
+   "ten": "Quốc Tuấn",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên"
+  },
+  {
+   "ma": "nhat-tan",
+   "ten": "Nhật Tân",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 14
+  },
+  {
+   "ma": "hoang-hiep",
+   "ten": "Hoàng Hiệp",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hoai-thuong",
+   "ten": "Hoài Thương",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huong-thao",
+   "ten": "Hương Thảo",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-khang",
+   "ten": "Minh Khang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "khai-hoan",
+   "ten": "Khải Hoàn",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thien-an",
+   "ten": "Thiên Ân",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "viet-thanh",
+   "ten": "Viết Thanh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "truong-an",
+   "ten": "Trường An",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "van-thanh",
+   "ten": "Văn Thành",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "bac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hieu-nghia",
+   "ten": "Hiếu Nghĩa",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "chan-hung",
+   "ten": "Chấn Hưng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thao-nguyen",
+   "ten": "Thảo Nguyên",
+   "gioi": "nu",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "van-binh",
+   "ten": "Văn Bình",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tuyet-nhung",
+   "ten": "Tuyết Nhung",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nhat-quang",
+   "ten": "Nhật Quang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "bao-duy",
+   "ten": "Bảo Duy",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "gia-bao",
+   "ten": "Gia Bảo",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-tam",
+   "ten": "Minh Tâm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tuan-kiet",
+   "ten": "Tuấn Kiệt",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tung-lam",
+   "ten": "Tùng Lâm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "khac-trung",
+   "ten": "Khắc Trung",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "mau-lam",
+   "ten": "Mậu Lâm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "duy-hoa",
+   "ten": "Duy Hòa",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "diep-chi",
+   "ten": "Diệp Chi",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "bao-chau",
+   "ten": "Bảo Châu",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "moc-mien",
+   "ten": "Mộc Miên",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-loc",
+   "ten": "Minh Lộc",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "cao-sang",
+   "ten": "Cao Sang",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ngoc-ha",
+   "ten": "Ngọc Hà",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "viet-hoang",
+   "ten": "Việt Hoàng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-cong",
+   "ten": "Thành Công",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ngoc-hai",
+   "ten": "Ngọc Hải",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ky-nam",
+   "ten": "Kỳ Nam",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "trong-khang",
+   "ten": "Trọng Khang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "anh-khoa",
+   "ten": "Anh Khoa",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-liem",
+   "ten": "Thanh Liêm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nguyen-khoi",
+   "ten": "Nguyên Khôi",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hoai-nam",
+   "ten": "Hoài Nam",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hai-phong",
+   "ten": "Hải Phong",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "quynh-nhu",
+   "ten": "Quỳnh Như",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "gia-linh",
+   "ten": "Gia Linh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 11
+  },
+  {
+   "ma": "cong-danh",
+   "ten": "Công Danh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "uyen-nhi",
+   "ten": "Uyển Nhi",
+   "gioi": "nu",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 13
+  },
+  {
+   "ma": "duc-thang",
+   "ten": "Đức Thắng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nhat-hao",
+   "ten": "Nhật Hào",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 12
+  },
+  {
+   "ma": "quang-dinh",
+   "ten": "Quang Định",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "bao-nhu",
+   "ten": "Bảo Như",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "phuc-lam",
+   "ten": "Phúc Lâm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nhat-minh",
+   "ten": "Nhật Minh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "phong-vu",
+   "ten": "Phong Vũ",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-hieu",
+   "ten": "Minh Hiếu",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-dat",
+   "ten": "Thành Đạt",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "quoc-hung",
+   "ten": "Quốc Hưng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "cam-tu",
+   "ten": "Cẩm Tú",
+   "gioi": "nu",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "vu-hao",
+   "ten": "Vũ Hào",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hai-nam",
+   "ten": "Hải Nam",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "kim-long",
+   "ten": "Kim Long",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "phuoc-an",
+   "ten": "Phước An",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "kien-van",
+   "ten": "Kiến Văn",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "the-vinh",
+   "ten": "Thế Vinh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "vinh-phuc",
+   "ten": "Vĩnh Phúc",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "quoc-viet",
+   "ten": "Quốc Việt",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-hoa",
+   "ten": "Hữu Hòa",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thuy-van",
+   "ten": "Thùy Vân",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "xuan-phong",
+   "ten": "Xuân Phong",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tu-anh",
+   "ten": "Tú Anh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 15
+  },
+  {
+   "ma": "ngoc-thach",
+   "ten": "Ngọc Thạch",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huy-hoang",
+   "ten": "Huy Hoàng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thuan-phat",
+   "ten": "Thuận Phát",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-dong",
+   "ten": "Hữu Đông",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "to-uyen",
+   "ten": "Tố Uyên",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "van-khai",
+   "ten": "Văn Khải",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "duc-khiem",
+   "ten": "Đức Khiêm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-nghia",
+   "ten": "Hữu Nghĩa",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "quang-vu",
+   "ten": "Quang Vũ",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "manh-hung",
+   "ten": "Mạnh Hùng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-thien",
+   "ten": "Hữu Thiện",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huyen-trang",
+   "ten": "Huyền Trang",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ngoc-diep",
+   "ten": "Ngọc Diệp",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "khanh-duy",
+   "ten": "Khánh Duy",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "duc-luong",
+   "ten": "Đức Lương",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hoang-quan",
+   "ten": "Hoàng Quân",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ha-my",
+   "ten": "Hà My",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-ha",
+   "ten": "Minh Hà",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "van-loi",
+   "ten": "Văn Lợi",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "lam-phong",
+   "ten": "Lâm Phong",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tai-duc",
+   "ten": "Tài Đức",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dinh-nguyen",
+   "ten": "Đình Nguyên",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "vy-lan",
+   "ten": "Vy Lan",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thinh-phat",
+   "ten": "Thịnh Phát",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "loc-binh",
+   "ten": "Lộc Bình",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thien-tam",
+   "ten": "Thiện Tâm",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hoang-long",
+   "ten": "Hoàng Long",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tan-luc",
+   "ten": "Tấn Lực",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-tam",
+   "ten": "Thanh Tâm",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "gia-huy",
+   "ten": "Gia Huy",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dinh-phong",
+   "ten": "Đình Phong",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "trung-kien",
+   "ten": "Trung Kiên",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dong-hai",
+   "ten": "Đông Hải",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "vinh-khang",
+   "ten": "Vĩnh Khang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "bao-khanh",
+   "ten": "Bảo Khánh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "quang-khai",
+   "ten": "Quang Khải",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "van-sang",
+   "ten": "Văn Sang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "mai-lan",
+   "ten": "Mai Lan",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dinh-khoi",
+   "ten": "Đình Khôi",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "kim-lien",
+   "ten": "Kim Liên",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hoang-phuc",
+   "ten": "Hoàng Phúc",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-tri",
+   "ten": "Hữu Trí",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "duy-tan",
+   "ten": "Duy Tân",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dinh-lam",
+   "ten": "Đình Lâm",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-phong",
+   "ten": "Thanh Phong",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ba-thinh",
+   "ten": "Bá Thịnh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "gia-minh",
+   "ten": "Gia Minh",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "nam",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "an-khang",
+   "ten": "An Khang",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "uyen-phuong",
+   "ten": "Uyên Phương",
+   "gioi": "nu",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-bao",
+   "ten": "Thanh Bảo",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "huu-tai",
+   "ten": "Hữu Tài",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "gia-khanh",
+   "ten": "Gia Khánh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "ngoc-lam",
+   "ten": "Ngọc Lâm",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nhan-hau",
+   "ten": "Nhân Hậu",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "thanh-xuan",
+   "ten": "Thanh Xuân",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "tri-dung",
+   "ten": "Trí Dũng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "dac-loc",
+   "ten": "Đắc Lộc",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hong-phuc",
+   "ten": "Hồng Phúc",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "si-hoang",
+   "ten": "Sĩ Hoàng",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "khoi-nguyen",
+   "ten": "Khôi Nguyên",
+   "gioi": "nam",
+   "tuoi": "trung-nien",
+   "mien": "trung",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "nguyet-anh",
+   "ten": "Nguyệt Ánh",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "bao-ngoc",
+   "ten": "Bảo Ngọc",
+   "gioi": "nu",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "hung-thinh",
+   "ten": "Hưng Thịnh",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "trung-tin",
+   "ten": "Trung Tín",
+   "gioi": "nam",
+   "tuoi": "tre",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv"
+  },
+  {
+   "ma": "minh-thong",
+   "ten": "Minh Thông",
+   "gioi": "nam",
+   "tuoi": "lon-tuoi",
+   "mien": "khac",
+   "phongCach": "Tự nhiên",
+   "nguon": "cv",
+   "noiBat": 16
+  }
+ ]
+}

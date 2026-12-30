@@ -1,0 +1,44 @@
+{
+  "name": "cong-cu-hpb",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview --port 4388",
+    "kiem-tra": "node kiem-tra.mjs",
+    "kiem": "node kiem-tat-ca.mjs",
+    "build:web": "PUBLIC_CHE_DO_TEN_MIEN=subdomain astro build"
+  },
+  "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
+    "@breezystack/lamejs": "^1.2.7",
+    "@ffmpeg/ffmpeg": "^0.12.15",
+    "@ffmpeg/util": "^0.12.2",
+    "@fontsource-variable/dancing-script": "^5.3.1",
+    "@fontsource-variable/lora": "^5.3.1",
+    "@fontsource-variable/merriweather": "^5.3.1",
+    "@fontsource-variable/montserrat": "^5.3.1",
+    "@fontsource-variable/playfair-display": "^5.3.1",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "@fontsource/pacifico": "^5.3.1",
+    "@huggingface/tokenizers": "^0.2.0",
+    "@huggingface/transformers": "^4.3.2",
+    "@iconify-json/ph": "^1.2.2",
+    "@mintplex-labs/piper-tts-web": "^1.0.5",
+    "@tailwindcss/vite": "^4.3.5",
+    "astro": "^7.5.2",
+    "astro-icon": "^1.2.0",
+    "fflate": "^0.8.4",
+    "gifenc": "^1.0.3",
+    "gpt-tokenizer": "^4.1.2",
+    "jsqr": "^1.4.0",
+    "qr-code-styling": "^1.9.2",
+    "tailwindcss": "^4.3.5"
+  },
+  "devDependencies": {
+    "playwright": "^1.66.1",
+    "typescript": "^7.1.2"
+  }
+}

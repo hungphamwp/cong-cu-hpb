@@ -1,0 +1,732 @@
+---
+// Phông cho màn nhắc chữ: tự host bằng Fontsource
+import '@fontsource/be-vietnam-pro/latin-600.css';
+import '@fontsource/be-vietnam-pro/vietnamese-600.css';
+import '@fontsource-variable/lora/wght.css';
+import '@fontsource-variable/merriweather/wght.css';
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import KhoiGap from '../../components/KhoiGap.astro';
+
+const phong = [
+  { ma: 'montserrat', ten: 'Montserrat', ho: '"Montserrat Variable"' },
+  { ma: 'be-vietnam', ten: 'Be Vietnam', ho: '"Be Vietnam Pro"' },
+  { ma: 'lora', ten: 'Lora', ho: '"Lora Variable"' },
+  { ma: 'merriweather', ten: 'Merriweather', ho: '"Merriweather Variable"' },
+];
+
+const buoc: [string, string, string] = [
+  'Dán kịch bản hoặc nhập file .txt. Chèn [DỪNG], [CƯỜI], [NHẤN] để nhắc cách đọc, gõ dòng --- để ngắt cảnh. Lưu nhiều kịch bản để mở lại lần sau.',
+  'Chỉnh tốc độ (hoặc nhập thời lượng mục tiêu để tự tính), cỡ chữ, màu, phông, giãn dòng. Bật camera nền, chọn camera trước, sau và độ phân giải nếu muốn quay luôn.',
+  'Bấm “Bắt đầu nhắc chữ”. Chữ tự cuộn theo tốc độ hoặc theo giọng bạn đọc (Chrome, Edge). Bấm nút quay để ghi video ngay trên màn nhắc, điều khiển bằng phím cách, bàn phím Bluetooth hoặc bút trình chiếu.',
+];
+const hoiDap = [
+  {
+    hoi: 'Cuộn theo giọng nói hoạt động thế nào?',
+    dap: 'Bật “Cuộn theo giọng nói” rồi bắt đầu đọc, công cụ nghe từ bạn vừa nói, dò đúng chỗ trong kịch bản và đẩy chữ tới đó, bạn đọc nhanh hay chậm chữ đều theo kịp. Tính năng chỉ chạy trên Chrome và Edge; 2 trình duyệt này gửi tiếng nói tới dịch vụ nhận dạng của Google hoặc Microsoft để đổi thành chữ.',
+  },
+  {
+    hoi: 'Quay video ngay trong máy nhắc chữ được không?',
+    dap: 'Được. Trong màn nhắc chữ, bấm nút tròn đỏ để quay bằng camera và micro của máy, bấm lần nữa để dừng rồi tải video về. Chrome, Safari bản mới ra file MP4, trình duyệt khác ra WebM. Video quay xong nằm trên máy bạn, không gửi đi đâu.',
+  },
+  {
+    hoi: 'Đánh dấu [DỪNG], [CƯỜI], [NHẤN] để làm gì?',
+    dap: 'Đó là ghi chú cách đọc. Trên màn nhắc, [DỪNG] hiện màu đỏ để bạn ngừng 1 nhịp, [CƯỜI] màu vàng, [NHẤN] màu xanh để nhấn giọng. Dòng chỉ có 3 dấu gạch --- là ngắt cảnh, hiện thành vạch “Cảnh 2”, “Cảnh 3”. Ghi chú không tính vào số từ.',
+  },
+  {
+    hoi: 'Dùng bút trình chiếu hoặc bàn phím Bluetooth điều khiển được không?',
+    dap: 'Được. Phím cách, Enter hoặc nút B, dấu chấm trên bút trình chiếu để chạy, dừng. PageDown, PageUp nhảy tới đoạn sau, đoạn trước. Mũi tên lên xuống đổi tốc độ, trái phải lùi tới vài giây, phím R bật tắt quay, phím G bật tắt cuộn theo giọng nói.',
+  },
+  {
+    hoi: 'Tốc độ bao nhiêu là vừa để đọc tự nhiên?',
+    dap: 'Phần lớn người đọc thoải mái ở khoảng 130 tới 160 từ mỗi phút. Nếu video cần đúng thời lượng, ví dụ 60 giây, bạn nhập thời lượng mục tiêu và bấm “Tính tốc độ”, công cụ tự chia số từ cho thời gian.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="may-nhac-chu"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Máy nhắc chữ online: cuộn theo giọng nói, quay video ngay trên màn nhắc, đánh dấu [DỪNG] [NHẤN], lưu nhiều kịch bản, bút trình chiếu, lật gương. Miễn phí."
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+    <div class="min-w-0 lg:col-span-7">
+      <div class="mb-1.5 flex flex-wrap items-end justify-between gap-2">
+        <label for="kich-ban" class="nhan-o !mb-0">Kịch bản</label>
+        <label class="nut nut-ma !min-h-11 !px-2 text-sm" for="o-txt">
+          <Icon name="ph:file-text" aria-hidden="true" /><span>Nhập file .txt</span>
+        </label>
+        <input id="o-txt" type="file" accept=".txt,text/plain" class="sr-only" />
+      </div>
+      <textarea id="kich-ban" rows="11" class="o-nhap resize-y leading-relaxed" placeholder="Dán kịch bản của bạn vào đây"></textarea>
+      <div class="mt-2 flex flex-wrap items-center gap-2" role="group" aria-label="Chèn đánh dấu vào kịch bản">
+        <span class="ghi-chu mr-1">Chèn:</span>
+        <button type="button" class="chon chen dung" data-chen="[DỪNG]">[DỪNG]</button>
+        <button type="button" class="chon chen cuoi" data-chen="[CƯỜI]">[CƯỜI]</button>
+        <button type="button" class="chon chen nhan" data-chen="[NHẤN]">[NHẤN]</button>
+        <button type="button" class="chon chen" data-chen="---"><Icon name="ph:scissors" aria-hidden="true" />Ngắt cảnh</button>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+        <p id="thong-ke" class="text-sm font-semibold" aria-live="polite">Chưa có kịch bản</p>
+        <div class="flex flex-wrap gap-2">
+          <Nut id="nut-mau" kieu="phu" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+          <Nut id="nut-xoa" kieu="ma" icon="ph:trash">Xoá</Nut>
+        </div>
+      </div>
+      <div id="loi" class="bao-loi mt-4" role="alert" hidden>
+        <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+      </div>
+      <div id="ban-quay" class="ban-quay mt-4" hidden>
+        <Icon name="ph:film-reel" class="size-5 shrink-0 text-xanh" aria-hidden="true" />
+        <p class="flex-1 text-sm font-semibold" id="ban-quay-chu">Bản quay gần nhất</p>
+        <Nut id="nut-tai-quay" icon="ph:download-simple">Tải video</Nut>
+      </div>
+
+      <div class="mt-5">
+        <KhoiGap tieuDe="Kịch bản đã lưu" icon="ph:folder-open" id="nhom-luu" phu="0 kịch bản">
+          <div class="flex gap-2">
+            <label for="ten-kich-ban" class="sr-only">Tên kịch bản</label>
+            <input id="ten-kich-ban" type="text" maxlength="60" class="o-nhap" placeholder="Đặt tên, ví dụ: Video giới thiệu tiệm" />
+            <Nut id="nut-luu-kb" icon="ph:floppy-disk" class="shrink-0">Lưu</Nut>
+          </div>
+          <p id="bao-luu" class="ghi-chu mt-2" aria-live="polite"></p>
+          <ul id="ds-kich-ban" class="ds-kb mt-2" aria-label="Danh sách kịch bản đã lưu"></ul>
+          <p id="ds-trong" class="ghi-chu mt-2">Chưa lưu kịch bản nào. Kịch bản lưu trên trình duyệt của máy này.</p>
+        </KhoiGap>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-5">
+      <KhoiGap tieuDe="Tốc độ và thời lượng" icon="ph:gauge" mo id="nhom-toc-do">
+        <div>
+          <label for="toc-do" class="nhan-o flex justify-between">
+            <span>Tốc độ đọc</span><output id="so-toc-do" for="toc-do" class="font-bold text-xanh-dam tabular-nums">140 từ/phút</output>
+          </label>
+          <input type="range" id="toc-do" class="truot" min="60" max="260" step="5" value="140" />
+        </div>
+        <p class="nhan-o mt-2">Thời lượng mục tiêu</p>
+        <div class="flex flex-wrap items-center gap-2">
+          <label class="o-so"><input id="muc-phut" type="number" min="0" max="60" inputmode="numeric" class="o-nhap" placeholder="0" /><span>phút</span></label>
+          <label class="o-so"><input id="muc-giay" type="number" min="0" max="59" inputmode="numeric" class="o-nhap" placeholder="60" /><span>giây</span></label>
+          <Nut id="nut-tinh-toc-do" kieu="phu" icon="ph:calculator">Tính tốc độ</Nut>
+        </div>
+        <p id="bao-muc-tieu" class="ghi-chu mt-2" aria-live="polite"></p>
+      </KhoiGap>
+
+      <KhoiGap tieuDe="Chữ và màu" icon="ph:text-aa" id="nhom-chu">
+        <div>
+          <label for="co-chu" class="nhan-o flex justify-between">
+            <span>Cỡ chữ</span><output id="so-co-chu" for="co-chu" class="font-bold text-xanh-dam tabular-nums">56 px</output>
+          </label>
+          <input type="range" id="co-chu" class="truot" min="24" max="120" step="2" value="56" />
+        </div>
+        <div class="grid gap-x-5 sm:grid-cols-2">
+          <div>
+            <label for="le" class="nhan-o flex justify-between">
+              <span>Lề 2 bên</span><output id="so-le" for="le" class="font-bold text-xanh-dam tabular-nums">8%</output>
+            </label>
+            <input type="range" id="le" class="truot" min="0" max="35" step="1" value="8" />
+          </div>
+          <div>
+            <label for="gian-dong" class="nhan-o flex justify-between">
+              <span>Giãn dòng</span><output id="so-gian-dong" for="gian-dong" class="font-bold text-xanh-dam tabular-nums">1,45</output>
+            </label>
+            <input type="range" id="gian-dong" class="truot" min="110" max="220" step="5" value="145" />
+          </div>
+        </div>
+        <p class="nhan-o mt-2" id="nhan-phong">Phông chữ</p>
+        <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="nhan-phong">
+          {
+            phong.map((p, i) => (
+              <button type="button" role="radio" class="chon" data-phong={p.ma} style={`font-family:${p.ho}, sans-serif`} aria-checked={i === 0 ? 'true' : 'false'}>
+                {p.ten}
+              </button>
+            ))
+          }
+        </div>
+        <div class="mt-3 flex flex-wrap items-center gap-x-4 gap-y-3">
+          <label class="o-chon-mau"><input type="color" id="mau-chu" class="o-mau" value="#FFFFFF" /><span>Màu chữ</span></label>
+          <label class="o-chon-mau"><input type="color" id="mau-nen" class="o-mau" value="#000000" /><span>Màu nền</span></label>
+          <div class="flex gap-2" role="group" aria-label="Bộ màu nhanh">
+            <button type="button" class="o-bo-mau" data-bo-mau="#FFFFFF,#000000" aria-label="Chữ trắng nền đen" title="Chữ trắng nền đen" style="--a:#000;--b:#fff"></button>
+            <button type="button" class="o-bo-mau" data-bo-mau="#FFE45C,#000000" aria-label="Chữ vàng nền đen" title="Chữ vàng nền đen" style="--a:#000;--b:#FFE45C"></button>
+            <button type="button" class="o-bo-mau" data-bo-mau="#0E1430,#FFFFFF" aria-label="Chữ đen nền trắng" title="Chữ đen nền trắng" style="--a:#fff;--b:#0E1430"></button>
+          </div>
+        </div>
+      </KhoiGap>
+
+      <KhoiGap tieuDe="Màn nhắc, camera, giọng nói" icon="ph:video-camera" id="nhom-man">
+        <div class="grid grid-cols-2 gap-2">
+          <button type="button" class="chon" id="lat-ngang" aria-pressed="false"><Icon name="ph:flip-horizontal" aria-hidden="true" />Lật ngang</button>
+          <button type="button" class="chon" id="lat-doc" aria-pressed="false"><Icon name="ph:flip-vertical" aria-hidden="true" />Lật dọc</button>
+          <button type="button" class="chon" id="vach" aria-pressed="true"><Icon name="ph:arrows-in-line-vertical" aria-hidden="true" />Vạch đọc</button>
+          <button type="button" class="chon" id="camera" aria-pressed="false"><Icon name="ph:video-camera" aria-hidden="true" />Camera nền</button>
+        </div>
+        <p id="bao-cam" class="ghi-chu mt-2 flex items-start gap-2 font-medium" role="status" hidden>
+          <Icon name="ph:info-bold" class="mt-0.5 size-[1.125rem] shrink-0 text-xanh" aria-hidden="true" />
+          <span data-noi-dung></span>
+        </p>
+        <div class="mt-3 grid gap-x-4 gap-y-2 sm:grid-cols-2">
+          <div>
+            <p class="nhan-o" id="nhan-mat-cam">Camera</p>
+            <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="nhan-mat-cam">
+              <button type="button" role="radio" class="chon px-2" data-mat-cam="truoc" aria-checked="true">Trước</button>
+              <button type="button" role="radio" class="chon px-2" data-mat-cam="sau" aria-checked="false">Sau</button>
+            </div>
+          </div>
+          <div>
+            <p class="nhan-o" id="nhan-phan-giai">Độ phân giải</p>
+            <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-labelledby="nhan-phan-giai">
+              <button type="button" role="radio" class="chon px-2" data-phan-giai="720" aria-checked="true">720p</button>
+              <button type="button" role="radio" class="chon px-2" data-phan-giai="1080" aria-checked="false">1080p</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3 border-t border-vien pt-3">
+          <button type="button" class="chon w-full" id="theo-giong" aria-pressed="false"><Icon name="ph:microphone" aria-hidden="true" />Cuộn theo giọng nói</button>
+          <p id="bao-giong" class="ghi-chu mt-2">Chữ đi theo đúng chỗ bạn đang đọc. Chrome và Edge gửi tiếng nói tới dịch vụ nhận dạng của Google, Microsoft để đổi thành chữ.</p>
+        </div>
+      </KhoiGap>
+
+      <div class="mt-6">
+        <Nut id="nut-bat-dau" co="lon" icon="ph:play-fill" day>Bắt đầu nhắc chữ</Nut>
+        <Nut id="nut-mac-dinh" kieu="ma" icon="ph:arrow-counter-clockwise" day class="mt-1">Đặt lại mặc định</Nut>
+        <ul class="phim-tat mt-3" aria-label="Phím tắt">
+          <li><kbd>Cách</kbd> chạy, dừng</li>
+          <li><kbd>↑</kbd><kbd>↓</kbd> tốc độ</li>
+          <li><kbd>←</kbd><kbd>→</kbd> lùi, tới</li>
+          <li><kbd>PgUp</kbd><kbd>PgDn</kbd> đoạn trước, sau</li>
+          <li><kbd>R</kbd> quay</li>
+          <li><kbd>G</kbd> giọng nói</li>
+          <li><kbd>Esc</kbd> thoát</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="man-nhac" class="man-nhac" data-trang-thai="dung" role="dialog" aria-modal="true" aria-label="Màn nhắc chữ" hidden>
+    <video id="cam" playsinline muted hidden></video>
+    <div class="lop-toi" id="lop-toi" hidden></div>
+    <div class="lat" id="lat">
+      <div class="vung-chu" id="vung-chu">
+        <div class="cuon" id="cuon"></div>
+      </div>
+      <div class="vach-doc" id="vach-doc" aria-hidden="true"></div>
+    </div>
+    <div class="dem-nguoc" id="dem-nguoc" aria-live="assertive" hidden></div>
+
+    <div class="thanh-tren">
+      <div class="ranh"><div class="da-doc" id="da-doc"></div></div>
+      <div class="hang-tren">
+        <div class="so-lieu">
+          <span id="con-lai">Còn 0:00</span>
+          <span id="nhan-toc-do">140 từ/phút</span>
+          <span id="nhan-quay" class="nhan-quay" hidden><span class="cham-do"></span><span id="gio-quay">0:00</span></span>
+          <span id="nhan-nghe" class="nhan-nghe" hidden><Icon name="ph:microphone-fill" aria-hidden="true" />Đang nghe</span>
+        </div>
+        <div class="nut-tren">
+          <button type="button" class="nut-nhac nho" id="n-giong" aria-label="Cuộn theo giọng nói" title="Cuộn theo giọng nói" aria-pressed="false"><Icon name="ph:microphone" aria-hidden="true" /></button>
+          <button type="button" class="nut-nhac nho" id="n-lat" aria-label="Lật gương ngang" title="Lật gương" aria-pressed="false"><Icon name="ph:flip-horizontal" aria-hidden="true" /></button>
+          <button type="button" class="nut-nhac nho" id="n-thoat" aria-label="Thoát màn nhắc chữ" title="Thoát"><Icon name="ph:x-bold" aria-hidden="true" /></button>
+        </div>
+      </div>
+    </div>
+
+    <div class="xong-quay" id="xong-quay" role="status" hidden>
+      <p id="xong-quay-chu">Đã quay xong</p>
+      <div class="flex gap-2">
+        <button type="button" class="nut-xong chinh" id="n-tai-quay"><Icon name="ph:download-simple" aria-hidden="true" />Tải video</button>
+        <button type="button" class="nut-xong" id="n-dong-quay">Để sau</button>
+      </div>
+    </div>
+    <p class="bao-nhac" id="bao-nhac" role="status" hidden></p>
+
+    <div class="dieu-khien" id="dieu-khien">
+      <button type="button" class="nut-nhac" id="n-ve-dau" aria-label="Về đầu kịch bản" title="Về đầu"><Icon name="ph:skip-back-fill" aria-hidden="true" /></button>
+      <button type="button" class="nut-nhac" id="n-cham" aria-label="Chậm hơn" title="Chậm hơn"><Icon name="ph:minus-bold" aria-hidden="true" /></button>
+      <button type="button" class="nut-nhac chinh" id="n-chay" aria-label="Chạy">
+        <span class="i-chay"><Icon name="ph:play-fill" aria-hidden="true" /></span>
+        <span class="i-dung"><Icon name="ph:pause-fill" aria-hidden="true" /></span>
+      </button>
+      <button type="button" class="nut-nhac" id="n-nhanh" aria-label="Nhanh hơn" title="Nhanh hơn"><Icon name="ph:plus-bold" aria-hidden="true" /></button>
+      <button type="button" class="nut-nhac quay" id="n-quay" aria-label="Bắt đầu quay video" title="Quay video" aria-pressed="false"><span class="cham-quay"></span></button>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  .chen {
+    padding-inline: 0.75rem;
+    font-weight: 700;
+  }
+  .chen.dung {
+    color: #b4232f;
+  }
+  .chen.cuoi {
+    color: #8a6100;
+  }
+  .chen.nhan {
+    color: var(--color-xanh-dam);
+  }
+  .o-so {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+  }
+  .o-so .o-nhap {
+    width: 4.75rem;
+  }
+  .o-chon-mau {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .o-bo-mau {
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    background: linear-gradient(135deg, var(--a) 0 50%, var(--b) 50% 100%);
+  }
+  .o-bo-mau:hover {
+    border-color: var(--color-xanh);
+  }
+  .ban-quay {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+    padding: 0.625rem 0.75rem;
+    background: var(--color-xanh-nhat);
+    border-radius: var(--radius-nut);
+  }
+  .ds-kb :global(li) {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .ds-kb :global(.ten-kb) {
+    flex: 1 1 10rem;
+    min-width: 0;
+  }
+  .ds-kb :global(.ten-kb b) {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.9375rem;
+  }
+  .ds-kb :global(.ten-kb span) {
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .ds-kb :global(.nut) {
+    min-height: 44px;
+    padding-inline: 0.75rem;
+  }
+  .phim-tat {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.25rem;
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .phim-tat li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+  }
+  kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.625rem;
+    height: 1.625rem;
+    padding-inline: 0.375rem;
+    border: 1px solid var(--color-vien);
+    border-bottom-width: 2px;
+    border-radius: 6px;
+    background: var(--color-nen);
+    font-family: inherit;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--color-chu);
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .phim-tat {
+      display: none;
+    }
+  }
+
+  .man-nhac {
+    position: fixed;
+    inset: 0;
+    z-index: 1000;
+    overflow: hidden;
+    background: var(--mau-nen, #000);
+    color: var(--mau-chu, #fff);
+    touch-action: none;
+    -webkit-user-select: none;
+    user-select: none;
+  }
+  #cam {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  #cam[data-guong] {
+    transform: scaleX(-1);
+  }
+  .lop-toi {
+    position: absolute;
+    inset: 0;
+    background: rgb(0 0 0 / 0.5);
+  }
+  .lat {
+    position: absolute;
+    inset: 0;
+  }
+  .vung-chu {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+  .cuon {
+    position: absolute;
+    top: 0;
+    left: var(--le, 8%);
+    right: var(--le, 8%);
+    font-family: var(--phong, inherit);
+    font-size: var(--co, 56px);
+    font-weight: 600;
+    line-height: var(--dong, 1.45);
+    overflow-wrap: break-word;
+    will-change: transform;
+    text-shadow: 0 2px 10px rgb(0 0 0 / 0.45);
+  }
+  .cuon :global(p) {
+    margin: 0 0 0.7em;
+    white-space: pre-wrap;
+  }
+  .cuon :global(p:last-child) {
+    margin-bottom: 0;
+  }
+  .cuon :global(.danh-dau) {
+    display: inline-block;
+    padding: 0 0.3em;
+    border-radius: 0.2em;
+    font-size: 0.62em;
+    font-weight: 800;
+    line-height: 1.5;
+    vertical-align: 0.12em;
+    text-shadow: none;
+    color: #fff;
+    background: #5a6180;
+  }
+  .cuon :global(.danh-dau.dung) {
+    background: #d22f3c;
+  }
+  .cuon :global(.danh-dau.cuoi) {
+    background: #f2b705;
+    color: #1d1600;
+  }
+  .cuon :global(.danh-dau.nhan) {
+    background: #2f55e6;
+  }
+  .cuon :global(.canh) {
+    display: flex;
+    align-items: center;
+    gap: 0.5em;
+    margin: 0.2em 0 0.9em;
+    font-size: 0.42em;
+    font-weight: 800;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    opacity: 0.75;
+  }
+  .cuon :global(.canh::before),
+  .cuon :global(.canh::after) {
+    content: '';
+    flex: 1;
+    height: 2px;
+    background: currentColor;
+    opacity: 0.5;
+  }
+  .cuon :global(.tu.da-doc) {
+    opacity: 0.45;
+  }
+  .vach-doc {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 38%;
+    height: calc(var(--co, 56px) * var(--dong, 1.45));
+    transform: translateY(-50%);
+    border-block: 2px solid rgb(108 140 255 / 0.75);
+    background: rgb(108 140 255 / 0.1);
+    pointer-events: none;
+  }
+  .vach-doc::before,
+  .vach-doc::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    border: 12px solid transparent;
+    transform: translateY(-50%);
+  }
+  .vach-doc::before {
+    left: 0;
+    border-left-color: #6c8cff;
+  }
+  .vach-doc::after {
+    right: 0;
+    border-right-color: #6c8cff;
+  }
+  .dem-nguoc {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgb(0 0 0 / 0.55);
+    color: #fff;
+    font-size: min(40vw, 16rem);
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    pointer-events: none;
+  }
+  .thanh-tren {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    padding-top: env(safe-area-inset-top);
+    background: linear-gradient(rgb(0 0 0 / 0.7), transparent);
+    color: #fff;
+    pointer-events: none;
+  }
+  .ranh {
+    height: 4px;
+    background: rgb(255 255 255 / 0.18);
+  }
+  .da-doc {
+    width: 100%;
+    height: 100%;
+    background: #6c8cff;
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .hang-tren {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem 1rem 1rem;
+  }
+  .so-lieu {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 1rem;
+    padding-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    color: rgb(255 255 255 / 0.85);
+  }
+  .nhan-quay,
+  .nhan-nghe {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 6px;
+    background: rgb(210 47 60 / 0.9);
+    color: #fff;
+  }
+  .nhan-nghe {
+    background: rgb(47 85 230 / 0.9);
+  }
+  .nhan-nghe :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .cham-do {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #fff;
+    animation: nhay 1s steps(2) infinite;
+  }
+  @keyframes nhay {
+    50% {
+      opacity: 0.2;
+    }
+  }
+  .nut-tren {
+    display: flex;
+    gap: 0.5rem;
+    pointer-events: auto;
+  }
+  .dieu-khien {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: clamp(0.375rem, 2vw, 1rem);
+    padding: 2rem 0.75rem calc(1rem + env(safe-area-inset-bottom));
+    background: linear-gradient(transparent, rgb(0 0 0 / 0.8));
+    transition: opacity 0.4s;
+  }
+  .man-nhac[data-an-nut] .dieu-khien,
+  .man-nhac[data-an-nut] .nut-tren {
+    opacity: 0.18;
+  }
+  .nut-nhac {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: clamp(48px, 13vw, 60px);
+    height: clamp(48px, 13vw, 60px);
+    border-radius: 50%;
+    border: 1px solid rgb(255 255 255 / 0.28);
+    background: rgb(20 24 44 / 0.85);
+    color: #fff;
+    transition: background-color 0.15s, border-color 0.15s, opacity 0.4s;
+  }
+  .nut-nhac.nho {
+    width: 48px;
+    height: 48px;
+  }
+  .nut-nhac:hover {
+    border-color: #fff;
+  }
+  .nut-nhac :global(svg) {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .nut-nhac.chinh {
+    width: clamp(64px, 18vw, 80px);
+    height: clamp(64px, 18vw, 80px);
+    border-color: transparent;
+    background: var(--color-xanh);
+  }
+  .nut-nhac.chinh :global(svg) {
+    width: 2rem;
+    height: 2rem;
+  }
+  .nut-nhac[aria-pressed='true'] {
+    background: #fff;
+    color: var(--color-navy);
+  }
+  .cham-quay {
+    width: 42%;
+    height: 42%;
+    border-radius: 50%;
+    background: #e5383b;
+    transition: border-radius 0.2s, transform 0.2s;
+  }
+  .nut-nhac.quay[aria-pressed='true'] {
+    background: rgb(20 24 44 / 0.85);
+    border-color: #e5383b;
+  }
+  .nut-nhac.quay[aria-pressed='true'] .cham-quay {
+    border-radius: 18%;
+    transform: scale(0.8);
+  }
+  .nut-nhac:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 2px;
+    border-radius: 50%;
+  }
+  .xong-quay {
+    position: absolute;
+    left: 50%;
+    bottom: calc(7.5rem + env(safe-area-inset-bottom));
+    transform: translateX(-50%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    width: min(22rem, calc(100% - 2rem));
+    padding: 0.875rem 1rem;
+    border-radius: 12px;
+    background: rgb(14 20 48 / 0.94);
+    color: #fff;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .nut-xong {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 10px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    color: #fff;
+    font-weight: 700;
+  }
+  .nut-xong.chinh {
+    background: var(--color-xanh);
+    border-color: transparent;
+  }
+  .nut-xong :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .bao-nhac {
+    position: absolute;
+    left: 50%;
+    top: 4.5rem;
+    transform: translateX(-50%);
+    width: min(26rem, calc(100% - 2rem));
+    padding: 0.625rem 0.875rem;
+    border-radius: 10px;
+    background: rgb(14 20 48 / 0.94);
+    color: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  .i-dung,
+  .man-nhac[data-trang-thai='chay'] .i-chay,
+  .man-nhac[data-trang-thai='dem'] .i-chay {
+    display: none;
+  }
+  .man-nhac[data-trang-thai='chay'] .i-dung,
+  .man-nhac[data-trang-thai='dem'] .i-dung {
+    display: inline-flex;
+  }
+  .i-chay,
+  .i-dung {
+    align-items: center;
+    justify-content: center;
+  }
+  .i-chay {
+    display: inline-flex;
+  }
+</style>
+
+<script>
+  // mã của màn nhắc chữ dài nên tách riêng
+  import '../../lib/nhac-chu-app';
+</script>

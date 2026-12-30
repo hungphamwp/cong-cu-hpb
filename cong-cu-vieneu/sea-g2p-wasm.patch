@@ -1,0 +1,125 @@
+--- sea-g2p/Cargo.toml	2026-12-24 11:00:45
++++ sea-g2p-wasm/Cargo.toml	2026-12-24 11:02:25
+@@ -5,7 +5,7 @@
+ 
+ [lib]
+ name = "sea_g2p_rs"
+-crate-type = ["cdylib", "rlib"]
++crate-type = ["cdylib"]
+ 
+ [features]
+ # The Python wheel (what `maturin`/`uv build` produces) is the default.
+@@ -21,9 +21,15 @@
+ regex = "1.10"
+ fancy-regex = "0.13"
+ once_cell = "1.19"
+-memmap2 = "0.9"
+ rayon = "1.10"
+ unicode-normalization = "0.1"
+ 
+ [build-dependencies]
+ pyo3-build-config = { version = "0.23", optional = true }
++
++[profile.release]
++opt-level = "s"
++lto = true
++codegen-units = 1
++panic = "abort"
++strip = true
+diff -ru sea-g2p/src/capi.rs sea-g2p-wasm/src/capi.rs
+--- sea-g2p/src/capi.rs	2026-12-24 11:00:45
++++ sea-g2p-wasm/src/capi.rs	2026-12-24 11:02:25
+@@ -231,3 +231,52 @@
+ pub extern "C" fn sea_g2p_abi_version() -> i32 {
+     1
+ }
++
++// ── WASM helpers (bản trình duyệt): cấp phát bộ nhớ cho host và nạp từ điển ──
++
++#[no_mangle]
++pub extern "C" fn sea_g2p_alloc(len: usize) -> *mut u8 {
++    let mut v: Vec<u8> = Vec::with_capacity(len.max(1));
++    let p = v.as_mut_ptr();
++    std::mem::forget(v);
++    p
++}
++
++/// # Safety
++/// `ptr` must come from [`sea_g2p_alloc`] with the same `len`.
++#[no_mangle]
++pub unsafe extern "C" fn sea_g2p_dealloc(ptr: *mut u8, len: usize) {
++    if !ptr.is_null() {
++        drop(unsafe { Vec::from_raw_parts(ptr, 0, len.max(1)) });
++    }
++}
++
++/// Takes ownership of `len` bytes at `ptr` (from [`sea_g2p_alloc`]) as the
++/// dictionary; open it afterwards with the path "@mem". Returns 1 on success.
++///
++/// # Safety
++/// `ptr` must come from [`sea_g2p_alloc`] with the same `len`, fully written.
++#[no_mangle]
++pub unsafe extern "C" fn sea_g2p_set_dict(ptr: *mut u8, len: usize) -> i32 {
++    let v = unsafe { Vec::from_raw_parts(ptr, len, len.max(1)) };
++    let leaked: &'static [u8] = Box::leak(v.into_boxed_slice());
++    if crate::core::dict::DICT_BYTES.set(leaked).is_ok() { 1 } else { 0 }
++}
++
++/// G2P alone on already-normalised text (Python `G2P.phonemize`).
++///
++/// # Safety
++/// `handle` must be live and `text` a NUL-terminated UTF-8 string.
++#[no_mangle]
++pub unsafe extern "C" fn sea_g2p_g2p_only(
++    handle: *const SeaG2p,
++    text: *const c_char,
++    punc_norm: i32,
++) -> *mut c_char {
++    unsafe {
++        with_text(handle, text, "g2p", |g2p, input| {
++            let s = if punc_norm != 0 { crate::punc::apply_punc_norm(input) } else { input.to_string() };
++            g2p.engine.phonemize_with_vi_hint(&s, false)
++        })
++    }
++}
+diff -ru sea-g2p/src/core/dict.rs sea-g2p-wasm/src/core/dict.rs
+--- sea-g2p/src/core/dict.rs	2026-12-24 11:00:45
++++ sea-g2p-wasm/src/core/dict.rs	2026-12-24 11:02:25
+@@ -16,10 +16,12 @@
+ //!
+ //! The mmap is never modified; `scripts/seap.py` is the writer.
+ 
+-use memmap2::Mmap;
+-use std::fs::File;
+ use std::io;
++use std::sync::OnceLock;
+ 
++/// Dictionary bytes handed in by the host (WASM build: no file system).
++pub static DICT_BYTES: OnceLock<&'static [u8]> = OnceLock::new();
++
+ /// Section kinds for version-2 language tables.
+ pub const SECTION_TH: u32 = 3;
+ /// Thai word frequencies (value is the count as a decimal string). Feeds the
+@@ -32,7 +34,7 @@
+ pub const SECTION_ID: u32 = 5;
+ 
+ pub struct PhonemeDict {
+-    mmap: Mmap,
++    mmap: &'static [u8],
+     string_count: u32,
+     merged_count: u32,
+     common_count: u32,
+@@ -47,8 +49,11 @@
+ 
+ impl PhonemeDict {
+     pub fn new(path: &str) -> io::Result<Self> {
+-        let file = File::open(path)?;
+-        let mmap = unsafe { Mmap::map(&file)? };
++        let mmap: &'static [u8] = if path == "@mem" {
++            *DICT_BYTES.get().ok_or_else(|| io::Error::new(io::ErrorKind::NotFound, "dictionary bytes not set"))?
++        } else {
++            Box::leak(std::fs::read(path)?.into_boxed_slice())
++        };
+ 
+         if mmap.len() < 32 || &mmap[0..4] != b"SEAP" {
+             return Err(io::Error::new(io::ErrorKind::InvalidData, "Invalid dictionary format"));

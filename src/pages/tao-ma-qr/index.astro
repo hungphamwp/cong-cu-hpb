@@ -1,0 +1,1601 @@
+---
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import OThaFile from '../../components/OThaFile.astro';
+import { NGAN_HANG } from '../../lib/vietqr';
+
+const loai = [
+  { ma: 'link', ten: 'Link', icon: 'ph:link' },
+  { ma: 'vietqr', ten: 'Chuyển khoản', icon: 'ph:bank' },
+  { ma: 'wifi', ten: 'Wi-Fi', icon: 'ph:wifi-high' },
+  { ma: 'vcard', ten: 'Danh thiếp', icon: 'ph:identification-card' },
+  { ma: 'zalo', ten: 'Zalo', icon: 'ph:chat-circle-text' },
+  { ma: 'sdt', ten: 'Điện thoại', icon: 'ph:phone' },
+  { ma: 'sms', ten: 'SMS', icon: 'ph:chat-centered-text' },
+  { ma: 'email', ten: 'Email', icon: 'ph:envelope-simple' },
+  { ma: 'ban-do', ten: 'Bản đồ', icon: 'ph:map-pin' },
+  { ma: 'su-kien', ten: 'Sự kiện', icon: 'ph:calendar-plus' },
+  { ma: 'chu', ten: 'Chữ', icon: 'ph:text-t' },
+];
+const kieuO = [
+  { ma: 'vuong', ten: 'Vuông' },
+  { ma: 'bo-nhe', ten: 'Bo nhẹ' },
+  { ma: 'bo-tron', ten: 'Bo tròn' },
+  { ma: 'cham', ten: 'Chấm' },
+  { ma: 'la', ten: 'Lá' },
+  { ma: 'la-bo', ten: 'Lá bo' },
+];
+const matKhung = [
+  { ma: 'square', ten: 'Vuông' },
+  { ma: 'rounded', ten: 'Bo nhẹ' },
+  { ma: 'extra-rounded', ten: 'Bo tròn' },
+  { ma: 'dot', ten: 'Tròn' },
+  { ma: 'dots', ten: 'Chấm' },
+];
+const matTam = [
+  { ma: 'square', ten: 'Vuông' },
+  { ma: 'rounded', ten: 'Bo nhẹ' },
+  { ma: 'dot', ten: 'Tròn' },
+  { ma: 'classy', ten: 'Lá' },
+  { ma: 'dots', ten: 'Chấm' },
+];
+const mauNhanh = ['#0E1430', '#000000', '#2F55E6', '#8A3FFC', '#B4232F', '#0B7A4B', '#C2410C'];
+const suaLoi = [
+  { ma: 'tu-dong', ten: 'Tự động' },
+  { ma: 'L', ten: 'L · 7%' },
+  { ma: 'M', ten: 'M · 15%' },
+  { ma: 'Q', ten: 'Q · 25%' },
+  { ma: 'H', ten: 'H · 30%' },
+];
+
+const buoc: [string, string, string] = [
+  'Chọn 1 trong 11 loại mã: link, chuyển khoản VietQR, Wi-Fi, danh thiếp, Zalo, điện thoại, SMS, email, bản đồ, sự kiện, chữ. Nhập nội dung, mã hiện ra ngay.',
+  'Mở các tab Kiểu dáng, Màu sắc, Logo, Khung chữ, Nâng cao để chỉnh kiểu ô, mắt góc, dải màu, logo, dòng chữ bên dưới. Công cụ tự nhớ thiết kế cho lần sau.',
+  'Bấm “Quét thử” để chắc mã đọc được, chọn cỡ ảnh rồi tải PNG, JPG, WebP để đăng mạng hoặc SVG để in ấn.',
+];
+const hoiDap = [
+  {
+    hoi: 'Mã QR chuyển khoản VietQR có dùng được với mọi ngân hàng không?',
+    dap: 'Mã theo chuẩn VietQR của NAPAS (EMVCo), ứng dụng của hầu hết ngân hàng Việt Nam đều quét được và tự điền số tài khoản, số tiền, nội dung. Công cụ tính mã kiểm tra CRC ngay trên máy và giải mã lại để đối chiếu từng trường. Nội dung được bỏ dấu vì nhiều ngân hàng không nhận chữ có dấu.',
+  },
+  {
+    hoi: 'Mã QR tạo ở đây có hết hạn không?',
+    dap: 'Không. Đây là mã QR tĩnh, nội dung nằm ngay trong hình nên dùng được mãi, không phụ thuộc máy chủ nào. Mã chỉ hỏng khi chính đường link bên trong không còn mở được.',
+  },
+  {
+    hoi: 'Chèn logo, đổi màu, thêm khung chữ thì mã còn quét được không?',
+    dap: 'Được, nếu giữ màu mã đậm trên nền sáng và mức sửa lỗi đủ cao. Ở chế độ Tự động, có logo thì công cụ dùng mức H (khôi phục được 30% mã bị che). Bấm “Quét thử” để công cụ tự đọc lại mã ngay trong trang trước khi in số lượng lớn.',
+  },
+  {
+    hoi: 'Nên tải PNG, JPG, WebP hay SVG?',
+    dap: 'PNG hợp để đăng mạng xã hội, gửi tin nhắn, giữ được nền trong suốt. JPG nhẹ, hợp chèn vào tài liệu. WebP nhẹ nhất cho web. SVG là dạng véc-tơ, phóng to bao nhiêu cũng nét nên hợp in bảng hiệu, thực đơn. Cỡ ảnh chọn từ 512 đến 4096px.',
+  },
+  {
+    hoi: 'Thông tin tôi nhập có bị gửi lên máy chủ không?',
+    dap: 'Không. Mã được vẽ ngay trên trình duyệt của bạn, kể cả số tài khoản, mật khẩu Wi-Fi. Công cụ chỉ lưu thiết kế (màu, kiểu ô, cỡ ảnh, ngân hàng đã chọn) trong bộ nhớ trình duyệt trên máy bạn, không lưu mật khẩu.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="tao-ma-qr"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Tạo mã QR miễn phí: link, chuyển khoản VietQR, Wi-Fi, danh thiếp, Zalo, bản đồ, sự kiện. Chỉnh màu, mắt góc, logo, khung chữ, tải PNG đến 4096px, SVG."
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-8">
+    <div class="min-w-0 lg:col-span-7">
+      <div class="mb-2 flex items-center justify-between gap-3">
+        <p class="nhan-o mb-0!" id="nhan-loai">Loại mã</p>
+        <Nut id="nut-mau" kieu="phu" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+      </div>
+      <div class="luoi-loai" role="tablist" aria-labelledby="nhan-loai">
+        {
+          loai.map((l, i) => (
+            <button
+              type="button"
+              role="tab"
+              class="chon chon-loai"
+              id={`tab-${l.ma}`}
+              data-loai={l.ma}
+              aria-selected={i === 0 ? 'true' : 'false'}
+              aria-controls={`khung-${l.ma}`}
+              tabindex={i === 0 ? 0 : -1}
+            >
+              <Icon name={l.icon} aria-hidden="true" />
+              {l.ten}
+            </button>
+          ))
+        }
+      </div>
+
+      <div class="mt-5" id="khoi-noi-dung">
+        <div id="khung-link" role="tabpanel" aria-labelledby="tab-link">
+          <label for="o-link" class="nhan-o">Đường link</label>
+          <input id="o-link" type="url" inputmode="url" class="o-nhap" placeholder="https://" autocomplete="off" />
+        </div>
+
+        <div id="khung-vietqr" role="tabpanel" aria-labelledby="tab-vietqr" hidden>
+          <div class="luoi-2">
+            <div class="cot-day">
+              <label for="vq-ngan-hang" class="nhan-o">Ngân hàng</label>
+              <select id="vq-ngan-hang" class="o-nhap" data-luu>
+                {NGAN_HANG.map((n) => <option value={n.bin}>{n.ten} ({n.ma})</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="vq-so-tk" class="nhan-o">Số tài khoản</label>
+              <input id="vq-so-tk" type="text" inputmode="numeric" class="o-nhap" placeholder="Ví dụ: 0123456789" autocomplete="off" maxlength="19" />
+            </div>
+            <div>
+              <label for="vq-so-tien" class="nhan-o">Số tiền (đồng, không bắt buộc)</label>
+              <input id="vq-so-tien" type="text" inputmode="numeric" class="o-nhap" placeholder="Để trống: người chuyển tự nhập" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="vq-noi-dung" class="nhan-o">Nội dung chuyển khoản (không bắt buộc)</label>
+              <input id="vq-noi-dung" type="text" class="o-nhap" placeholder="Ví dụ: Thanh toan don 1024" maxlength="50" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="vq-kieu" class="nhan-o">Chuyển tới</label>
+              <select id="vq-kieu" class="o-nhap">
+                <option value="tk">Số tài khoản</option>
+                <option value="the">Số thẻ ngân hàng</option>
+              </select>
+            </div>
+          </div>
+          <p id="kiem-vietqr" class="kiem-vietqr mt-3" aria-live="polite" hidden>
+            <Icon name="ph:seal-check" aria-hidden="true" data-dat />
+            <Icon name="ph:warning-circle-bold" aria-hidden="true" data-loi />
+            <span data-noi-dung></span>
+          </p>
+        </div>
+
+        <div id="khung-wifi" role="tabpanel" aria-labelledby="tab-wifi" hidden>
+          <div class="luoi-2">
+            <div>
+              <label for="o-wifi-ten" class="nhan-o">Tên mạng Wi-Fi</label>
+              <input id="o-wifi-ten" type="text" class="o-nhap" placeholder="Tên mạng" autocomplete="off" />
+            </div>
+            <div>
+              <label for="o-wifi-mk" class="nhan-o">Mật khẩu</label>
+              <input id="o-wifi-mk" type="text" class="o-nhap" placeholder="Mật khẩu" autocomplete="off" />
+            </div>
+            <div>
+              <label for="o-wifi-kieu" class="nhan-o">Kiểu bảo mật</label>
+              <select id="o-wifi-kieu" class="o-nhap">
+                <option value="WPA">WPA / WPA2 / WPA3 (phổ biến nhất)</option>
+                <option value="WEP">WEP</option>
+                <option value="nopass">Không có mật khẩu</option>
+              </select>
+            </div>
+            <div class="flex items-end">
+              <label class="hop-chon"><input type="checkbox" id="o-wifi-an" /> Mạng ẩn (không phát tên)</label>
+            </div>
+          </div>
+        </div>
+
+        <div id="khung-vcard" role="tabpanel" aria-labelledby="tab-vcard" hidden>
+          <div class="luoi-2">
+            <div class="cot-day">
+              <label for="vc-ten" class="nhan-o">Họ và tên</label>
+              <input id="vc-ten" type="text" class="o-nhap" placeholder="Ví dụ: Nguyễn Văn A" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-chuc" class="nhan-o">Chức danh</label>
+              <input id="vc-chuc" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-cty" class="nhan-o">Công ty</label>
+              <input id="vc-cty" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-sdt" class="nhan-o">Điện thoại</label>
+              <input id="vc-sdt" type="tel" inputmode="tel" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-email" class="nhan-o">Email</label>
+              <input id="vc-email" type="email" inputmode="email" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-web" class="nhan-o">Website</label>
+              <input id="vc-web" type="url" inputmode="url" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="vc-dia-chi" class="nhan-o">Địa chỉ</label>
+              <input id="vc-dia-chi" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="vc-ghi-chu" class="nhan-o">Ghi chú</label>
+              <input id="vc-ghi-chu" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+          </div>
+          <p class="ghi-chu mt-2">Người quét bấm “Thêm liên hệ” là lưu đủ thông tin vào danh bạ.</p>
+        </div>
+
+        <div id="khung-zalo" role="tabpanel" aria-labelledby="tab-zalo" hidden>
+          <label for="zalo-sdt" class="nhan-o">Số điện thoại đăng ký Zalo</label>
+          <input id="zalo-sdt" type="tel" inputmode="tel" class="o-nhap" placeholder="Nhập số điện thoại" autocomplete="off" />
+          <p class="ghi-chu mt-2">Mã mở link zalo.me tới số này, người quét bấm là vào khung chat Zalo với bạn.</p>
+        </div>
+
+        <div id="khung-sdt" role="tabpanel" aria-labelledby="tab-sdt" hidden>
+          <label for="o-sdt" class="nhan-o">Số điện thoại</label>
+          <input id="o-sdt" type="tel" inputmode="tel" class="o-nhap" placeholder="Nhập số điện thoại" autocomplete="off" />
+          <p class="ghi-chu mt-2">Người quét sẽ thấy nút gọi ngay tới số này.</p>
+        </div>
+
+        <div id="khung-sms" role="tabpanel" aria-labelledby="tab-sms" hidden>
+          <div class="luoi-2">
+            <div>
+              <label for="sms-sdt" class="nhan-o">Gửi tới số</label>
+              <input id="sms-sdt" type="tel" inputmode="tel" class="o-nhap" placeholder="Nhập số điện thoại" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="sms-noi-dung" class="nhan-o">Nội dung tin nhắn soạn sẵn</label>
+              <textarea id="sms-noi-dung" class="o-nhap min-h-24" maxlength="300"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="khung-email" role="tabpanel" aria-labelledby="tab-email" hidden>
+          <div class="luoi-2">
+            <div>
+              <label for="em-den" class="nhan-o">Gửi tới email</label>
+              <input id="em-den" type="email" inputmode="email" class="o-nhap" placeholder="ten@congty.vn" autocomplete="off" />
+            </div>
+            <div>
+              <label for="em-tieu-de" class="nhan-o">Tiêu đề</label>
+              <input id="em-tieu-de" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="em-noi-dung" class="nhan-o">Nội dung soạn sẵn</label>
+              <textarea id="em-noi-dung" class="o-nhap min-h-24" maxlength="500"></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div id="khung-ban-do" role="tabpanel" aria-labelledby="tab-ban-do" hidden>
+          <label for="bd-toa-do" class="nhan-o">Toạ độ hoặc link Google Maps</label>
+          <input id="bd-toa-do" type="text" class="o-nhap" placeholder="Ví dụ: 10.7769, 106.7009" autocomplete="off" />
+          <p class="ghi-chu mt-2">Mở Google Maps, nhấn giữ vào địa điểm để thấy toạ độ, hoặc dán cả link có dạng “@10.77,106.70”.</p>
+          <div class="mt-4">
+            <label for="bd-kieu" class="nhan-o">Mở bằng</label>
+            <select id="bd-kieu" class="o-nhap">
+              <option value="google">Google Maps (mọi điện thoại)</option>
+              <option value="geo">Ứng dụng bản đồ mặc định của máy (geo:)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="khung-su-kien" role="tabpanel" aria-labelledby="tab-su-kien" hidden>
+          <div class="luoi-2">
+            <div class="cot-day">
+              <label for="sk-tieu-de" class="nhan-o">Tên sự kiện</label>
+              <input id="sk-tieu-de" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div>
+              <label for="sk-bat-dau" class="nhan-o">Bắt đầu</label>
+              <input id="sk-bat-dau" type="datetime-local" class="o-nhap" />
+            </div>
+            <div>
+              <label for="sk-ket-thuc" class="nhan-o">Kết thúc</label>
+              <input id="sk-ket-thuc" type="datetime-local" class="o-nhap" />
+            </div>
+            <div class="cot-day">
+              <label for="sk-dia-diem" class="nhan-o">Địa điểm</label>
+              <input id="sk-dia-diem" type="text" class="o-nhap" autocomplete="off" />
+            </div>
+            <div class="cot-day">
+              <label for="sk-mo-ta" class="nhan-o">Mô tả</label>
+              <textarea id="sk-mo-ta" class="o-nhap min-h-20" maxlength="300"></textarea>
+            </div>
+          </div>
+          <p class="ghi-chu mt-2">Người quét bấm là thêm sự kiện vào lịch của điện thoại. Bỏ trống giờ kết thúc thì tính 1 tiếng.</p>
+        </div>
+
+        <div id="khung-chu" role="tabpanel" aria-labelledby="tab-chu" hidden>
+          <label for="o-chu" class="nhan-o">Nội dung chữ</label>
+          <textarea id="o-chu" class="o-nhap min-h-28" maxlength="600" placeholder="Ví dụ: lời chào, mã giảm giá, địa chỉ cửa hàng"></textarea>
+        </div>
+      </div>
+
+      <div id="loi" class="bao-loi mt-5" role="alert" hidden>
+        <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-5 lg:col-start-8 lg:row-span-2 lg:row-start-1">
+      <div class="xem-truoc">
+        <div class="khung-ma" id="khung-ma" aria-live="polite">
+          <canvas id="ma" role="img" aria-label="Mã QR xem trước" hidden></canvas>
+          <div id="rong" class="rong">
+            <Icon name="ph:qr-code" aria-hidden="true" />
+            <p class="font-bold text-chu">Chưa có mã</p>
+            <p class="text-sm">Nhập nội dung hoặc bấm “Dùng thử mẫu”, mã hiện ra ngay tại đây.</p>
+          </div>
+        </div>
+        <p id="canh-bao" class="canh-bao mt-3" hidden>
+          Màu mã và màu nền quá gần nhau, điện thoại có thể không quét được.
+        </p>
+        <p id="canh-bao-logo" class="canh-bao mt-2" hidden>
+          Có logo mà mức sửa lỗi thấp, mã dễ không quét được. Nên chọn mức Q hoặc H trong tab Nâng cao.
+        </p>
+        <p id="canh-bao-nen" class="ghi-chu mt-2" hidden>Nền trong suốt: hãy đặt mã lên nền sáng để điện thoại dễ quét. Ảnh JPG sẽ có nền trắng.</p>
+
+        <Nut id="nut-quet" kieu="phu" icon="ph:scan" day class="mt-4" disabled>Quét thử mã</Nut>
+        <p id="ket-qua-quet" class="ket-qua-quet mt-2" aria-live="polite" hidden></p>
+
+        <div class="mt-4 flex items-center gap-3">
+          <label for="co-anh" class="shrink-0 text-sm font-semibold">Cỡ ảnh</label>
+          <select id="co-anh" class="o-nhap" data-luu>
+            <option value="512">512 × 512 px</option>
+            <option value="1024" selected>1024 × 1024 px</option>
+            <option value="2048">2048 × 2048 px</option>
+            <option value="3072">3072 × 3072 px</option>
+            <option value="4096">4096 × 4096 px (in khổ lớn)</option>
+          </select>
+        </div>
+        <div class="mt-3 grid grid-cols-2 gap-2.5">
+          <Nut id="nut-png" icon="ph:download-simple" disabled>Tải PNG</Nut>
+          <Nut id="nut-svg" kieu="phu" icon="ph:download-simple" disabled>Tải SVG</Nut>
+          <Nut id="nut-jpg" kieu="phu" icon="ph:download-simple" disabled>Tải JPG</Nut>
+          <Nut id="nut-webp" kieu="phu" icon="ph:download-simple" disabled>Tải WebP</Nut>
+        </div>
+        <div class="xem-du-lieu mt-3">
+          <button type="button" id="nut-du-lieu" aria-expanded="false" aria-controls="du-lieu-ma">
+            <Icon name="ph:caret-right-bold" aria-hidden="true" />Xem dữ liệu trong mã
+          </button>
+          <pre id="du-lieu-ma" hidden></pre>
+        </div>
+        <div class="mt-2 flex flex-wrap justify-between gap-x-2.5">
+          <Nut id="nut-lam-lai" kieu="ma" icon="ph:arrows-clockwise" disabled>Làm mã khác</Nut>
+          <Nut id="nut-dat-lai" kieu="ma" icon="ph:arrow-counter-clockwise">Đặt lại mặc định</Nut>
+        </div>
+      </div>
+    </div>
+
+    <div class="min-w-0 lg:col-span-7 lg:row-start-2">
+      <div class="khoi-tab" id="khoi-thiet-ke" data-nhom-tab>
+        <div class="hang-tab" role="tablist" aria-label="Thiết kế mã">
+          <button type="button" role="tab" class="tab" id="tab-tk-kieu" aria-controls="pn-kieu" aria-selected="true">
+            <Icon name="ph:squares-four" aria-hidden="true" />Kiểu dáng
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-tk-mau" aria-controls="pn-mau" aria-selected="false" tabindex="-1">
+            <Icon name="ph:palette" aria-hidden="true" />Màu sắc
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-tk-logo" aria-controls="pn-logo" aria-selected="false" tabindex="-1">
+            <Icon name="ph:image" aria-hidden="true" />Logo
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-tk-khung" aria-controls="pn-khung" aria-selected="false" tabindex="-1">
+            <Icon name="ph:frame-corners" aria-hidden="true" />Khung chữ
+          </button>
+          <button type="button" role="tab" class="tab" id="tab-tk-nang-cao" aria-controls="pn-nang-cao" aria-selected="false" tabindex="-1">
+            <Icon name="ph:sliders-horizontal" aria-hidden="true" />Nâng cao
+          </button>
+        </div>
+
+        <div class="noi-dung-tab">
+          <div id="pn-kieu" role="tabpanel" aria-labelledby="tab-tk-kieu" class="grid gap-5">
+            <fieldset>
+              <legend class="nhan-o">Kiểu ô</legend>
+              <div class="luoi-chon">
+                {
+                  kieuO.map((k, i) => (
+                    <label class="chon" data-kieu-o={k.ma}>
+                      <input type="radio" name="kieu-o" value={k.ma} checked={i === 0} class="sr-only" data-luu="kieuO" />
+                      {k.ten}
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="nhan-o">Khung mắt góc</legend>
+              <div class="luoi-chon">
+                {
+                  matKhung.map((k, i) => (
+                    <label class="chon" data-mat-khung={k.ma}>
+                      <input type="radio" name="mat-khung" value={k.ma} checked={i === 0} class="sr-only" data-luu="matKhung" />
+                      {k.ten}
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+            <fieldset>
+              <legend class="nhan-o">Tâm mắt góc</legend>
+              <div class="luoi-chon">
+                {
+                  matTam.map((k, i) => (
+                    <label class="chon" data-mat-tam={k.ma}>
+                      <input type="radio" name="mat-tam" value={k.ma} checked={i === 0} class="sr-only" data-luu="matTam" />
+                      {k.ten}
+                    </label>
+                  ))
+                }
+              </div>
+            </fieldset>
+          </div>
+
+          <div id="pn-mau" role="tabpanel" aria-labelledby="tab-tk-mau" class="grid gap-5" hidden>
+            <fieldset>
+              <legend class="nhan-o">Tô màu mã</legend>
+              <div class="luoi-chon">
+                <label class="chon" data-kieu-to="mot"><input type="radio" name="kieu-to" value="mot" checked class="sr-only" data-luu="kieuTo" />Một màu</label>
+                <label class="chon" data-kieu-to="linear"><input type="radio" name="kieu-to" value="linear" class="sr-only" data-luu="kieuTo" />Dải màu thẳng</label>
+                <label class="chon" data-kieu-to="radial"><input type="radio" name="kieu-to" value="radial" class="sr-only" data-luu="kieuTo" />Dải màu tròn</label>
+              </div>
+            </fieldset>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <label class="nhan-mau"><input type="color" id="mau-ma" class="o-mau" value="#0E1430" data-luu /> <span id="nhan-mau-ma">Màu mã</span></label>
+              <label class="nhan-mau" id="dong-mau-2" hidden><input type="color" id="mau-ma-2" class="o-mau" value="#8A3FFC" data-luu /> Màu 2</label>
+              <div class="flex flex-wrap gap-1.5" aria-label="Màu gợi ý">
+                {mauNhanh.map((m) => <button type="button" class="o-mau-nhanh" data-mau-nhanh={m} style={`--m:${m}`} aria-label={`Dùng màu ${m}`} />)}
+              </div>
+            </div>
+            <div id="dong-goc" hidden>
+              <div class="flex items-baseline justify-between gap-3">
+                <label for="goc-dai" class="text-sm font-medium text-chu-phu">Hướng dải màu</label>
+                <output id="nhan-goc-dai" class="text-sm font-bold tabular-nums">45°</output>
+              </div>
+              <input id="goc-dai" type="range" class="truot" min="0" max="360" step="15" value="45" data-luu />
+            </div>
+            <div>
+              <label class="hop-chon"><input type="checkbox" id="mat-rieng" data-luu /> Tô màu riêng cho mắt góc</label>
+              <div id="dong-mat" class="mt-1 flex flex-wrap gap-x-6 gap-y-3" hidden>
+                <label class="nhan-mau"><input type="color" id="mau-mat-khung" class="o-mau" value="#2F55E6" data-luu /> Khung mắt</label>
+                <label class="nhan-mau"><input type="color" id="mau-mat-tam" class="o-mau" value="#8A3FFC" data-luu /> Tâm mắt</label>
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-x-6 gap-y-2">
+              <label class="nhan-mau"><input type="color" id="mau-nen" class="o-mau" value="#FFFFFF" data-luu /> Màu nền</label>
+              <label class="hop-chon"><input type="checkbox" id="nen-trong" data-luu /> Nền trong suốt</label>
+            </div>
+          </div>
+
+          <div id="pn-logo" role="tabpanel" aria-labelledby="tab-tk-logo" class="grid gap-4" hidden>
+            <div class="flex flex-col gap-3 sm:flex-row sm:items-center">
+              <OThaFile id="tha-logo" gon accept="image/png,image/jpeg,image/webp,image/svg+xml" icon="ph:image" tieuDe="Kéo thả hoặc bấm để chọn logo" ghiChu="Ảnh vuông, nền trong suốt là đẹp nhất" class="flex-1" />
+              <Nut id="nut-bo-logo" kieu="phu" icon="ph:x" hidden>Bỏ logo</Nut>
+            </div>
+            <div class="luoi-2">
+              <div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <label for="co-logo" class="text-sm font-medium text-chu-phu">Cỡ logo</label>
+                  <output id="nhan-co-logo" class="text-sm font-bold tabular-nums">35%</output>
+                </div>
+                <input id="co-logo" type="range" class="truot" min="15" max="50" step="1" value="35" data-luu />
+              </div>
+              <div>
+                <div class="flex items-baseline justify-between gap-3">
+                  <label for="le-logo" class="text-sm font-medium text-chu-phu">Lề quanh logo</label>
+                  <output id="nhan-le-logo" class="text-sm font-bold tabular-nums">6</output>
+                </div>
+                <input id="le-logo" type="range" class="truot" min="0" max="20" step="1" value="6" data-luu />
+              </div>
+            </div>
+            <label class="hop-chon"><input type="checkbox" id="an-cham" checked data-luu /> Ẩn các ô nằm sau logo</label>
+          </div>
+
+          <div id="pn-khung" role="tabpanel" aria-labelledby="tab-tk-khung" class="grid gap-5" hidden>
+            <fieldset>
+              <legend class="nhan-o">Kiểu khung</legend>
+              <div class="luoi-chon">
+                <label class="chon" data-khung="khong"><input type="radio" name="khung" value="khong" checked class="sr-only" data-luu="khung" />Không khung</label>
+                <label class="chon" data-khung="chu"><input type="radio" name="khung" value="chu" class="sr-only" data-luu="khung" />Chữ bên dưới</label>
+                <label class="chon" data-khung="nhan"><input type="radio" name="khung" value="nhan" class="sr-only" data-luu="khung" />Khung có nhãn</label>
+              </div>
+            </fieldset>
+            <div>
+              <label for="chu-khung" class="nhan-o">Dòng chữ</label>
+              <input id="chu-khung" type="text" class="o-nhap" value="Quét để xem menu" maxlength="40" autocomplete="off" data-luu />
+            </div>
+            <div class="flex flex-wrap gap-x-6 gap-y-3">
+              <label class="nhan-mau"><input type="color" id="mau-khung" class="o-mau" value="#0E1430" data-luu /> <span id="nhan-mau-khung">Màu khung</span></label>
+              <label class="nhan-mau" id="dong-mau-chu-khung"><input type="color" id="mau-chu-khung" class="o-mau" value="#FFFFFF" data-luu /> Màu chữ trên nhãn</label>
+            </div>
+          </div>
+
+          <div id="pn-nang-cao" role="tabpanel" aria-labelledby="tab-tk-nang-cao" class="grid gap-5" hidden>
+            <fieldset>
+              <legend class="nhan-o">Mức sửa lỗi</legend>
+              <div class="luoi-chon">
+                {
+                  suaLoi.map((k, i) => (
+                    <label class="chon" data-sua-loi={k.ma}>
+                      <input type="radio" name="sua-loi" value={k.ma} checked={i === 0} class="sr-only" data-luu="suaLoi" />
+                      {k.ten}
+                    </label>
+                  ))
+                }
+              </div>
+              <p class="ghi-chu mt-2">Mức càng cao, mã càng chịu được vết bẩn, logo che nhưng có nhiều ô hơn. Tự động: có logo dùng H, không logo dùng M.</p>
+            </fieldset>
+            <div>
+              <div class="flex items-baseline justify-between gap-3">
+                <label for="le-ma" class="text-sm font-medium text-chu-phu">Lề trắng quanh mã</label>
+                <output id="nhan-le-ma" class="text-sm font-bold tabular-nums">5%</output>
+              </div>
+              <input id="le-ma" type="range" class="truot" min="0" max="15" step="1" value="5" data-luu />
+            </div>
+            <div>
+              <p class="nhan-o">Mẫu thiết kế của bạn</p>
+              <p class="ghi-chu mb-2">Lưu kiểu ô, màu, khung, mức sửa lỗi hiện tại để lần sau bấm 1 lần là dùng lại.</p>
+              <form id="form-luu-mau" class="flex gap-2">
+                <input id="ten-mau" type="text" class="o-nhap" placeholder="Tên mẫu, ví dụ: Menu quán" maxlength="30" autocomplete="off" aria-label="Tên mẫu thiết kế" />
+                <Nut id="nut-luu-mau" kieu="phu" icon="ph:floppy-disk" type="submit">Lưu</Nut>
+              </form>
+              <ul id="ds-mau" class="ds-mau mt-3"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  .luoi-loai {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (min-width: 40rem) {
+    .luoi-loai {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (min-width: 80rem) {
+    .luoi-loai {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+  }
+  .chon-loai {
+    flex-direction: column;
+    gap: 0.25rem;
+    min-height: 64px;
+    padding: 0.5rem 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.2;
+    text-align: center;
+  }
+  .chon-loai :global(svg) {
+    width: 1.375rem;
+    height: 1.375rem;
+  }
+  .luoi-2 {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .luoi-2 {
+      grid-template-columns: 1fr 1fr;
+    }
+    .cot-day {
+      grid-column: 1 / -1;
+    }
+  }
+  .luoi-chon {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .luoi-chon .chon {
+    text-align: center;
+    flex: 1 1 5.5rem;
+    max-width: 10rem;
+  }
+  @media (max-width: 39.99rem) {
+    .luoi-chon .chon {
+      max-width: none;
+    }
+  }
+  .chon:has(> input:checked) {
+    background: var(--color-xanh-nhat);
+    border-color: var(--color-xanh);
+    color: var(--color-xanh-dam);
+  }
+  .chon:has(> input:focus-visible) {
+    outline: 3px solid var(--color-xanh);
+    outline-offset: 2px;
+  }
+  fieldset {
+    min-width: 0;
+  }
+  .hop-chon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .hop-chon input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+  }
+  .nhan-mau {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-chu-phu);
+    cursor: pointer;
+  }
+  .o-mau-nhanh {
+    width: 44px;
+    height: 44px;
+    padding: 9px;
+    border-radius: var(--radius-nut);
+  }
+  .o-mau-nhanh::before {
+    content: '';
+    display: block;
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    background: var(--m);
+    box-shadow: 0 0 0 1px rgb(14 20 48 / 0.12);
+  }
+  .o-mau-nhanh:hover {
+    background: var(--color-nen);
+  }
+  /* tab thiết kế */
+  .hang-tab {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 46px;
+    padding: 0.5rem 0.75rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .tab :global(svg) {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .tab:hover {
+    color: var(--color-chu);
+  }
+  .tab[aria-selected='true'] {
+    color: var(--color-xanh-dam);
+    border-bottom-color: var(--color-xanh);
+  }
+  @media (max-width: 47.99rem) {
+    .hang-tab {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0;
+    }
+    .tab {
+      flex-direction: column;
+      gap: 0.125rem;
+      padding: 0.5rem 0.125rem;
+      font-size: 0.75rem;
+      line-height: 1.2;
+      white-space: normal;
+      text-align: center;
+    }
+  }
+  .noi-dung-tab {
+    padding-top: 1.25rem;
+  }
+  .ds-mau {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .ds-mau :global(li) {
+    display: inline-flex;
+    align-items: stretch;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    overflow: hidden;
+    background: #fff;
+  }
+  .ds-mau :global(button) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 44px;
+    padding: 0 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .ds-mau :global(button:hover) {
+    background: var(--color-xanh-nhat);
+  }
+  .ds-mau :global(.cham-mau) {
+    width: 1rem;
+    height: 1rem;
+    border-radius: 4px;
+  }
+  .ds-mau :global([data-xoa-mau]) {
+    padding: 0 0.625rem;
+    border-left: 1px solid var(--color-vien);
+    color: var(--color-chu-phu);
+  }
+  .ds-mau :global([data-xoa-mau]:hover) {
+    background: var(--color-do-nhat);
+    color: var(--color-do);
+  }
+  .ds-mau :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .kiem-vietqr {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: var(--color-luc);
+  }
+  .kiem-vietqr :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.0625rem;
+  }
+  .kiem-vietqr[data-loi] {
+    color: var(--color-do);
+  }
+  .kiem-vietqr[data-loi] :global([data-dat]),
+  .kiem-vietqr:not([data-loi]) :global([data-loi]) {
+    display: none;
+  }
+  .xem-truoc {
+    padding: 1rem;
+    background: var(--color-nen);
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+  }
+  @media (min-width: 64rem) {
+    .xem-truoc {
+      position: sticky;
+      top: 1.5rem;
+    }
+  }
+  .khung-ma {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    aspect-ratio: 1;
+    max-width: 22rem;
+    margin-inline: auto;
+    background: #fff;
+    border: 1px solid var(--color-vien);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .khung-ma[data-co-ma] {
+    aspect-ratio: auto;
+  }
+  .khung-ma[data-trong-suot] {
+    background-color: #fff;
+    background-image:
+      linear-gradient(45deg, #e6e8f1 25%, transparent 25%),
+      linear-gradient(-45deg, #e6e8f1 25%, transparent 25%),
+      linear-gradient(45deg, transparent 75%, #e6e8f1 75%),
+      linear-gradient(-45deg, transparent 75%, #e6e8f1 75%);
+    background-size: 16px 16px;
+    background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+  }
+  #ma {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .rong {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    padding: 1.5rem;
+    text-align: center;
+    color: var(--color-chu-phu);
+  }
+  .rong > :global(svg) {
+    width: 3rem;
+    height: 3rem;
+    margin-bottom: 0.5rem;
+    color: #9aa1bd;
+  }
+  .canh-bao {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-do);
+  }
+  .ket-qua-quet {
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-luc);
+  }
+  .ket-qua-quet[data-loi] {
+    color: var(--color-do);
+  }
+  .xem-du-lieu button {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-xanh-dam);
+  }
+  .xem-du-lieu button :global(svg) {
+    width: 0.875rem;
+    height: 0.875rem;
+    transition: transform 0.15s;
+  }
+  .xem-du-lieu button[aria-expanded='true'] :global(svg) {
+    transform: rotate(90deg);
+  }
+  .xem-du-lieu pre {
+    max-height: 12rem;
+    overflow: auto;
+    padding: 0.75rem;
+    background: #fff;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    font-size: 0.75rem;
+    line-height: 1.5;
+    white-space: pre-wrap;
+    word-break: break-all;
+  }
+</style>
+
+<script>
+  import QRCodeStyling from 'qr-code-styling';
+  import type { Options, DotType, Gradient, ErrorCorrectionLevel, CornerSquareType, CornerDotType } from 'qr-code-styling';
+  import { lay, baoLoi, nhayChu } from '../../lib/giao-dien';
+  import { taiBlob } from '../../lib/tai-ve';
+  import { so } from '../../lib/chu';
+  import { ganTuDongLuu, napTuyChon, luuTuyChon, xoaTuyChon } from '../../lib/luu-tuy-chon';
+  import { taoVietQR, kiemVietQR, chuanNoiDung, NGAN_HANG } from '../../lib/vietqr';
+  import {
+    thoatWifi,
+    chiSo,
+    chuanLink,
+    taoVCard,
+    taoEmail,
+    taoSms,
+    taoZalo,
+    docToaDo,
+    taoBanDo,
+    taoSuKien,
+    sangByteUtf8,
+  } from '../../lib/ma-qr-noi-dung';
+
+  type Loai = 'link' | 'vietqr' | 'wifi' | 'vcard' | 'zalo' | 'sdt' | 'sms' | 'email' | 'ban-do' | 'su-kien' | 'chu';
+  const APP = 'tao-ma-qr';
+  const KHOA_LOAI = 'tao-ma-qr-loai';
+  const KHOA_MAU = 'tao-ma-qr-mau';
+  const KIEU_O: Record<string, DotType> = {
+    vuong: 'square',
+    'bo-nhe': 'rounded',
+    'bo-tron': 'extra-rounded',
+    cham: 'dots',
+    la: 'classy',
+    'la-bo': 'classy-rounded',
+  };
+  const FONT = '"Montserrat Variable", Montserrat, Arial, sans-serif';
+
+  const tt = { loai: 'link' as Loai, logo: '' };
+  const v = <T extends HTMLElement = HTMLInputElement>(id: string) => lay<T>(`#${id}`);
+  const ma = v<HTMLCanvasElement>('ma');
+  const khungMa = v<HTMLElement>('khung-ma');
+  const rong = v<HTMLElement>('rong');
+  const loi = v<HTMLElement>('loi');
+  const canhBao = v<HTMLElement>('canh-bao');
+  const canhBaoLogo = v<HTMLElement>('canh-bao-logo');
+  const canhBaoNen = v<HTMLElement>('canh-bao-nen');
+  const kiemVq = v<HTMLElement>('kiem-vietqr');
+  const ketQuaQuet = v<HTMLElement>('ket-qua-quet');
+  const nutTai = ['png', 'svg', 'jpg', 'webp'].map((d) => v<HTMLButtonElement>(`nut-${d}`));
+  const nutQuet = v<HTMLButtonElement>('nut-quet');
+  const nutLamLai = v<HTMLButtonElement>('nut-lam-lai');
+  const nutBoLogo = v<HTMLButtonElement>('nut-bo-logo');
+  const duLieuMa = v<HTMLElement>('du-lieu-ma');
+  const tabs = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-loai]'));
+  const radio = (ten: string) => document.querySelector<HTMLInputElement>(`input[name="${ten}"]:checked`)?.value ?? '';
+  const giaTri = (id: string) => v(id).value;
+  const bat = (id: string) => v(id).checked;
+
+  // ---------- Nội dung ----------
+  /** Trả về chuỗi dữ liệu, hoặc '' nếu chưa đủ thông tin. Lỗi nhập thì ném Error có lời nhắn tiếng Việt. */
+  function noiDung(): string {
+    switch (tt.loai) {
+      case 'link':
+        return chuanLink(giaTri('o-link'));
+      case 'chu':
+        return v<HTMLTextAreaElement>('o-chu').value.trim();
+      case 'sdt': {
+        const s = chiSo(giaTri('o-sdt'));
+        return s ? `tel:${s}` : '';
+      }
+      case 'wifi': {
+        const ten = giaTri('o-wifi-ten').trim();
+        if (!ten) return '';
+        const kieu = v<HTMLSelectElement>('o-wifi-kieu').value;
+        const mk = kieu === 'nopass' ? '' : giaTri('o-wifi-mk');
+        return `WIFI:T:${kieu};S:${thoatWifi(ten)};P:${thoatWifi(mk)};${bat('o-wifi-an') ? 'H:true;' : ''};`;
+      }
+      case 'vcard':
+        return taoVCard({
+          hoTen: giaTri('vc-ten'),
+          chucDanh: giaTri('vc-chuc'),
+          congTy: giaTri('vc-cty'),
+          sdt: giaTri('vc-sdt'),
+          email: giaTri('vc-email'),
+          web: giaTri('vc-web'),
+          diaChi: giaTri('vc-dia-chi'),
+          ghiChu: giaTri('vc-ghi-chu'),
+        });
+      case 'zalo':
+        return taoZalo(giaTri('zalo-sdt'));
+      case 'sms':
+        return taoSms(giaTri('sms-sdt'), v<HTMLTextAreaElement>('sms-noi-dung').value);
+      case 'email':
+        return taoEmail(giaTri('em-den'), giaTri('em-tieu-de'), v<HTMLTextAreaElement>('em-noi-dung').value);
+      case 'ban-do': {
+        const tho = giaTri('bd-toa-do');
+        if (!tho.trim()) return '';
+        const td = docToaDo(tho);
+        if (!td) throw new Error('Chưa đọc được toạ độ. Nhập dạng “10.7769, 106.7009” hoặc dán link Google Maps có “@vĩ độ,kinh độ”.');
+        return taoBanDo(td, v<HTMLSelectElement>('bd-kieu').value as 'google' | 'geo');
+      }
+      case 'su-kien': {
+        if (!giaTri('sk-tieu-de').trim() && !giaTri('sk-bat-dau')) return '';
+        if (!giaTri('sk-tieu-de').trim()) throw new Error('Nhập tên sự kiện.');
+        if (!giaTri('sk-bat-dau')) throw new Error('Chọn ngày giờ bắt đầu của sự kiện.');
+        return taoSuKien({
+          tieuDe: giaTri('sk-tieu-de'),
+          diaDiem: giaTri('sk-dia-diem'),
+          batDau: giaTri('sk-bat-dau'),
+          ketThuc: giaTri('sk-ket-thuc'),
+          moTa: v<HTMLTextAreaElement>('sk-mo-ta').value,
+        });
+      }
+      case 'vietqr': {
+        const soTk = giaTri('vq-so-tk').replace(/[\s.-]/g, '');
+        if (!soTk) return '';
+        const tien = Number(giaTri('vq-so-tien').replace(/\D/g, '') || 0);
+        return taoVietQR({
+          bin: v<HTMLSelectElement>('vq-ngan-hang').value,
+          soTk,
+          soTien: tien || undefined,
+          noiDung: giaTri('vq-noi-dung'),
+          theNganHang: v<HTMLSelectElement>('vq-kieu').value === 'the',
+        });
+      }
+    }
+  }
+
+  function hienKiemVietQR(data: string, loiNhap: string | null) {
+    if (tt.loai !== 'vietqr' || (!data && !loiNhap)) {
+      kiemVq.hidden = true;
+      return;
+    }
+    const noi = lay('[data-noi-dung]', kiemVq);
+    if (loiNhap) {
+      kiemVq.setAttribute('data-loi', '');
+      noi.textContent = loiNhap;
+    } else {
+      const k = kiemVietQR(data);
+      kiemVq.toggleAttribute('data-loi', !k.hopLe);
+      const nh = NGAN_HANG.find((n) => n.bin === k.bin);
+      noi.textContent = k.hopLe
+        ? `Đã giải mã lại và đối chiếu: ${nh?.ma ?? k.bin} · ${k.soTk}${k.soTien ? ` · ${so(k.soTien)} đ` : ''}${k.noiDung ? ` · “${k.noiDung}”` : ''}. Đủ trường 00, 01, 38, 53, 58${k.soTien ? ', 54' : ''}${k.noiDung ? ', 62' : ''}, mã CRC ${k.crc} khớp.`
+        : `Chuỗi chưa hợp lệ: ${k.loi.join('; ')}`;
+    }
+    kiemVq.hidden = false;
+  }
+
+  // ---------- Vẽ ----------
+  function mucSuaLoi(): ErrorCorrectionLevel {
+    const m = radio('sua-loi');
+    if (m === 'L' || m === 'M' || m === 'Q' || m === 'H') return m;
+    return tt.logo ? 'H' : 'M';
+  }
+
+  function tuyChon(data: string, co: number, kieu: 'svg' | 'canvas'): Options {
+    const m1 = giaTri('mau-ma');
+    const kieuTo = radio('kieu-to');
+    const gradient: Gradient | undefined =
+      kieuTo === 'linear' || kieuTo === 'radial'
+        ? {
+            type: kieuTo,
+            rotation: (Number(giaTri('goc-dai')) * Math.PI) / 180,
+            colorStops: [
+              { offset: 0, color: m1 },
+              { offset: 1, color: giaTri('mau-ma-2') },
+            ],
+          }
+        : undefined;
+    const matRieng = bat('mat-rieng');
+    return {
+      type: kieu,
+      width: co,
+      height: co,
+      margin: Math.round((co * Number(giaTri('le-ma'))) / 100),
+      data: sangByteUtf8(data),
+      image: tt.logo || undefined,
+      qrOptions: { errorCorrectionLevel: mucSuaLoi() },
+      imageOptions: {
+        hideBackgroundDots: bat('an-cham'),
+        imageSize: Number(giaTri('co-logo')) / 100,
+        margin: Math.round((Number(giaTri('le-logo')) * co) / 512),
+      },
+      dotsOptions: { color: m1, gradient, type: KIEU_O[radio('kieu-o')] ?? 'square' },
+      cornersSquareOptions: matRieng
+        ? { color: giaTri('mau-mat-khung'), type: radio('mat-khung') as CornerSquareType }
+        : { color: m1, gradient, type: radio('mat-khung') as CornerSquareType },
+      cornersDotOptions: matRieng
+        ? { color: giaTri('mau-mat-tam'), type: radio('mat-tam') as CornerDotType }
+        : { color: m1, gradient, type: radio('mat-tam') as CornerDotType },
+      backgroundOptions: { color: bat('nen-trong') ? 'rgba(0,0,0,0)' : giaTri('mau-nen') },
+    };
+  }
+
+  type BoCuc = { kieu: 'khong' | 'chu' | 'nhan'; chu: string; rong: number; cao: number; vien: number; caoChu: number; dem: number };
+  function boCuc(co: number): BoCuc {
+    const k = radio('khung') as BoCuc['kieu'];
+    const chu = giaTri('chu-khung').trim();
+    const kieu = k === 'chu' && !chu ? 'khong' : k === 'nhan' || k === 'chu' ? k : 'khong';
+    const caoChu = kieu !== 'khong' && chu ? Math.round(co * 0.17) : 0;
+    const vien = kieu === 'nhan' ? Math.round(co * 0.035) : 0;
+    const dem = kieu === 'nhan' && Number(giaTri('le-ma')) < 3 ? Math.round(co * 0.03) : 0;
+    return { kieu, chu, rong: co, cao: co + caoChu, vien, caoChu, dem };
+  }
+
+  /** Cỡ chữ vừa bề ngang */
+  function coChu(ctx: CanvasRenderingContext2D, chu: string, toiDa: number, rong: number): number {
+    let px = toiDa;
+    for (; px > 8; px -= Math.max(1, Math.round(px * 0.05))) {
+      ctx.font = `800 ${px}px ${FONT}`;
+      if (ctx.measureText(chu).width <= rong) break;
+    }
+    return px;
+  }
+
+  const dangVe: Record<string, Promise<unknown>> = {};
+  async function napFont() {
+    dangVe.font ??= document.fonts.load(`800 40px ${FONT}`).catch(() => null);
+    await dangVe.font;
+  }
+
+  async function veCanvas(data: string, co: number, nenTrang = false): Promise<HTMLCanvasElement> {
+    const bc = boCuc(co);
+    const qrCo = co - 2 * (bc.vien + bc.dem);
+    const qr = new QRCodeStyling(tuyChon(data, qrCo, 'canvas'));
+    const blob = (await qr.getRawData('png')) as Blob | null;
+    if (!blob) throw new Error('rong');
+    const anh = await createImageBitmap(blob);
+    const cv = document.createElement('canvas');
+    cv.width = bc.rong;
+    cv.height = bc.cao;
+    const ctx = cv.getContext('2d')!;
+    const trong = bat('nen-trong') && !nenTrang;
+    const nen = bat('nen-trong') ? '#FFFFFF' : giaTri('mau-nen');
+    if (!trong) {
+      ctx.fillStyle = nen;
+      ctx.fillRect(0, 0, cv.width, cv.height);
+    }
+    if (bc.kieu === 'nhan') {
+      const r = co * 0.06;
+      const p = new Path2D();
+      p.roundRect(0, 0, bc.rong, bc.cao, r);
+      p.roundRect(bc.vien, bc.vien, co - 2 * bc.vien, co - 2 * bc.vien, r * 0.6);
+      if (trong) ctx.clearRect(0, 0, cv.width, cv.height);
+      ctx.fillStyle = giaTri('mau-khung');
+      ctx.fill(p, 'evenodd');
+    }
+    ctx.drawImage(anh, bc.vien + bc.dem, bc.vien + bc.dem, qrCo, qrCo);
+    anh.close();
+    if (bc.caoChu) {
+      await napFont();
+      const px = coChu(ctx, bc.chu, Math.round(co * 0.075), co * 0.86);
+      ctx.font = `800 ${px}px ${FONT}`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = bc.kieu === 'nhan' ? giaTri('mau-chu-khung') : giaTri('mau-khung');
+      const y = bc.kieu === 'nhan' ? (co - bc.vien + bc.cao) / 2 : co + bc.caoChu * 0.4;
+      ctx.fillText(bc.chu, co / 2, y);
+    }
+    return cv;
+  }
+
+  const thoatXml = (s: string) => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
+  function duongBo(x: number, y: number, w: number, h: number, r: number) {
+    return `M${x + r},${y}H${x + w - r}A${r},${r} 0 0 1 ${x + w},${y + r}V${y + h - r}A${r},${r} 0 0 1 ${x + w - r},${y + h}H${x + r}A${r},${r} 0 0 1 ${x},${y + h - r}V${y + r}A${r},${r} 0 0 1 ${x + r},${y}Z`;
+  }
+
+  async function taoSvg(data: string, co: number): Promise<string> {
+    const bc = boCuc(co);
+    const qrCo = co - 2 * (bc.vien + bc.dem);
+    const qr = new QRCodeStyling(tuyChon(data, qrCo, 'svg'));
+    const blob = (await qr.getRawData('svg')) as Blob | null;
+    if (!blob) throw new Error('rong');
+    const goc = await blob.text();
+    if (bc.kieu === 'khong') return goc;
+    const tl = new DOMParser().parseFromString(goc, 'image/svg+xml').documentElement;
+    tl.setAttribute('x', String(bc.vien + bc.dem));
+    tl.setAttribute('y', String(bc.vien + bc.dem));
+    tl.setAttribute('width', String(qrCo));
+    tl.setAttribute('height', String(qrCo));
+    if (!tl.getAttribute('viewBox')) tl.setAttribute('viewBox', `0 0 ${qrCo} ${qrCo}`);
+    const trong = bat('nen-trong');
+    let ve = trong ? '' : `<rect width="${bc.rong}" height="${bc.cao}" fill="${giaTri('mau-nen')}"/>`;
+    if (bc.kieu === 'nhan') {
+      const r = co * 0.06;
+      ve += `<path fill-rule="evenodd" fill="${giaTri('mau-khung')}" d="${duongBo(0, 0, bc.rong, bc.cao, r)}${duongBo(bc.vien, bc.vien, co - 2 * bc.vien, co - 2 * bc.vien, r * 0.6)}"/>`;
+    }
+    ve += new XMLSerializer().serializeToString(tl);
+    if (bc.caoChu) {
+      await napFont();
+      const ctx = document.createElement('canvas').getContext('2d')!;
+      const px = coChu(ctx, bc.chu, Math.round(co * 0.075), co * 0.86);
+      const y = bc.kieu === 'nhan' ? (co - bc.vien + bc.cao) / 2 : co + bc.caoChu * 0.4;
+      const mau = bc.kieu === 'nhan' ? giaTri('mau-chu-khung') : giaTri('mau-khung');
+      ve += `<text x="${co / 2}" y="${y}" text-anchor="middle" dominant-baseline="central" font-family="Montserrat, Arial, Helvetica, sans-serif" font-weight="800" font-size="${px}" fill="${mau}">${thoatXml(bc.chu)}</text>`;
+    }
+    return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bc.rong}" height="${bc.cao}" viewBox="0 0 ${bc.rong} ${bc.cao}">${ve}</svg>`;
+  }
+
+  function doSang(hex: string): number {
+    const n = parseInt(hex.slice(1), 16);
+    const k = [(n >> 16) & 255, (n >> 8) & 255, n & 255].map((x) => {
+      const c = x / 255;
+      return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+    });
+    return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+  }
+  const tuongPhan = (a: string, b: string) => {
+    const x = doSang(a);
+    const y = doSang(b);
+    return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+  };
+
+  function capNhatCanhBao(coMa: boolean) {
+    const nen = bat('nen-trong') ? '#ffffff' : giaTri('mau-nen');
+    const mauMa = [giaTri('mau-ma')];
+    if (radio('kieu-to') !== 'mot') mauMa.push(giaTri('mau-ma-2'));
+    if (bat('mat-rieng')) mauMa.push(giaTri('mau-mat-khung'), giaTri('mau-mat-tam'));
+    canhBao.hidden = !coMa || mauMa.every((m) => tuongPhan(m, nen) >= 3);
+    canhBaoLogo.hidden = !coMa || !tt.logo || !['L', 'M'].includes(radio('sua-loi'));
+    canhBaoNen.hidden = !coMa || !bat('nen-trong');
+  }
+
+  let luot = 0;
+  let dataDangHien = '';
+  async function ve() {
+    const lan = ++luot;
+    let data = '';
+    let loiNhap: string | null = null;
+    try {
+      data = noiDung();
+    } catch (e) {
+      loiNhap = (e as Error).message;
+    }
+    hienKiemVietQR(data, loiNhap);
+    baoLoi(loi, tt.loai === 'vietqr' ? null : loiNhap);
+    duLieuMa.textContent = data || 'Chưa có dữ liệu';
+    const coMa = Boolean(data);
+    ketQuaQuet.hidden = true;
+    if (coMa) {
+      try {
+        const cv = await veCanvas(data, 720);
+        if (lan !== luot) return;
+        ma.width = cv.width;
+        ma.height = cv.height;
+        const ctx = ma.getContext('2d')!;
+        ctx.clearRect(0, 0, ma.width, ma.height);
+        ctx.drawImage(cv, 0, 0);
+      } catch {
+        if (lan !== luot) return;
+        baoLoi(loi, 'Nội dung quá dài nên không tạo được mã. Bạn rút ngắn bớt, hạ mức sửa lỗi hoặc dùng link rút gọn nhé.');
+        hienMa(false);
+        return;
+      }
+    }
+    if (lan !== luot) return;
+    dataDangHien = data;
+    hienMa(coMa);
+  }
+  function hienMa(coMa: boolean) {
+    ma.hidden = !coMa;
+    rong.hidden = coMa;
+    khungMa.toggleAttribute('data-co-ma', coMa);
+    khungMa.toggleAttribute('data-trong-suot', coMa && bat('nen-trong'));
+    ma.toggleAttribute('data-co-logo', coMa && Boolean(tt.logo));
+    ma.dataset.khung = coMa ? boCuc(720).kieu : '';
+    nutTai.forEach((n) => (n.disabled = !coMa));
+    nutQuet.disabled = !coMa;
+    nutLamLai.disabled = !coMa && !tt.logo;
+    if (!coMa) dataDangHien = '';
+    capNhatCanhBao(coMa);
+  }
+  let hen = 0;
+  const veSau = () => {
+    clearTimeout(hen);
+    hen = window.setTimeout(ve, 120);
+  };
+
+  const nutDuLieu = v<HTMLButtonElement>('nut-du-lieu');
+  nutDuLieu.addEventListener('click', () => {
+    const mo = nutDuLieu.getAttribute('aria-expanded') !== 'true';
+    nutDuLieu.setAttribute('aria-expanded', String(mo));
+    duLieuMa.hidden = !mo;
+  });
+
+  // ---------- Loại mã ----------
+  function chonLoai(l: Loai, focus = false) {
+    tt.loai = l;
+    tabs.forEach((t) => {
+      const chon = t.dataset.loai === l;
+      t.setAttribute('aria-selected', String(chon));
+      t.tabIndex = chon ? 0 : -1;
+      lay(`#khung-${t.dataset.loai}`).hidden = !chon;
+      if (chon && focus) t.focus();
+    });
+    luuTuyChon(KHOA_LOAI, { loai: l });
+    ve();
+  }
+  tabs.forEach((t, i) => {
+    t.addEventListener('click', () => chonLoai(t.dataset.loai as Loai));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      chonLoai(tabs[(i + d + tabs.length) % tabs.length].dataset.loai as Loai, true);
+    });
+  });
+  const khoiNoiDung = v<HTMLElement>('khoi-noi-dung');
+  khoiNoiDung.addEventListener('input', veSau);
+  khoiNoiDung.addEventListener('change', veSau);
+
+  // số tiền: tự thêm dấu chấm ngăn cách
+  const oTien = v('vq-so-tien');
+  oTien.addEventListener('input', () => {
+    const s = oTien.value.replace(/\D/g, '').replace(/^0+/, '').slice(0, 13);
+    oTien.value = s ? so(Number(s)) : '';
+  });
+  v('vq-noi-dung').addEventListener('change', (e) => {
+    const o = e.currentTarget as HTMLInputElement;
+    o.value = chuanNoiDung(o.value);
+  });
+
+  // ---------- Tab thiết kế ----------
+  document.querySelectorAll<HTMLElement>('[data-nhom-tab]').forEach((nhom) => {
+    const ds = Array.from(nhom.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] [role="tab"]'));
+    const chon = (t: HTMLButtonElement, focus = false) => {
+      ds.forEach((x) => {
+        const la = x === t;
+        x.setAttribute('aria-selected', String(la));
+        x.tabIndex = la ? 0 : -1;
+        lay(`#${x.getAttribute('aria-controls')}`).hidden = !la;
+      });
+      if (focus) t.focus();
+    };
+    ds.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        chon(ds[(i + d + ds.length) % ds.length], true);
+      });
+    });
+  });
+
+  const thietKe = v<HTMLElement>('khoi-thiet-ke');
+  function capNhatHien() {
+    const to = radio('kieu-to');
+    v('dong-mau-2').hidden = to === 'mot';
+    v('dong-goc').hidden = to !== 'linear';
+    lay('#nhan-mau-ma').textContent = to === 'mot' ? 'Màu mã' : 'Màu 1';
+    v('dong-mat').hidden = !bat('mat-rieng');
+    const k = radio('khung');
+    v('dong-mau-chu-khung').hidden = k !== 'nhan';
+    lay('#nhan-mau-khung').textContent = k === 'chu' ? 'Màu chữ' : 'Màu khung';
+    lay('#nhan-goc-dai').textContent = `${giaTri('goc-dai')}°`;
+    lay('#nhan-co-logo').textContent = `${giaTri('co-logo')}%`;
+    lay('#nhan-le-logo').textContent = giaTri('le-logo');
+    lay('#nhan-le-ma').textContent = `${giaTri('le-ma')}%`;
+  }
+  const doiThietKe = () => {
+    capNhatHien();
+    veSau();
+  };
+  thietKe.addEventListener('input', doiThietKe);
+  thietKe.addEventListener('change', doiThietKe);
+  document.querySelectorAll<HTMLButtonElement>('[data-mau-nhanh]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const o = v('mau-ma');
+      o.value = b.dataset.mauNhanh!.toLowerCase();
+      o.dispatchEvent(new Event('input', { bubbles: true }));
+      o.dispatchEvent(new Event('change', { bubbles: true }));
+    }),
+  );
+
+  // ---------- Logo ----------
+  function datLogo(duLieu: string) {
+    tt.logo = duLieu;
+    nutBoLogo.hidden = !duLieu;
+    ve();
+  }
+  lay('#tha-logo').addEventListener('chon-file', (e) => {
+    const tep = (e as CustomEvent<{ files: File[] }>).detail.files[0];
+    if (!tep.type.startsWith('image/')) {
+      baoLoi(loi, 'File này không phải ảnh. Bạn chọn logo dạng PNG, JPG, WebP hoặc SVG nhé.');
+      return;
+    }
+    const doc = new FileReader();
+    doc.onload = () => datLogo(String(doc.result));
+    doc.onerror = () => baoLoi(loi, 'Không đọc được file logo. Bạn thử lại với ảnh khác nhé.');
+    doc.readAsDataURL(tep);
+  });
+  nutBoLogo.addEventListener('click', () => datLogo(''));
+
+  /** Logo mẫu: vẽ biểu tượng HPB ra PNG để chèn vào giữa mã */
+  async function logoMau(): Promise<string> {
+    const img = new Image();
+    img.src = '/logo/icon-app-nen-navy.svg';
+    await img.decode();
+    const cv = document.createElement('canvas');
+    cv.width = cv.height = 256;
+    cv.getContext('2d')!.drawImage(img, 0, 0, 256, 256);
+    return cv.toDataURL('image/png');
+  }
+
+  // ---------- Mẫu dữ liệu ----------
+  const datO = (id: string, gt: string) => {
+    v(id).value = gt;
+  };
+  function ngayMai(gio: number) {
+    const d = new Date();
+    d.setDate(d.getDate() + 1);
+    d.setHours(gio, 0, 0, 0);
+    const p = (n: number) => String(n).padStart(2, '0');
+    return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())}T${p(gio)}:00`;
+  }
+  lay('#nut-mau').addEventListener('click', async () => {
+    switch (tt.loai) {
+      case 'link':
+        datO('o-link', 'https://hmarketing.vn');
+        try {
+          tt.logo = await logoMau();
+          nutBoLogo.hidden = false;
+        } catch {
+          /* không có logo mẫu thì thôi */
+        }
+        break;
+      case 'vietqr':
+        v<HTMLSelectElement>('vq-ngan-hang').value = '970436';
+        datO('vq-so-tk', '0123456789');
+        datO('vq-so-tien', so(50000));
+        datO('vq-noi-dung', 'Thanh toan don hang 1024');
+        break;
+      case 'wifi':
+        datO('o-wifi-ten', 'Quan Ca Phe');
+        datO('o-wifi-mk', 'matkhau123');
+        break;
+      case 'vcard':
+        datO('vc-ten', 'Nguyễn Văn A');
+        datO('vc-chuc', 'Giám đốc kinh doanh');
+        datO('vc-cty', 'Công ty Ví Dụ');
+        datO('vc-sdt', '0900 000 000');
+        datO('vc-email', 'ten@example.com');
+        datO('vc-web', 'example.com');
+        datO('vc-dia-chi', 'Quận 1, TP.HCM');
+        break;
+      case 'zalo':
+        datO('zalo-sdt', '0900 000 000');
+        break;
+      case 'sdt':
+        datO('o-sdt', '0900 000 000');
+        break;
+      case 'sms':
+        datO('sms-sdt', '0900 000 000');
+        v<HTMLTextAreaElement>('sms-noi-dung').value = 'Tôi muốn đặt bàn cho 4 người tối nay';
+        break;
+      case 'email':
+        datO('em-den', 'ten@example.com');
+        datO('em-tieu-de', 'Hỏi về dịch vụ');
+        v<HTMLTextAreaElement>('em-noi-dung').value = 'Chào bạn, tôi muốn được tư vấn thêm.';
+        break;
+      case 'ban-do':
+        datO('bd-toa-do', '10.7769, 106.7009');
+        break;
+      case 'su-kien':
+        datO('sk-tieu-de', 'Khai trương cửa hàng');
+        datO('sk-bat-dau', ngayMai(9));
+        datO('sk-ket-thuc', ngayMai(11));
+        datO('sk-dia-diem', 'Quận 1, TP.HCM');
+        break;
+      case 'chu':
+        v<HTMLTextAreaElement>('o-chu').value = 'Chào bạn, cảm ơn đã ghé cửa hàng! Mã giảm giá: HPB10';
+        break;
+    }
+    ve();
+  });
+
+  nutLamLai.addEventListener('click', () => {
+    khoiNoiDung.querySelectorAll<HTMLInputElement | HTMLTextAreaElement>('input:not([data-luu]), textarea').forEach((o) => {
+      if (o instanceof HTMLInputElement && o.type === 'checkbox') o.checked = false;
+      else o.value = '';
+    });
+    v<HTMLSelectElement>('o-wifi-kieu').value = 'WPA';
+    tt.logo = '';
+    nutBoLogo.hidden = true;
+    ve();
+    lay<HTMLElement>(`#khung-${tt.loai} input, #khung-${tt.loai} textarea`).focus();
+  });
+
+  // ---------- Tải về ----------
+  const MIME = { png: 'image/png', jpg: 'image/jpeg', webp: 'image/webp' } as const;
+  async function tai(dinhDang: 'png' | 'svg' | 'jpg' | 'webp', nut: HTMLButtonElement) {
+    const data = dataDangHien || noiDung();
+    if (!data) return;
+    nut.disabled = true;
+    baoLoi(loi, null);
+    const co = Number(giaTri('co-anh')) || 1024;
+    try {
+      let blob: Blob | null;
+      if (dinhDang === 'svg') {
+        blob = new Blob([await taoSvg(data, co)], { type: 'image/svg+xml' });
+      } else {
+        const cv = await veCanvas(data, co, dinhDang === 'jpg');
+        blob = await new Promise<Blob | null>((xong) => cv.toBlob(xong, MIME[dinhDang], dinhDang === 'png' ? undefined : 0.92));
+        if (blob && dinhDang === 'webp' && blob.type !== 'image/webp') throw new Error('khong-webp');
+      }
+      if (!blob) throw new Error('rong');
+      taiBlob(blob, `ma-qr-${tt.loai}-${co}.${dinhDang}`);
+    } catch (e) {
+      baoLoi(
+        loi,
+        (e as Error).message === 'khong-webp'
+          ? 'Trình duyệt này chưa xuất được WebP. Bạn tải PNG hoặc JPG thay thế nhé.'
+          : 'Chưa tải được mã. Bạn thử bấm lại, chọn cỡ ảnh nhỏ hơn hoặc bỏ logo rồi tải lần nữa nhé.',
+      );
+    } finally {
+      nut.disabled = false;
+    }
+  }
+  nutTai.forEach((n) => n.addEventListener('click', () => tai(n.id.replace('nut-', '') as 'png', n)));
+
+  // ---------- Quét thử ----------
+  nutQuet.addEventListener('click', async () => {
+    const data = dataDangHien;
+    if (!data) return;
+    nutQuet.disabled = true;
+    ketQuaQuet.hidden = false;
+    ketQuaQuet.removeAttribute('data-loi');
+    ketQuaQuet.textContent = 'Đang đọc thử mã…';
+    try {
+      const { default: jsQR } = await import('jsqr');
+      const cv = await veCanvas(data, 640, true);
+      const ctx = cv.getContext('2d')!;
+      const anh = ctx.getImageData(0, 0, cv.width, cv.height);
+      const kq = jsQR(anh.data, anh.width, anh.height, { inversionAttempts: 'attemptBoth' });
+      if (!kq) {
+        ketQuaQuet.setAttribute('data-loi', '');
+        ketQuaQuet.textContent = 'Không đọc được mã. Hãy tăng độ tương phản màu, thu nhỏ logo, nâng mức sửa lỗi hoặc thêm lề trắng.';
+      } else if (kq.data !== data) {
+        ketQuaQuet.setAttribute('data-loi', '');
+        ketQuaQuet.textContent = 'Đọc được mã nhưng nội dung không khớp. Hãy thử mức sửa lỗi cao hơn.';
+      } else {
+        ketQuaQuet.textContent = `Đọc tốt: nội dung giải mã khớp 100% (${so(data.length)} ký tự, phiên bản ${kq.version}).`;
+      }
+    } catch {
+      ketQuaQuet.setAttribute('data-loi', '');
+      ketQuaQuet.textContent = 'Chưa chạy được bước quét thử. Bạn tải lại trang rồi thử lần nữa nhé.';
+    } finally {
+      nutQuet.disabled = false;
+    }
+  });
+
+  // ---------- Mẫu thiết kế đã lưu ----------
+  type MauTK = { ten: string; gt: Record<string, string | boolean> };
+  const oThietKe = () => Array.from(thietKe.querySelectorAll<HTMLInputElement>('[data-luu]'));
+  let dsMau: MauTK[] = (napTuyChon(KHOA_MAU, { ds: [] as MauTK[] }).ds ?? []).filter((m) => m && typeof m.ten === 'string' && m.gt);
+  function chupThietKe(): Record<string, string | boolean> {
+    const gt: Record<string, string | boolean> = {};
+    for (const o of oThietKe()) {
+      if (o.type === 'radio') {
+        if (o.checked) gt[o.name] = o.value;
+      } else gt[o.id] = o.type === 'checkbox' ? o.checked : o.value;
+    }
+    return gt;
+  }
+  function apThietKe(gt: Record<string, string | boolean>) {
+    for (const o of oThietKe()) {
+      if (o.type === 'radio') {
+        if (o.name in gt) o.checked = gt[o.name] === o.value;
+      } else if (o.id in gt) {
+        if (o.type === 'checkbox') o.checked = Boolean(gt[o.id]);
+        else o.value = String(gt[o.id]);
+      }
+    }
+    // phát 1 sự kiện để module lưu tuỳ chọn ghi lại và mã vẽ lại
+    oThietKe().forEach((o) => o.dispatchEvent(new Event('change', { bubbles: true })));
+  }
+  function veDsMau() {
+    const ul = v<HTMLElement>('ds-mau');
+    ul.replaceChildren();
+    dsMau.forEach((m, i) => {
+      const li = document.createElement('li');
+      const ap = document.createElement('button');
+      ap.type = 'button';
+      ap.dataset.apMau = m.ten;
+      const cham = document.createElement('span');
+      cham.className = 'cham-mau';
+      cham.style.background = String(m.gt['mau-ma'] ?? '#0e1430');
+      ap.append(cham, document.createTextNode(m.ten));
+      ap.addEventListener('click', () => {
+        apThietKe(m.gt);
+        nhayChu(ap, 'Đã áp dụng', 900);
+      });
+      const xoa = document.createElement('button');
+      xoa.type = 'button';
+      xoa.dataset.xoaMau = '';
+      xoa.setAttribute('aria-label', `Xoá mẫu ${m.ten}`);
+      xoa.innerHTML = '<svg viewBox="0 0 256 256" aria-hidden="true"><path fill="currentColor" d="M205.66 194.34a8 8 0 0 1-11.32 11.32L128 139.31l-66.34 66.35a8 8 0 0 1-11.32-11.32L116.69 128L50.34 61.66a8 8 0 0 1 11.32-11.32L128 116.69l66.34-66.35a8 8 0 0 1 11.32 11.32L139.31 128Z"/></svg>';
+      xoa.addEventListener('click', () => {
+        dsMau.splice(i, 1);
+        luuTuyChon(KHOA_MAU, { ds: dsMau });
+        veDsMau();
+      });
+      li.append(ap, xoa);
+      ul.append(li);
+    });
+  }
+  v<HTMLFormElement>('form-luu-mau').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const oTen = v('ten-mau');
+    const ten = oTen.value.trim() || `Mẫu ${dsMau.length + 1}`;
+    dsMau = dsMau.filter((m) => m.ten !== ten);
+    dsMau.push({ ten, gt: chupThietKe() });
+    if (dsMau.length > 12) dsMau.shift();
+    luuTuyChon(KHOA_MAU, { ds: dsMau });
+    oTen.value = '';
+    veDsMau();
+    nhayChu(v('nut-luu-mau'), 'Đã lưu', 900);
+  });
+
+  // ---------- Nhớ tuỳ chọn, đặt lại ----------
+  const cacOLuu = Array.from(document.querySelectorAll<HTMLInputElement>('[data-luu]'));
+  const macDinh = new Map(cacOLuu.map((o) => [o, o.type === 'checkbox' || o.type === 'radio' ? o.checked : o.value] as const));
+  ganTuDongLuu(APP);
+  v('nut-dat-lai').addEventListener('click', (e) => {
+    for (const [o, gt] of macDinh) {
+      if (typeof gt === 'boolean') o.checked = gt;
+      else o.value = gt;
+    }
+    xoaTuyChon(APP);
+    capNhatHien();
+    ve();
+    nhayChu(e.currentTarget as HTMLElement, 'Đã đặt lại');
+  });
+
+  const loaiDaLuu = napTuyChon(KHOA_LOAI, { loai: 'link' }).loai as Loai;
+  capNhatHien();
+  veDsMau();
+  if (tabs.some((t) => t.dataset.loai === loaiDaLuu) && loaiDaLuu !== 'link') chonLoai(loaiDaLuu);
+  else ve();
+</script>

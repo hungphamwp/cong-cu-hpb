@@ -1,0 +1,199 @@
+---
+// Trang ghi nguồn: thư viện, mô hình và phông chữ mã nguồn mở mà bộ công cụ đang dùng, kèm giấy phép.
+// Thêm, bớt thư viện hoặc mô hình thì cập nhật danh sách này.
+import Khung from '../../layouts/Khung.astro';
+import Nut from '../../components/Nut.astro';
+import { linkDanhMuc } from '../../data/duong-dan';
+import duLieuVN from '../../../public/giong-doc/vieneu/giong.json';
+
+const soGiongGoc = (duLieuVN.ds as { nguon?: string }[]).filter((g) => !g.nguon).length;
+const soGiongCV = (duLieuVN.ds as { nguon?: string }[]).filter((g) => g.nguon === 'cv').length;
+
+interface Muc {
+  ten: string;
+  link: string;
+  vaiTro: string;
+  giayPhep: string;
+}
+const nhom: { ten: string; moTa?: string; ds: Muc[] }[] = [
+  {
+    ten: 'Tạo giọng đọc',
+    moTa: `${soGiongGoc} giọng gốc VieNeu-TTS và phần nhân bản giọng dùng mô hình VieNeu-TTS của tác giả Phạm Nguyễn Ngọc Bảo (Apache-2.0). ${soGiongCV} giọng VieNeu khác do HPB tạo bằng cách nhân bản từ đoạn ghi âm công khai của bộ dữ liệu Mozilla Common Voice tiếng Việt (CC0, người đóng góp đã từ bỏ quyền), tên giọng là tên đặt ra. Giọng Piper huấn luyện từ bộ dữ liệu VAIS-1000 (CC BY 4.0). Khi dùng file giọng đọc cho video công khai, bạn ghi nguồn: giọng đọc VieNeu-TTS, hoặc giọng đọc Piper, dữ liệu VAIS-1000 (CC BY 4.0).`,
+    ds: [
+      { ten: 'VieNeu-TTS v3 Turbo', link: 'https://huggingface.co/pnnbao-ump/VieNeu-TTS-v3-Turbo', vaiTro: 'Mô hình giọng đọc tiếng Việt nhiều giọng, nhân bản giọng. Tác giả Phạm Nguyễn Ngọc Bảo', giayPhep: 'Apache-2.0' },
+      { ten: 'MOSS-Audio-Tokenizer-Nano', link: 'https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX', vaiTro: 'Bộ mã hoá và giải mã âm thanh cho VieNeu-TTS, của OpenMOSS-Team', giayPhep: 'Apache-2.0' },
+      { ten: 'sea-g2p', link: 'https://github.com/pnnbao97/sea-g2p', vaiTro: 'Chuẩn hoá chữ và phiên âm tiếng Việt cho VieNeu-TTS, biên dịch sang WebAssembly để chạy trên trình duyệt', giayPhep: 'Apache-2.0' },
+      { ten: 'onnxruntime-web', link: 'https://github.com/microsoft/onnxruntime', vaiTro: 'Chạy mô hình VieNeu-TTS và Piper ngay trong trình duyệt', giayPhep: 'MIT' },
+      { ten: 'Mozilla Common Voice tiếng Việt (bản 17.0)', link: 'https://commonvoice.mozilla.org/vi/datasets', vaiTro: 'Đoạn ghi âm công khai dùng làm mẫu để nhân bản các giọng VieNeu mới (mỗi giọng 2 đến 4 câu của 1 người đóng góp)', giayPhep: 'CC0 1.0' },
+      { ten: 'Piper', link: 'https://github.com/rhasspy/piper', vaiTro: 'Bộ tổng hợp giọng nói', giayPhep: 'MIT' },
+      { ten: 'Giọng vi_VN-vais1000-medium', link: 'https://huggingface.co/rhasspy/piper-voices/tree/main/vi/vi_VN/vais1000/medium', vaiTro: 'Mô hình giọng nữ miền Bắc của Piper', giayPhep: 'MIT (mô hình), dữ liệu CC BY 4.0' },
+      { ten: 'VAIS-1000: a Vietnamese speech synthesis corpus', link: 'https://ieee-dataport.org/documents/vais-1000-vietnamese-speech-synthesis-corpus', vaiTro: 'Bộ dữ liệu giọng nói dùng để huấn luyện giọng trên', giayPhep: 'CC BY 4.0' },
+      { ten: 'eSpeak NG', link: 'https://github.com/espeak-ng/espeak-ng', vaiTro: 'Bộ phiên âm chữ thành âm vị, nạp qua gói piper-wasm', giayPhep: 'GPL-3.0' },
+      { ten: 'piper-wasm', link: 'https://github.com/diffusionstudio/piper-wasm', vaiTro: 'Bản eSpeak NG chạy trên trình duyệt', giayPhep: 'MIT' },
+      { ten: 'piper-tts-web', link: 'https://github.com/Mintplex-Labs/piper-tts-web', vaiTro: 'Mã nạp bộ phiên âm', giayPhep: 'MIT' },
+      { ten: 'lamejs', link: 'https://github.com/shijinyu/lamejs', vaiTro: 'Nén âm thanh sang MP3', giayPhep: 'LGPL-3.0' },
+    ],
+  },
+  {
+    ten: 'Tạo phụ đề từ video',
+    ds: [
+      { ten: 'Whisper', link: 'https://github.com/openai/whisper', vaiTro: 'Mô hình nhận giọng nói của OpenAI', giayPhep: 'MIT' },
+      { ten: 'onnx-community/whisper-small', link: 'https://huggingface.co/onnx-community/whisper-small', vaiTro: 'Bản Whisper cho trình duyệt, mức “Kỹ hơn”', giayPhep: 'Apache-2.0' },
+      { ten: 'onnx-community/whisper-base', link: 'https://huggingface.co/onnx-community/whisper-base', vaiTro: 'Bản Whisper cho trình duyệt, mức “Nhanh”', giayPhep: 'Apache-2.0' },
+    ],
+  },
+  {
+    ten: 'Tách nền, thay nền ảnh',
+    ds: [
+      { ten: 'ORMBG (Open Remove Background Model)', link: 'https://huggingface.co/schirrmacher/ormbg', vaiTro: 'Mô hình tách chủ thể khỏi nền', giayPhep: 'Apache-2.0' },
+      { ten: 'onnx-community/ormbg-ONNX', link: 'https://huggingface.co/onnx-community/ormbg-ONNX', vaiTro: 'Bản ORMBG cho trình duyệt', giayPhep: 'Apache-2.0' },
+    ],
+  },
+  {
+    ten: 'Cắt video, tách âm thanh, đổi sang GIF',
+    moTa: 'Bộ xử lý video là bản FFmpeg biên dịch sang WebAssembly, phát hành theo giấy phép GPL. Mã nguồn và cách biên dịch có tại kho ffmpeg.wasm.',
+    ds: [
+      { ten: 'ffmpeg.wasm', link: 'https://github.com/ffmpegwasm/ffmpeg.wasm', vaiTro: 'Thư viện chạy FFmpeg trên trình duyệt', giayPhep: 'MIT' },
+      { ten: '@ffmpeg/core', link: 'https://www.npmjs.com/package/@ffmpeg/core', vaiTro: 'Bản FFmpeg dạng WebAssembly, kèm x264 và LAME', giayPhep: 'GPL-2.0 trở lên' },
+      { ten: 'FFmpeg', link: 'https://ffmpeg.org', vaiTro: 'Bộ xử lý video, âm thanh gốc', giayPhep: 'LGPL-2.1 trở lên, GPL-2.0 trở lên' },
+    ],
+  },
+  {
+    ten: 'Dựng prompt AI và kho mẫu',
+    moTa: 'Khung prompt, cách chấm điểm và 46 prompt mẫu do HPB Media tự viết bằng tiếng Việt, dựa trên hướng dẫn viết prompt công khai của Anthropic, OpenAI và Google. Công cụ không chép nguyên văn tài liệu nào và không gọi AI.',
+    ds: [
+      { ten: 'Prompting best practices (Anthropic)', link: 'https://platform.claude.com/docs/en/build-with-claude/prompt-engineering/claude-prompting-best-practices', vaiTro: 'Tham khảo cách dùng thẻ XML, ví dụ mẫu, đặt dữ liệu dài lên trước', giayPhep: 'Tài liệu tham khảo' },
+      { ten: 'Prompt engineering guide (OpenAI)', link: 'https://platform.openai.com/docs/guides/prompt-engineering', vaiTro: 'Tham khảo cách nêu vai trò, định dạng đầu ra, ngăn cách dữ liệu', giayPhep: 'Tài liệu tham khảo' },
+      { ten: 'Prompt design strategies (Google Gemini)', link: 'https://ai.google.dev/gemini-api/docs/prompting-strategies', vaiTro: 'Tham khảo cách viết chỉ dẫn rõ ràng, few-shot, ràng buộc', giayPhep: 'Tài liệu tham khảo' },
+    ],
+  },
+  {
+    ten: 'Tạo favicon và ảnh chia sẻ cho web',
+    moTa: 'Bộ ghi file ICO, phần đổi chữ thành đường véc-tơ và 6 bố cục ảnh Open Graph do HPB Media tự viết, chạy trên trình duyệt. Biểu tượng Phosphor (MIT) và phông chữ SIL OFL bạn chọn được vẽ vào icon, dùng cho web thương mại thoải mái.',
+    ds: [
+      { ten: 'Phosphor Icons (bộ fill)', link: 'https://github.com/phosphor-icons/core', vaiTro: '60 biểu tượng để tạo favicon, nhúng thành đường véc-tơ trong favicon.svg', giayPhep: 'MIT' },
+      { ten: '@iconify-json/ph', link: 'https://github.com/iconify/icon-sets', vaiTro: 'Gói dữ liệu SVG của bộ biểu tượng Phosphor', giayPhep: 'MIT' },
+      { ten: 'Web App Manifest (W3C)', link: 'https://www.w3.org/TR/appmanifest/', vaiTro: 'Chuẩn của file site.webmanifest và icon maskable', giayPhep: 'Tài liệu tham khảo' },
+      { ten: 'The Open Graph protocol', link: 'https://ogp.me', vaiTro: 'Chuẩn thẻ og: cho ảnh chia sẻ', giayPhep: 'Tài liệu tham khảo' },
+    ],
+  },
+  {
+    ten: 'Đếm token, tính chi phí AI',
+    moTa: 'Số token của Claude và Gemini chỉ là ước tính: bảng mã Gemma 4 được dùng 1 lần để đo hệ số, không chạy trên trang.',
+    ds: [
+      { ten: 'gpt-tokenizer', link: 'https://github.com/niieani/gpt-tokenizer', vaiTro: 'Bảng mã o200k_base và cl100k_base của OpenAI chạy trên trình duyệt', giayPhep: 'MIT' },
+      { ten: 'Tokenizers.js (@huggingface/tokenizers)', link: 'https://github.com/huggingface/tokenizers.js', vaiTro: 'Chạy bảng mã DeepSeek V4 trên trình duyệt', giayPhep: 'Apache-2.0' },
+      { ten: 'Bảng mã DeepSeek V4', link: 'https://huggingface.co/deepseek-ai/DeepSeek-V4.1-Flash-1214', vaiTro: 'File tokenizer.json chính thức của DeepSeek V4 và V4.1', giayPhep: 'MIT' },
+      { ten: 'Bảng mã Gemma 4', link: 'https://huggingface.co/google/gemma-4-E2B-it', vaiTro: 'Dùng để đo hệ số ước tính token Gemini', giayPhep: 'Apache-2.0' },
+    ],
+  },
+  {
+    ten: 'Dùng chung cho nhiều công cụ',
+    ds: [
+      { ten: 'Transformers.js', link: 'https://github.com/huggingface/transformers.js', vaiTro: 'Chạy mô hình AI trên trình duyệt (phụ đề, tách nền)', giayPhep: 'Apache-2.0' },
+      { ten: 'ONNX Runtime Web', link: 'https://github.com/microsoft/onnxruntime', vaiTro: 'Bộ chạy mô hình ONNX (giọng đọc, phụ đề, tách nền)', giayPhep: 'MIT' },
+      { ten: 'fflate', link: 'https://github.com/101arrowz/fflate', vaiTro: 'Nén nhiều file thành 1 file zip', giayPhep: 'MIT' },
+      { ten: 'qr-code-styling', link: 'https://github.com/kozakdenys/qr-code-styling', vaiTro: 'Vẽ mã QR', giayPhep: 'MIT' },
+      { ten: 'jsQR', link: 'https://github.com/cozmo/jsQR', vaiTro: 'Đọc thử mã QR vừa tạo để chắc quét được', giayPhep: 'Apache-2.0' },
+      { ten: 'gifenc', link: 'https://github.com/mattdesl/gifenc', vaiTro: 'Xuất ảnh động GIF (ghép ảnh trước sau)', giayPhep: 'MIT' },
+    ],
+  },
+  {
+    ten: 'Phông chữ và giao diện',
+    ds: [
+      { ten: 'Montserrat', link: 'https://github.com/JulietaUla/Montserrat', vaiTro: 'Phông chữ của trang và ảnh trích dẫn', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Be Vietnam Pro', link: 'https://github.com/bettergui/BeVietnamPro', vaiTro: 'Phông chữ trong công cụ ảnh trích dẫn', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Lora', link: 'https://github.com/cyrealtype/Lora-Cyrillic', vaiTro: 'Phông chữ trong công cụ ảnh trích dẫn', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Dancing Script', link: 'https://github.com/googlefonts/DancingScript', vaiTro: 'Phông chữ trong công cụ ảnh trích dẫn', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Playfair Display', link: 'https://github.com/clauseggers/Playfair', vaiTro: 'Phông chữ trong các công cụ ảnh, phụ đề', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Merriweather', link: 'https://github.com/SorkinType/Merriweather', vaiTro: 'Phông chữ trong các công cụ ảnh, phụ đề', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Pacifico', link: 'https://github.com/googlefonts/Pacifico', vaiTro: 'Phông chữ trong các công cụ ảnh, phụ đề', giayPhep: 'SIL OFL 1.1' },
+      { ten: 'Fontsource', link: 'https://fontsource.org', vaiTro: 'Gói đóng sẵn các phông chữ trên', giayPhep: 'MIT' },
+      { ten: 'Phosphor Icons', link: 'https://phosphoricons.com', vaiTro: 'Bộ biểu tượng', giayPhep: 'MIT' },
+      { ten: 'Astro', link: 'https://astro.build', vaiTro: 'Bộ dựng trang', giayPhep: 'MIT' },
+      { ten: 'Tailwind CSS', link: 'https://tailwindcss.com', vaiTro: 'Bộ lớp trình bày', giayPhep: 'MIT' },
+    ],
+  },
+];
+---
+
+<Khung
+  tieuDe="Ghi nguồn và giấy phép | Công cụ HPB Media"
+  moTa="Danh sách thư viện, mô hình AI và phông chữ mã nguồn mở mà bộ công cụ content miễn phí của HPB Media đang dùng, kèm giấy phép và đường dẫn tới nguồn."
+>
+  <div class="khung pt-8 pb-16 md:pt-12 md:pb-24">
+    <header class="max-w-3xl">
+      <p class="nhan-nhom">Mã nguồn mở</p>
+      <h1 class="mt-3 text-[clamp(1.75rem,1.25rem+2.4vw,2.875rem)] font-extrabold">Ghi nguồn <span class="font-light">và giấy phép</span></h1>
+      <p class="mt-4 text-base text-chu-phu md:text-lg">
+        Bộ công cụ này chạy được nhờ các thư viện, mô hình AI và phông chữ mã nguồn mở dưới đây. HPB Media cảm ơn các tác giả. Mỗi mục có đường dẫn tới
+        nguồn gốc và giấy phép đi kèm.
+      </p>
+    </header>
+
+    {
+      nhom.map((n) => (
+        <section class="mt-12 md:mt-14">
+          <h2 class="text-xl font-extrabold md:text-2xl">{n.ten}</h2>
+          {n.moTa && <p class="mt-2 max-w-3xl text-[0.9375rem] leading-relaxed text-chu-phu">{n.moTa}</p>}
+          <ul class="bang mt-5">
+            {n.ds.map((m) => (
+              <li>
+                <a href={m.link} target="_blank" rel="noopener" class="ten">
+                  {m.ten}
+                </a>
+                <span class="vai-tro">{m.vaiTro}</span>
+                <span class="giay-phep">{m.giayPhep}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+
+    <div class="mt-12">
+      <Nut href={linkDanhMuc('#cong-cu')} kieu="phu" icon="ph:squares-four">Xem tất cả công cụ</Nut>
+    </div>
+  </div>
+</Khung>
+
+<style>
+  .bang {
+    border-top: 2px solid var(--color-chu);
+  }
+  .bang li {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .ten {
+    font-weight: 700;
+    color: var(--color-xanh-dam);
+    text-decoration: underline;
+    text-decoration-color: transparent;
+    text-underline-offset: 4px;
+    overflow-wrap: anywhere;
+  }
+  .ten:hover {
+    text-decoration-color: currentColor;
+  }
+  .vai-tro {
+    font-size: 0.9375rem;
+    color: var(--color-chu-phu);
+  }
+  .giay-phep {
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-chu);
+  }
+  @media (min-width: 48rem) {
+    .bang li {
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr) minmax(0, 3fr);
+      align-items: baseline;
+    }
+    .ten {
+      min-height: 0;
+    }
+  }
+</style>

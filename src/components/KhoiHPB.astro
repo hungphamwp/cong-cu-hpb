@@ -1,0 +1,58 @@
+---
+// Khối giới thiệu HPB Media, đặt cuối trang chủ và cuối mỗi trang công cụ.
+import Nut from './Nut.astro';
+interface Props {
+  tieuDeDam?: string;
+  tieuDeManh?: string;
+}
+const { tieuDeDam = 'Công cụ này', tieuDeManh = 'do HPB Media làm' } = Astro.props;
+---
+
+<div class="gioi-thieu">
+  <div class="max-w-2xl">
+    <p class="text-xs font-bold tracking-[0.16em] text-white/70 uppercase">Về HPB Media</p>
+    <h2 class="mt-3 text-2xl font-extrabold text-white md:text-[1.75rem]">
+      {tieuDeDam} <span class="font-light">{tieuDeManh}</span>
+    </h2>
+    <p class="mt-4 text-base leading-relaxed text-white/80">
+      HPB Media làm website, tự động hoá và dạy làm content bằng AI. Nếu bộ công cụ này giúp được bạn, mời bạn xem thêm
+      khoá học và dịch vụ của chúng tôi.
+    </p>
+  </div>
+  <div class="flex shrink-0 flex-col gap-3 sm:flex-row md:flex-col lg:flex-row">
+    <Nut kieu="sang" href="https://hmarketing.vn/khoa-hoc/" iconSau="ph:arrow-up-right">Xem khoá học</Nut>
+    <Nut kieu="vien-sang" href="https://hmarketing.vn" iconSau="ph:arrow-up-right">Dịch vụ làm web</Nut>
+  </div>
+</div>
+
+<style>
+  .gioi-thieu {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+    padding: 2.25rem 1.5rem 2rem;
+    border-radius: var(--radius-the);
+    background: var(--color-navy);
+    overflow: hidden;
+  }
+  .gioi-thieu::before {
+    content: '';
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: linear-gradient(90deg, #f24cf6, #a548f7, #5048f0);
+  }
+  @media (min-width: 48rem) {
+    .gioi-thieu {
+      flex-direction: row;
+      align-items: center;
+      justify-content: space-between;
+      gap: 3rem;
+      padding: 3rem;
+    }
+  }
+  .gioi-thieu :global(:focus-visible) {
+    outline-color: #fff;
+  }
+</style>

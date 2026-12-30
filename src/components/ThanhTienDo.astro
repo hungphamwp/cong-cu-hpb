@@ -1,0 +1,48 @@
+---
+// Thanh tiến độ dùng chung. Điều khiển bằng datTienDo() trong src/lib/giao-dien.ts
+interface Props {
+  id: string;
+  nhan?: string;
+  class?: string;
+}
+const { id, nhan = 'Đang xử lý', class: lop = '' } = Astro.props;
+---
+
+<div id={id} class:list={['tien-do', lop]} data-tien-do hidden aria-live="polite">
+  <div class="dong">
+    <span data-tien-do-nhan>{nhan}</span>
+    <span data-tien-do-so class="so">0%</span>
+  </div>
+  <div class="ranh" role="progressbar" aria-label={nhan} aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <div class="vach" data-tien-do-vach></div>
+  </div>
+</div>
+
+<style>
+  .dong {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-chu);
+  }
+  .so {
+    font-variant-numeric: tabular-nums;
+    color: var(--color-chu-phu);
+  }
+  .ranh {
+    height: 8px;
+    border-radius: 999px;
+    background: var(--color-vien);
+    overflow: hidden;
+  }
+  .vach {
+    width: 0;
+    height: 100%;
+    border-radius: 999px;
+    background: var(--color-xanh);
+    transition: width 0.2s ease;
+  }
+</style>

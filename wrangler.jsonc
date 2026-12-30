@@ -1,0 +1,14 @@
+{
+  // Chạy `npm run build:web` trước khi `npx wrangler deploy` để có dist/ và worker/ban-do.json.
+  "name": "cong-cu-hpb",
+  "main": "worker/index.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "not_found_handling": "404-page"
+  },
+  // Gắn tên miền của bạn (mỗi công cụ 1 tên miền con, khớp với src/data/cong-cu.ts) rồi bỏ dấu // ở dưới:
+  // "routes": [{ "pattern": "congcu.ten-mien-cua-ban.vn", "custom_domain": true }],
+}

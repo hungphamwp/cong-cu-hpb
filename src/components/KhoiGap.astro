@@ -1,0 +1,106 @@
+---
+// Khối tuỳ chọn gập được, dùng để nhóm bớt tuỳ chọn trong công cụ.
+// Dùng: <KhoiGap tieuDe="Chữ" icon="ph:text-aa" mo> ...tuỳ chọn... </KhoiGap>
+// Không dùng thẻ <details> để khỏi lẫn với phần hỏi đáp của trang.
+import { Icon } from 'astro-icon/components';
+
+interface Props {
+  tieuDe: string;
+  icon?: string;
+  /** mở sẵn khi tải trang */
+  mo?: boolean;
+  id?: string;
+  /** chữ nhỏ bên phải tiêu đề, ví dụ tóm tắt lựa chọn */
+  phu?: string;
+  class?: string;
+}
+const { tieuDe, icon, mo = false, id, phu, class: lop = '' } = Astro.props;
+const ma = id ?? `kg-${tieuDe.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase().replace(/[^a-z0-9]+/g, '-')}`;
+---
+
+<div class:list={['khoi-gap', lop]} data-khoi-gap id={ma}>
+  <button type="button" class="dau-gap" aria-expanded={mo ? 'true' : 'false'} aria-controls={`${ma}-than`}>
+    {icon && <Icon name={icon} class="i-gap" aria-hidden="true" />}
+    <span class="ten-gap">{tieuDe}</span>
+    {phu && <span class="phu-gap" data-phu-gap>{phu}</span>}
+    <Icon name="ph:caret-down-bold" class="mui-gap" aria-hidden="true" />
+  </button>
+  <div id={`${ma}-than`} class="than-gap" hidden={!mo}>
+    <slot />
+  </div>
+</div>
+
+<style>
+  .khoi-gap {
+    border-top: 1px solid var(--color-vien);
+  }
+  .khoi-gap:last-of-type {
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .dau-gap {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    width: 100%;
+    min-height: 52px;
+    padding: 0.5rem 0.125rem;
+    background: none;
+    border: 0;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--color-chu);
+    text-align: left;
+  }
+  .dau-gap:hover {
+    color: var(--color-xanh-dam);
+  }
+  .dau-gap :global(.i-gap) {
+    flex: none;
+    box-sizing: content-box;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0.4375rem;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--mau, #8A3FFC) 16%, #fff);
+    color: color-mix(in oklab, var(--mau, #8A3FFC) 60%, #0E1430);
+  }
+  .ten-gap {
+    flex: 1;
+    min-width: 0;
+  }
+  .phu-gap {
+    flex: none;
+    max-width: 45%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-chu-phu);
+  }
+  .dau-gap :global(.mui-gap) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-chu-phu);
+    transition: transform 0.2s ease;
+  }
+  .dau-gap[aria-expanded='true'] :global(.mui-gap) {
+    transform: rotate(180deg);
+  }
+  .than-gap {
+    padding: 0.25rem 0 1.25rem;
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLButtonElement>('[data-khoi-gap] > .dau-gap').forEach((b) => {
+    if (b.dataset.daGan) return;
+    b.dataset.daGan = '1';
+    b.addEventListener('click', () => {
+      const mo = b.getAttribute('aria-expanded') !== 'true';
+      b.setAttribute('aria-expanded', String(mo));
+      (b.nextElementSibling as HTMLElement).hidden = !mo;
+    });
+  });
+</script>

@@ -1,0 +1,1341 @@
+---
+import '@fontsource/be-vietnam-pro/latin-400.css';
+import '@fontsource/be-vietnam-pro/vietnamese-400.css';
+import '@fontsource/be-vietnam-pro/latin-700.css';
+import '@fontsource/be-vietnam-pro/vietnamese-700.css';
+import '@fontsource/be-vietnam-pro/latin-800.css';
+import '@fontsource/be-vietnam-pro/vietnamese-800.css';
+import '@fontsource-variable/lora/wght.css';
+import '@fontsource-variable/playfair-display/wght.css';
+import '@fontsource-variable/merriweather/wght.css';
+import '@fontsource-variable/dancing-script/wght.css';
+import '@fontsource/pacifico/latin-400.css';
+import '@fontsource/pacifico/vietnamese-400.css';
+import { Icon } from 'astro-icon/components';
+import phIcons from '@iconify-json/ph/icons.json';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import OThaFile from '../../components/OThaFile.astro';
+import KhoiGap from '../../components/KhoiGap.astro';
+
+const nguon = [
+  { ma: 'chu', ten: 'Chữ', icon: 'ph:text-t' },
+  { ma: 'anh', ten: 'Ảnh, logo', icon: 'ph:image' },
+  { ma: 'emoji', ten: 'Emoji', icon: 'ph:smiley' },
+  { ma: 'icon', ten: 'Biểu tượng', icon: 'ph:shapes' },
+];
+const phong = [
+  { ma: 'Montserrat Variable', ten: 'Montserrat' },
+  { ma: 'Be Vietnam Pro', ten: 'Be Vietnam Pro' },
+  { ma: 'Playfair Display Variable', ten: 'Playfair Display' },
+  { ma: 'Lora Variable', ten: 'Lora' },
+  { ma: 'Merriweather Variable', ten: 'Merriweather' },
+  { ma: 'Dancing Script Variable', ten: 'Dancing Script' },
+  { ma: 'Pacifico', ten: 'Pacifico' },
+];
+const emoji = ['🚀', '⭐', '🔥', '💡', '❤️', '🌿', '☕', '🍜', '🍰', '🌸', '🎯', '🎨', '📷', '🎬', '🎵', '📚', '🎓', '💼', '📈', '💎', '👑', '🛍️', '🏠', '🌏', '⚡', '🌙', '☀️', '🐾', '🦊', '🐼', '🧠', '🤖'];
+const TEN_ICON = 'house storefront shopping-bag shopping-cart coffee pizza hamburger cake flower leaf tree sun moon star heart lightning fire rocket airplane car bicycle camera film-slate music-note headphones microphone book-open graduation-cap pencil-simple paint-brush palette code terminal-window cpu robot globe map-pin chat-circle envelope-simple phone briefcase chart-line-up coins diamond crown paw-print baby barbell first-aid tooth scissors wrench hammer sparkle smiley game-controller gift tag lock-key shield-check'.split(' ');
+const icons = TEN_ICON.map((t) => ({ ten: t, than: (phIcons as any).icons[`${t}-fill`].body as string }));
+const hinh = [
+  { ma: 'bo', ten: 'Bo góc' },
+  { ma: 'tron', ten: 'Tròn' },
+  { ma: 'vuong', ten: 'Vuông' },
+  { ma: 'trong', ten: 'Trong suốt' },
+];
+const boMau = [
+  ['#2F55E6', '#8A3FFC'],
+  ['#0E1430', '#2F55E6'],
+  ['#F24CF6', '#8A3FFC'],
+  ['#FF7A59', '#FFC46B'],
+  ['#0B7A4B', '#5EE0B0'],
+  ['#0891B2', '#5EE0F0'],
+  ['#C8102E', '#FF6B6B'],
+  ['#111827', '#4B5563'],
+];
+const boCuc = [
+  { ma: 'trai', ten: 'Chữ trái' },
+  { ma: 'giua', ten: 'Giữa' },
+  { ma: 'anh-phai', ten: 'Ảnh phải' },
+  { ma: 'the', ten: 'Thẻ nổi' },
+  { ma: 'tap-chi', ten: 'Tạp chí' },
+  { ma: 'toi-gian', ten: 'Tối giản' },
+];
+
+const buoc: [string, string, string] = [
+  'Chọn nguồn: gõ 1 đến 3 chữ, tải logo PNG, JPG, SVG, chọn emoji hoặc biểu tượng. Chỉnh hình nền, bo góc, màu hoặc dải màu, lề, bóng; xem ngay ở tab trình duyệt, điện thoại, Google.',
+  'Điền tên web, màu theme cho manifest. Bấm “Tải bộ favicon (.zip)” để có đủ favicon.ico, PNG, apple-touch-icon, Android, maskable, favicon.svg, site.webmanifest.',
+  'Chép file vào thư mục gốc của web và dán đoạn mã vào thẻ <head>. Sang tab “Ảnh chia sẻ (OG)” để làm ảnh 1200×630 khi chia sẻ link lên Facebook, Zalo, X, LinkedIn.',
+];
+const hoiDap = [
+  {
+    hoi: 'Web cần những file favicon nào?',
+    dap: 'Tối thiểu cần favicon.ico (trình duyệt cũ và tab), favicon.svg hoặc PNG 32px (trình duyệt mới), apple-touch-icon.png 180×180 cho iPhone khi thêm vào màn hình chính, và site.webmanifest kèm icon 192, 512 cho Android. Bộ tải về có đủ các file này cùng icon maskable và đoạn mã <link> để dán vào <head>.',
+  },
+  {
+    hoi: 'Icon maskable là gì, vì sao nội dung bị thu nhỏ?',
+    dap: 'Android cắt icon theo nhiều hình (tròn, giọt nước, vuông bo) tuỳ hãng máy. Icon maskable phủ nền kín khung, còn logo nằm gọn trong vòng tròn an toàn bằng 80% cạnh để không bị cắt mất. Công cụ tự thu nội dung vào vùng đó, bạn xem trước ở khung “Vùng an toàn maskable”.',
+  },
+  {
+    hoi: 'Favicon chữ có giữ đúng phông khi dùng favicon.svg không?',
+    dap: 'Có. Công cụ đổi nét chữ thành đường véc-tơ ngay trên máy, nên favicon.svg hiển thị đúng phông đã chọn trên mọi máy mà không cần cài phông. Với emoji, favicon.svg dùng emoji của hệ điều hành người xem nên mỗi máy trông hơi khác; ảnh PNG thì giữ đúng như bạn thấy.',
+  },
+  {
+    hoi: 'Ảnh chia sẻ Open Graph là gì, cần cỡ bao nhiêu?',
+    dap: 'Đó là ảnh hiện ra khi bạn dán link lên Facebook, Zalo, Messenger, X, LinkedIn. Cỡ chuẩn là 1200×630 (tỉ lệ 1,91:1), dưới 5 MB, chữ quan trọng nên nằm giữa để không bị cắt. Công cụ có 6 bố cục, xem trước trên 4 nền tảng và sinh sẵn thẻ og:, twitter: để dán vào <head>.',
+  },
+  {
+    hoi: 'Logo của tôi có bị tải lên máy chủ không?',
+    dap: 'Không. Mọi file được vẽ và đóng gói zip ngay trên trình duyệt của bạn. Công cụ chỉ lưu tuỳ chọn (màu, hình, chữ, tên web) và bản thu nhỏ của logo trong bộ nhớ trình duyệt trên máy bạn để lần sau mở lại không phải làm từ đầu.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="tao-favicon"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  tieuDeSeo="Tạo favicon và ảnh chia sẻ OG online miễn phí | HPB Media"
+  moTaSeo="Tạo favicon từ logo, chữ, emoji: favicon.ico, PNG, apple-touch-icon, Android, maskable, SVG, manifest và mã HTML; làm ảnh Open Graph 1200×630. Miễn phí."
+>
+  <div class="hang-tab-chinh" role="tablist" aria-label="Khu vực" data-tab-chinh>
+    <button type="button" role="tab" class="tab-chinh" id="tab-fav" aria-controls="pn-fav" aria-selected="true">
+      <Icon name="ph:app-window" aria-hidden="true" /><span>Favicon</span>
+    </button>
+    <button type="button" role="tab" class="tab-chinh" id="tab-og" aria-controls="pn-og" aria-selected="false" tabindex="-1">
+      <Icon name="ph:image-square" aria-hidden="true" /><span>Ảnh chia sẻ (OG)</span>
+    </button>
+  </div>
+
+  <!-- ================= FAVICON ================= -->
+  <div id="pn-fav" role="tabpanel" aria-labelledby="tab-fav" class="pt-6">
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+      <div class="min-w-0 lg:col-span-7">
+        <div class="mb-2 flex items-center justify-between gap-3">
+          <p class="nhan-o mb-0!" id="nhan-nguon">Tạo icon từ</p>
+          <Nut id="nut-mau" kieu="phu" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+        </div>
+        <div class="luoi-nguon" role="radiogroup" aria-labelledby="nhan-nguon">
+          {
+            nguon.map((n, i) => (
+              <label class="chon chon-radio o-nguon">
+                <input type="radio" class="sr-only" name="nguon" value={n.ma} checked={i === 0} data-luu="nguon" />
+                <Icon name={n.icon} aria-hidden="true" />
+                {n.ten}
+              </label>
+            ))
+          }
+        </div>
+
+        <div class="mt-5">
+          <div data-phan-nguon="chu">
+            <div class="grid gap-4 sm:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)]">
+              <div>
+                <label for="chu" class="nhan-o">Chữ (1 đến 3 ký tự)</label>
+                <input id="chu" type="text" class="o-nhap o-chu-lon" maxlength="3" placeholder="HP" autocomplete="off" spellcheck="false" data-luu />
+              </div>
+              <div>
+                <label for="phong" class="nhan-o">Phông chữ (có tiếng Việt)</label>
+                <select id="phong" class="o-nhap" data-luu>
+                  {phong.map((p) => <option value={p.ma} style={`font-family:'${p.ma}'`}>{p.ten}</option>)}
+                </select>
+              </div>
+            </div>
+            <div class="mt-4 grid gap-4 sm:grid-cols-[auto_minmax(0,1fr)]">
+              <fieldset>
+                <legend class="nhan-o">Độ đậm</legend>
+                <div class="chon-nhom">
+                  <label class="chon chon-radio"><input type="radio" class="sr-only" name="dam" value="400" data-luu="dam" />Thường</label>
+                  <label class="chon chon-radio"><input type="radio" class="sr-only" name="dam" value="700" data-luu="dam" />Đậm</label>
+                  <label class="chon chon-radio"><input type="radio" class="sr-only" name="dam" value="800" checked data-luu="dam" />Rất đậm</label>
+                </div>
+              </fieldset>
+              <div class="flex items-end gap-3">
+                <div>
+                  <label for="mau-chu" class="nhan-o">Màu chữ</label>
+                  <input id="mau-chu" type="color" class="o-mau" value="#ffffff" data-luu />
+                </div>
+                <div class="min-w-0 flex-1">
+                  <label for="co-chu" class="nhan-o flex justify-between"><span>Cỡ chữ</span><output id="nhan-co-chu" class="tabular-nums text-xanh-dam">78%</output></label>
+                  <input id="co-chu" type="range" class="truot" min="30" max="120" value="78" data-luu />
+                </div>
+              </div>
+            </div>
+            <div class="mt-1">
+              <label for="dich-doc" class="nhan-o flex justify-between"><span>Dịch lên xuống</span><output id="nhan-dich-doc" class="tabular-nums text-xanh-dam">0%</output></label>
+              <input id="dich-doc" type="range" class="truot" min="-20" max="20" value="0" data-luu />
+            </div>
+          </div>
+
+          <div data-phan-nguon="anh" hidden>
+            <OThaFile id="o-anh" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" tieuDe="Kéo thả hoặc bấm để chọn logo" ghiChu="PNG, JPG, WebP hoặc SVG; nên dùng ảnh vuông từ 512px, nền trong suốt" />
+            <div id="anh-da-chon" class="anh-da-chon" hidden>
+              <img id="anh-nho" alt="" width="56" height="56" />
+              <div class="min-w-0 flex-1">
+                <p id="ten-anh" class="truncate font-semibold"></p>
+                <p id="phu-anh" class="ghi-chu text-[0.8125rem]!"></p>
+              </div>
+              <label class="nut nut-phu" for="doi-anh"><Icon name="ph:swap" aria-hidden="true" /><span>Đổi ảnh</span></label>
+              <input id="doi-anh" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" class="sr-only" />
+            </div>
+            <div id="loi-anh" class="bao-loi mt-3" role="alert" hidden>
+              <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+            </div>
+          </div>
+
+          <div data-phan-nguon="emoji" hidden>
+            <div class="flex items-end gap-3">
+              <div class="w-28">
+                <label for="emoji" class="nhan-o">Emoji</label>
+                <input id="emoji" type="text" class="o-nhap o-chu-lon text-center" maxlength="16" value="🚀" autocomplete="off" data-luu />
+              </div>
+              <p class="ghi-chu pb-2.5">Chọn bên dưới hoặc dán emoji bất kỳ vào ô.</p>
+            </div>
+            <div class="luoi-emoji mt-3" role="group" aria-label="Emoji gợi ý">
+              {emoji.map((e) => <button type="button" class="o-emoji" data-emoji={e} aria-label={`Chọn ${e}`}>{e}</button>)}
+            </div>
+          </div>
+
+          <div data-phan-nguon="icon" hidden>
+            <div class="flex flex-wrap items-end gap-3">
+              <div class="o-tim min-w-0 flex-1">
+                <Icon name="ph:magnifying-glass" aria-hidden="true" />
+                <input id="tim-icon" type="search" class="o-nhap" placeholder="Tìm: coffee, house, star…" autocomplete="off" aria-label="Tìm biểu tượng" />
+              </div>
+              <div>
+                <label for="mau-icon" class="nhan-o">Màu</label>
+                <input id="mau-icon" type="color" class="o-mau" value="#ffffff" data-luu />
+              </div>
+            </div>
+            <input type="hidden" id="icon" value="rocket" data-luu />
+            <div class="luoi-icon mt-3" role="radiogroup" aria-label={`${icons.length} biểu tượng`}>
+              {
+                icons.map((ic) => (
+                  <button type="button" role="radio" class="o-icon-chon" data-bieu-tuong={ic.ten} aria-checked="false" aria-label={ic.ten} title={ic.ten}>
+                    <svg viewBox="0 0 256 256" aria-hidden="true" set:html={ic.than} />
+                  </button>
+                ))
+              }
+            </div>
+            <script type="application/json" id="du-lieu-icon" set:html={JSON.stringify(Object.fromEntries(icons.map((i) => [i.ten, i.than])))} />
+          </div>
+        </div>
+
+        <div class="mt-6">
+          <KhoiGap tieuDe="Hình nền và màu" icon="ph:paint-bucket" mo id="kg-nen">
+            <fieldset>
+              <legend class="nhan-o">Hình nền</legend>
+              <div class="chon-luoi">
+                {hinh.map((h, i) => (
+                  <label class="chon chon-radio"><input type="radio" class="sr-only" name="hinh" value={h.ma} checked={i === 0} data-luu="hinh" />{h.ten}</label>
+                ))}
+              </div>
+            </fieldset>
+            <div id="dong-bo" class="mt-3">
+              <label for="bo" class="nhan-o flex justify-between"><span>Bo góc</span><output id="nhan-bo" class="tabular-nums text-xanh-dam">22%</output></label>
+              <input id="bo" type="range" class="truot" min="0" max="50" value="22" data-luu />
+            </div>
+            <fieldset class="mt-3">
+              <legend class="nhan-o">Kiểu màu nền</legend>
+              <div class="chon-nhom">
+                <label class="chon chon-radio"><input type="radio" class="sr-only" name="nen-kieu" value="dai" checked data-luu="nen-kieu" />Dải màu</label>
+                <label class="chon chon-radio"><input type="radio" class="sr-only" name="nen-kieu" value="mau" data-luu="nen-kieu" />Màu đơn</label>
+              </div>
+            </fieldset>
+            <div class="mt-3 flex flex-wrap items-end gap-3">
+              <div>
+                <label for="mau1" class="nhan-o">Màu 1</label>
+                <input id="mau1" type="color" class="o-mau" value="#2f55e6" data-luu />
+              </div>
+              <div id="o-mau2">
+                <label for="mau2" class="nhan-o">Màu 2</label>
+                <input id="mau2" type="color" class="o-mau" value="#8a3ffc" data-luu />
+              </div>
+              <div id="o-goc" class="min-w-40 flex-1">
+                <label for="goc" class="nhan-o flex justify-between"><span>Góc dải màu</span><output id="nhan-goc" class="tabular-nums text-xanh-dam">135°</output></label>
+                <input id="goc" type="range" class="truot" min="0" max="360" step="15" value="135" data-luu />
+              </div>
+            </div>
+            <p class="nhan-o mt-3">Bộ màu nhanh</p>
+            <div class="bo-mau" role="group" aria-label="Bộ màu nhanh">
+              {boMau.map(([a, b]) => <button type="button" class="o-bo-mau" data-bo-mau={`${a},${b}`} style={`background:linear-gradient(135deg,${a},${b})`} aria-label={`Dải màu ${a} sang ${b}`} />)}
+            </div>
+          </KhoiGap>
+          <KhoiGap tieuDe="Lề và hiệu ứng" icon="ph:frame-corners" id="kg-le">
+            <label for="le" class="nhan-o flex justify-between"><span>Lề quanh nội dung</span><output id="nhan-le" class="tabular-nums text-xanh-dam">12%</output></label>
+            <input id="le" type="range" class="truot" min="0" max="35" value="12" data-luu />
+            <label class="hop-chon"><input type="checkbox" id="bong" data-luu /> Bóng nhẹ dưới nội dung</label>
+          </KhoiGap>
+          <KhoiGap tieuDe="Tên web và manifest" icon="ph:globe" id="kg-web">
+            <div class="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label for="ten-app" class="nhan-o">Tên web (name)</label>
+                <input id="ten-app" type="text" class="o-nhap" maxlength="60" value="Web của tôi" autocomplete="off" data-luu />
+              </div>
+              <div>
+                <label for="ten-ngan" class="nhan-o">Tên ngắn trên điện thoại</label>
+                <input id="ten-ngan" type="text" class="o-nhap" maxlength="14" value="Web" autocomplete="off" data-luu />
+              </div>
+              <div>
+                <label for="ten-mien" class="nhan-o">Tên miền (để xem trước)</label>
+                <input id="ten-mien" type="text" class="o-nhap" maxlength="60" value="tenmiencuaban.vn" autocomplete="off" spellcheck="false" data-luu />
+              </div>
+              <div>
+                <label for="thu-muc" class="nhan-o">Thư mục chứa file</label>
+                <input id="thu-muc" type="text" class="o-nhap" maxlength="80" value="/" autocomplete="off" spellcheck="false" data-luu />
+              </div>
+              <div class="flex items-end gap-3">
+                <div>
+                  <label for="mau-theme" class="nhan-o">Màu theme</label>
+                  <input id="mau-theme" type="color" class="o-mau" value="#2f55e6" data-luu />
+                </div>
+                <div>
+                  <label for="mau-nen-app" class="nhan-o">Màu nền</label>
+                  <input id="mau-nen-app" type="color" class="o-mau" value="#ffffff" data-luu />
+                </div>
+              </div>
+              <div>
+                <label for="hien-thi" class="nhan-o">Kiểu mở khi cài lên máy</label>
+                <select id="hien-thi" class="o-nhap" data-luu>
+                  <option value="standalone">Như ứng dụng (standalone)</option>
+                  <option value="minimal-ui">Thanh điều hướng tối giản</option>
+                  <option value="browser">Trong trình duyệt</option>
+                </select>
+              </div>
+            </div>
+          </KhoiGap>
+          <div class="mt-3">
+            <Nut id="nut-dat-lai" kieu="ma" icon="ph:arrow-counter-clockwise">Đặt lại mặc định</Nut>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-first min-w-0 lg:order-none lg:col-span-5">
+        <div class="lg:sticky lg:top-6">
+          <div class="khung-xem">
+            <div class="o-ban-co">
+              <canvas id="xem-lon" width="512" height="512" role="img" aria-label="Favicon xem trước" hidden></canvas>
+              <div id="xem-rong" class="xem-rong">
+                <Icon name="ph:app-window" aria-hidden="true" />
+                <p class="font-bold text-chu">Chưa có icon</p>
+                <p class="text-sm">Gõ chữ, tải logo, chọn emoji hoặc biểu tượng. Bấm “Dùng thử mẫu” để xem nhanh.</p>
+              </div>
+            </div>
+            <div class="hang-co" aria-label="Các cỡ thật">
+              <figure><canvas id="xem-16" width="16" height="16"></canvas><figcaption>16</figcaption></figure>
+              <figure><canvas id="xem-32" width="32" height="32"></canvas><figcaption>32</figcaption></figure>
+              <figure><canvas id="xem-48" width="48" height="48"></canvas><figcaption>48</figcaption></figure>
+              <figure><canvas id="xem-180" width="180" height="180" class="co-apple"></canvas><figcaption>Apple 180</figcaption></figure>
+            </div>
+          </div>
+          <div id="loi" class="bao-loi mt-3" role="alert" hidden>
+            <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+          </div>
+          <Nut id="nut-zip" co="lon" day icon="ph:file-zip" class="mt-4" disabled>Tải bộ favicon (.zip)</Nut>
+          <p id="trang-thai-zip" class="ghi-chu mt-2 text-center" aria-live="polite"></p>
+          <div class="hang-tai mt-2">
+            <Nut id="nut-ico" kieu="phu" icon="ph:download-simple" disabled>favicon.ico</Nut>
+            <Nut id="nut-png" kieu="phu" icon="ph:download-simple" disabled>PNG 512</Nut>
+            <Nut id="nut-svg" kieu="phu" icon="ph:download-simple" disabled>favicon.svg</Nut>
+          </div>
+          <details class="ds-file mt-3">
+            <summary>Trong file zip có <b id="so-file">11</b> file</summary>
+            <ul id="ds-file"></ul>
+          </details>
+        </div>
+      </div>
+    </div>
+
+    <!-- Xem trước thật -->
+    <section class="mt-10 border-t border-vien pt-8" aria-labelledby="tieu-de-xem-that">
+      <h2 id="tieu-de-xem-that" class="tieu-de-phan"><Icon name="ph:eye" aria-hidden="true" />Xem trước như thật</h2>
+      <div class="luoi-xem mt-5">
+        <figure class="the-xem">
+          <figcaption>Tab trình duyệt</figcaption>
+          <div class="trinh-duyet sang">
+            <div class="thanh-tab">
+              <span class="cham-cua" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="tab-gia hien"><img data-fav="32" alt="" width="16" height="16" /><span data-ten-app>Web của tôi</span><i aria-hidden="true">×</i></span>
+              <span class="tab-gia"><span class="fav-khac" aria-hidden="true"></span><span>Tab khác</span></span>
+            </div>
+            <div class="thanh-dia-chi"><Icon name="ph:lock-key" aria-hidden="true" /><span data-ten-mien>tenmiencuaban.vn</span></div>
+          </div>
+          <div class="trinh-duyet toi mt-3">
+            <div class="thanh-tab">
+              <span class="cham-cua" aria-hidden="true"><i></i><i></i><i></i></span>
+              <span class="tab-gia hien"><img data-fav="32" alt="" width="16" height="16" /><span data-ten-app>Web của tôi</span><i aria-hidden="true">×</i></span>
+              <span class="tab-gia"><span class="fav-khac" aria-hidden="true"></span><span>Tab khác</span></span>
+            </div>
+            <div class="thanh-dia-chi"><Icon name="ph:lock-key" aria-hidden="true" /><span data-ten-mien>tenmiencuaban.vn</span></div>
+          </div>
+        </figure>
+        <figure class="the-xem">
+          <figcaption>Màn hình điện thoại</figcaption>
+          <div class="dien-thoai">
+            <div class="luoi-app">
+              {[1, 2, 3].map(() => <span class="app-gia"><i></i><b></b></span>)}
+              <span class="app-gia that"><img data-fav="apple" alt="" width="60" height="60" /><b data-ten-ngan>Web</b></span>
+              {[1, 2, 3, 4].map(() => <span class="app-gia"><i></i><b></b></span>)}
+            </div>
+          </div>
+        </figure>
+        <figure class="the-xem">
+          <figcaption>Kết quả tìm kiếm Google</figcaption>
+          <div class="google">
+            <div class="flex items-center gap-3">
+              <span class="vong-fav"><img data-fav="32" alt="" width="18" height="18" /></span>
+              <span class="min-w-0">
+                <span class="block truncate text-[0.875rem] text-[#202124]" data-ten-app>Web của tôi</span>
+                <span class="block truncate text-[0.75rem] text-[#4d5156]">https://<span data-ten-mien>tenmiencuaban.vn</span></span>
+              </span>
+            </div>
+            <p class="tieu-de-gg" data-ten-app>Web của tôi</p>
+            <p class="text-[0.8125rem] leading-snug text-[#4d5156]">Favicon hiện cạnh tên web trong kết quả tìm kiếm trên điện thoại và máy tính, giúp người tìm nhận ra thương hiệu của bạn.</p>
+          </div>
+          <figcaption class="mt-4">Vùng an toàn maskable (Android)</figcaption>
+          <div class="hang-mask">
+            <canvas id="xem-mask" width="192" height="192" aria-label="Icon maskable cắt tròn"></canvas>
+            <canvas id="xem-mask-vuong" width="192" height="192" aria-label="Icon maskable cắt bo góc"></canvas>
+            <p class="ghi-chu text-[0.8125rem]!">Nội dung nằm trong vòng tròn 80%, máy cắt kiểu nào cũng không mất chữ.</p>
+          </div>
+        </figure>
+      </div>
+    </section>
+
+    <section class="mt-10" aria-labelledby="tieu-de-ma">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="tieu-de-ma" class="tieu-de-phan"><Icon name="ph:code-block" aria-hidden="true" />Mã dán vào &lt;head&gt;</h2>
+        <div class="flex flex-wrap gap-2">
+          <Nut id="nut-chep-ma" kieu="phu" icon="ph:copy">Sao chép mã</Nut>
+          <Nut id="nut-chep-manifest" kieu="ma" icon="ph:copy">Chép manifest</Nut>
+        </div>
+      </div>
+      <div class="mt-4 grid gap-4 lg:grid-cols-2">
+        <pre id="ma-html" class="khoi-ma" tabindex="0" aria-label="Mã HTML"></pre>
+        <pre id="ma-manifest" class="khoi-ma" tabindex="0" aria-label="Nội dung site.webmanifest"></pre>
+      </div>
+    </section>
+  </div>
+
+  <!-- ================= ẢNH OG ================= -->
+  <div id="pn-og" role="tabpanel" aria-labelledby="tab-og" class="pt-6" hidden>
+    <div class="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+      <div class="min-w-0 lg:col-span-5">
+        <div class="mb-3 flex items-center justify-between gap-3">
+          <p class="ghi-chu">Ảnh 1200×630 hiện khi chia sẻ link.</p>
+          <Nut id="nut-mau-og" kieu="phu" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+        </div>
+        <label for="og-tieu-de" class="nhan-o">Tiêu đề</label>
+        <textarea id="og-tieu-de" class="o-nhap o-vua" rows="2" maxlength="120" placeholder="Ví dụ: Khoá học làm video bằng AI cho người mới" data-luu></textarea>
+        <label for="og-mo-ta" class="nhan-o mt-3">Mô tả ngắn</label>
+        <textarea id="og-mo-ta" class="o-nhap o-vua" rows="2" maxlength="200" placeholder="1 câu nói rõ lợi ích, dưới 120 ký tự" data-luu></textarea>
+        <label for="og-nhan" class="nhan-o mt-3">Nhãn thương hiệu hoặc tên miền</label>
+        <input id="og-nhan" type="text" class="o-nhap" maxlength="60" placeholder="tenmiencuaban.vn" autocomplete="off" data-luu />
+
+        <p class="nhan-o mt-4" id="nhan-bo-cuc">Bố cục</p>
+        <div class="luoi-bo-cuc" role="radiogroup" aria-labelledby="nhan-bo-cuc">
+          {
+            boCuc.map((b, i) => (
+              <label class="chon chon-radio o-bo-cuc">
+                <input type="radio" class="sr-only" name="og-bo-cuc" value={b.ma} checked={i === 0} data-luu="og-bo-cuc" />
+                <span class={`mini mini-${b.ma}`} aria-hidden="true"><i></i><b></b></span>
+                {b.ten}
+              </label>
+            ))
+          }
+        </div>
+
+        <KhoiGap tieuDe="Nền, màu và phông" icon="ph:palette" mo id="kg-og-nen" class="mt-5">
+          <fieldset>
+            <legend class="nhan-o">Nền</legend>
+            <div class="chon-nhom">
+              <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-nen" value="dai" checked data-luu="og-nen" />Dải màu</label>
+              <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-nen" value="mau" data-luu="og-nen" />Màu đơn</label>
+              <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-nen" value="anh" data-luu="og-nen" />Ảnh</label>
+            </div>
+          </fieldset>
+          <div class="mt-3 flex flex-wrap items-end gap-3">
+            <div><label for="og-mau1" class="nhan-o">Màu 1</label><input id="og-mau1" type="color" class="o-mau" value="#0e1430" data-luu /></div>
+            <div><label for="og-mau2" class="nhan-o">Màu 2</label><input id="og-mau2" type="color" class="o-mau" value="#2f55e6" data-luu /></div>
+            <div><label for="og-mau-nhan" class="nhan-o">Màu nhấn</label><input id="og-mau-nhan" type="color" class="o-mau" value="#5ee0f0" data-luu /></div>
+            <div class="min-w-40 flex-1">
+              <label for="og-phong" class="nhan-o">Phông chữ</label>
+              <select id="og-phong" class="o-nhap" data-luu>
+                {phong.slice(0, 5).map((p) => <option value={p.ma}>{p.ten}</option>)}
+              </select>
+            </div>
+          </div>
+          <div id="o-anh-nen" class="mt-3" hidden>
+            <OThaFile id="og-o-anh" gon accept="image/png,image/jpeg,image/webp" tieuDe="Chọn ảnh nền" ghiChu="Ảnh ngang từ 1200px, công cụ tự cắt vừa khung" />
+            <p id="og-ten-anh" class="ghi-chu mt-1.5" hidden></p>
+          </div>
+        </KhoiGap>
+        <KhoiGap tieuDe="Logo trên ảnh" icon="ph:seal" id="kg-og-logo">
+          <div class="chon-nhom">
+            <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-logo" value="favicon" checked data-luu="og-logo" />Dùng favicon đang làm</label>
+            <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-logo" value="rieng" data-luu="og-logo" />Logo riêng</label>
+            <label class="chon chon-radio"><input type="radio" class="sr-only" name="og-logo" value="khong" data-luu="og-logo" />Không logo</label>
+          </div>
+          <div id="o-logo-rieng" class="mt-3" hidden>
+            <OThaFile id="og-o-logo" gon accept="image/png,image/jpeg,image/webp,image/svg+xml,.svg" tieuDe="Chọn logo" ghiChu="PNG nền trong suốt đẹp nhất" />
+          </div>
+        </KhoiGap>
+      </div>
+
+      <div class="min-w-0 lg:col-span-7">
+        <div class="khung-og">
+          <canvas id="og" width="1200" height="630" role="img" aria-label="Ảnh chia sẻ xem trước"></canvas>
+        </div>
+        <div class="hang-tai mt-3">
+          <Nut id="nut-og-png" icon="ph:download-simple">Tải PNG</Nut>
+          <Nut id="nut-og-jpg" kieu="phu" icon="ph:download-simple">Tải JPG</Nut>
+          <span id="dung-luong-og" class="ghi-chu self-center text-center text-[0.8125rem]!"></span>
+        </div>
+
+        <div class="mt-6">
+          <div class="hang-tab-nho" role="tablist" aria-label="Xem như khi chia sẻ" data-tab-xh>
+            <button type="button" role="tab" id="xh-fb" aria-controls="pxh-fb" aria-selected="true" class="tab-nho"><Icon name="ph:facebook-logo" aria-hidden="true" />Facebook</button>
+            <button type="button" role="tab" id="xh-zalo" aria-controls="pxh-zalo" aria-selected="false" tabindex="-1" class="tab-nho"><Icon name="ph:chat-circle" aria-hidden="true" />Zalo</button>
+            <button type="button" role="tab" id="xh-x" aria-controls="pxh-x" aria-selected="false" tabindex="-1" class="tab-nho"><Icon name="ph:x-logo" aria-hidden="true" />X</button>
+            <button type="button" role="tab" id="xh-li" aria-controls="pxh-li" aria-selected="false" tabindex="-1" class="tab-nho"><Icon name="ph:linkedin-logo" aria-hidden="true" />LinkedIn</button>
+          </div>
+          <div class="nen-xh mt-3">
+            <div id="pxh-fb" role="tabpanel" aria-labelledby="xh-fb">
+              <div class="the-fb">
+                <img data-og-xem alt="" width="1200" height="630" />
+                <div class="than-fb">
+                  <p class="uppercase" data-og-mien>TENMIENCUABAN.VN</p>
+                  <p class="td" data-og-td>Tiêu đề trang của bạn</p>
+                  <p class="mt" data-og-mt></p>
+                </div>
+              </div>
+            </div>
+            <div id="pxh-zalo" role="tabpanel" aria-labelledby="xh-zalo" hidden>
+              <div class="bong-zalo">
+                <p class="lien-ket">https://<span data-og-mien-thuong>tenmiencuaban.vn</span></p>
+                <div class="the-zalo">
+                  <img data-og-xem alt="" width="1200" height="630" />
+                  <p class="td" data-og-td>Tiêu đề trang của bạn</p>
+                  <p class="mt" data-og-mt></p>
+                  <p class="mien" data-og-mien-thuong>tenmiencuaban.vn</p>
+                </div>
+              </div>
+            </div>
+            <div id="pxh-x" role="tabpanel" aria-labelledby="xh-x" hidden>
+              <div class="the-x">
+                <img data-og-xem alt="" width="1200" height="630" />
+                <span class="nhan-x" data-og-mien-thuong>tenmiencuaban.vn</span>
+              </div>
+              <p class="mt-1.5 text-[0.8125rem] text-[#536471]">Từ <span data-og-mien-thuong>tenmiencuaban.vn</span></p>
+            </div>
+            <div id="pxh-li" role="tabpanel" aria-labelledby="xh-li" hidden>
+              <div class="the-li">
+                <img data-og-xem alt="" width="1200" height="630" />
+                <div class="than-li">
+                  <p class="td" data-og-td>Tiêu đề trang của bạn</p>
+                  <p class="mien" data-og-mien-thuong>tenmiencuaban.vn</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <KhoiGap tieuDe="Thẻ meta og: và twitter:" icon="ph:code-block" id="kg-og-meta" class="mt-6">
+          <div class="grid gap-3 sm:grid-cols-2">
+            <div class="sm:col-span-2">
+              <label for="og-url" class="nhan-o">Địa chỉ trang</label>
+              <input id="og-url" type="url" class="o-nhap" placeholder="https://tenmiencuaban.vn/" autocomplete="off" spellcheck="false" data-luu />
+            </div>
+            <div>
+              <label for="og-anh-url" class="nhan-o">Địa chỉ ảnh sau khi tải lên web</label>
+              <input id="og-anh-url" type="url" class="o-nhap" placeholder="https://tenmiencuaban.vn/og-image.png" autocomplete="off" spellcheck="false" data-luu />
+            </div>
+            <div>
+              <label for="og-ten-trang" class="nhan-o">Tên trang web (og:site_name)</label>
+              <input id="og-ten-trang" type="text" class="o-nhap" maxlength="60" autocomplete="off" data-luu />
+            </div>
+          </div>
+          <pre id="ma-og" class="khoi-ma mt-3" tabindex="0" aria-label="Thẻ meta Open Graph"></pre>
+          <Nut id="nut-chep-og" kieu="phu" icon="ph:copy" class="mt-3">Sao chép thẻ meta</Nut>
+        </KhoiGap>
+      </div>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  /* thuộc tính hidden luôn thắng các lớp có display riêng */
+  :global([data-cong-cu] [hidden]) { display: none !important; }
+  .hang-tab-chinh { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0.375rem; padding: 0.3125rem; background: var(--color-nen); border: 1px solid var(--color-vien); border-radius: 14px; }
+  @media (min-width: 48rem) { .hang-tab-chinh { display: inline-grid; grid-template-columns: repeat(2, auto); } }
+  .tab-chinh { display: inline-flex; align-items: center; justify-content: center; gap: 0.5rem; min-height: 44px; padding: 0.375rem 1.125rem; border-radius: 10px; font-size: 0.9375rem; font-weight: 600; color: var(--color-chu-phu); transition: background-color 0.15s, color 0.15s, box-shadow 0.15s; }
+  .tab-chinh :global(svg) { flex: none; width: 1.25rem; height: 1.25rem; }
+  .tab-chinh:hover { color: var(--color-chu); }
+  .tab-chinh[aria-selected='true'] { background: #fff; color: var(--color-xanh-dam); box-shadow: 0 1px 2px rgb(14 20 48 / 0.08), 0 4px 12px -4px rgb(14 20 48 / 0.12); }
+  fieldset { min-width: 0; margin: 0; padding: 0; border: 0; }
+  .chon-radio:has(input:checked) { background: var(--color-xanh-nhat); border-color: var(--color-xanh); color: var(--color-xanh-dam); }
+  .chon-radio:has(input:focus-visible) { outline: 3px solid var(--color-xanh); outline-offset: 2px; }
+  .luoi-nguon { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.5rem; }
+  .o-nguon { flex-direction: column; gap: 0.25rem; min-height: 64px; padding: 0.5rem 0.25rem; font-size: 0.8125rem; text-align: center; }
+  .o-nguon :global(svg) { width: 1.5rem; height: 1.5rem; }
+  .o-chu-lon { font-size: 1.375rem; font-weight: 700; letter-spacing: 0.02em; }
+  .hop-chon { display: inline-flex; align-items: center; gap: 0.625rem; min-height: 44px; font-size: 0.875rem; font-weight: 500; cursor: pointer; }
+  .hop-chon input { width: 1.25rem; height: 1.25rem; accent-color: var(--color-xanh); }
+  .anh-da-chon { display: flex; flex-wrap: wrap; align-items: center; gap: 0.875rem; margin-top: 0.75rem; padding: 0.75rem; border: 1px solid var(--color-vien); border-radius: 14px; background: #fff; }
+  .anh-da-chon img { width: 56px; height: 56px; object-fit: contain; border-radius: 10px; background: repeating-conic-gradient(#E9ECF5 0 25%, #fff 0 50%) 0 0 / 12px 12px; }
+  .luoi-emoji { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 0.375rem; }
+  .o-emoji { display: grid; place-items: center; min-height: 44px; border: 1px solid var(--color-vien); border-radius: 10px; background: #fff; font-size: 1.5rem; line-height: 1; transition: border-color 0.15s, background-color 0.15s, transform 0.15s; }
+  .o-emoji:hover { border-color: var(--color-xanh); transform: translateY(-1px); }
+  .o-emoji[aria-pressed='true'] { border-color: var(--color-xanh); background: var(--color-xanh-nhat); }
+  .o-tim { position: relative; }
+  .o-tim > :global(svg) { position: absolute; left: 0.875rem; top: 50%; width: 1.25rem; height: 1.25rem; translate: 0 -50%; color: var(--color-chu-phu); pointer-events: none; }
+  .o-tim .o-nhap { padding-left: 2.625rem; }
+  .luoi-icon { display: grid; grid-template-columns: repeat(auto-fill, minmax(44px, 1fr)); gap: 0.375rem; max-height: 15.5rem; overflow-y: auto; padding: 0.125rem; }
+  .o-icon-chon { display: grid; place-items: center; height: 44px; border: 1px solid var(--color-vien); border-radius: 10px; background: #fff; color: var(--color-chu); transition: border-color 0.15s, background-color 0.15s, color 0.15s; }
+  .o-icon-chon svg { width: 1.375rem; height: 1.375rem; }
+  .o-icon-chon:hover { border-color: var(--color-xanh); color: var(--color-xanh-dam); }
+  .o-icon-chon[aria-checked='true'] { border-color: var(--color-xanh); background: var(--color-xanh); color: #fff; }
+  .bo-mau { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+  .o-bo-mau { width: 44px; height: 44px; border-radius: 12px; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--color-vien); transition: transform 0.15s, box-shadow 0.15s; }
+  .o-bo-mau:hover { transform: translateY(-2px); box-shadow: 0 0 0 2px var(--color-xanh); }
+
+  /* xem trước */
+  .khung-xem { padding: 1rem; border: 1px solid var(--color-vien); border-radius: 18px; background: var(--color-nen); }
+  .o-ban-co { display: grid; place-items: center; aspect-ratio: 1; max-height: 20rem; max-width: 100%; margin-inline: auto; border-radius: 14px; background: repeating-conic-gradient(#E6E9F3 0 25%, #fff 0 50%) 0 0 / 20px 20px; }
+  #xem-lon { width: min(15rem, 70%); height: auto; filter: drop-shadow(0 18px 28px rgb(14 20 48 / 0.18)); }
+  .xem-rong { display: grid; justify-items: center; gap: 0.25rem; max-width: 18rem; padding: 1rem; color: var(--color-chu-phu); text-align: center; }
+  .xem-rong :global(svg) { width: 2.5rem; height: 2.5rem; margin-bottom: 0.25rem; color: color-mix(in oklab, var(--mau) 60%, #2F55E6); }
+  .hang-co { display: flex; align-items: flex-end; justify-content: center; gap: 1.25rem; margin-top: 1rem; }
+  .hang-co figure { display: grid; justify-items: center; gap: 0.375rem; }
+  .hang-co canvas { image-rendering: auto; }
+  .hang-co .co-apple { width: 60px; height: 60px; border-radius: 13px; }
+  .hang-co figcaption { font-size: 0.75rem; font-weight: 600; color: var(--color-chu-phu); }
+  .hang-tai { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .hang-tai :global(.nut) { padding-inline: 0.5rem; min-width: 0; font-size: 0.875rem; }
+  @media (max-width: 25.99rem) {
+    .hang-tai :global(.nut svg) { display: none; }
+    .o-ban-co { max-height: 13rem; }
+  }
+  .ds-file { font-size: 0.875rem; color: var(--color-chu-phu); }
+  .ds-file summary { min-height: 44px; padding-block: 0.6875rem; cursor: pointer; font-weight: 600; }
+  .ds-file :global(li) { display: flex; justify-content: space-between; gap: 1rem; padding: 0.3125rem 0; border-top: 1px solid var(--color-vien); font-size: 0.8125rem; }
+  .ds-file :global(code) { font-weight: 600; color: var(--color-chu); }
+  .tieu-de-phan { display: flex; align-items: center; gap: 0.5rem; font-size: 1.125rem; font-weight: 700; }
+  .tieu-de-phan :global(svg) { width: 1.375rem; height: 1.375rem; color: var(--color-xanh); }
+  .luoi-xem { display: grid; gap: 1rem; }
+  @media (min-width: 48rem) { .luoi-xem { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 80rem) { .luoi-xem { grid-template-columns: 1.2fr 0.8fr 1fr; } }
+  .the-xem { min-width: 0; padding: 1rem; border: 1px solid var(--color-vien); border-radius: 16px; background: #fff; }
+  .the-xem figcaption { margin-bottom: 0.75rem; font-size: 0.8125rem; font-weight: 700; color: var(--color-chu-phu); text-transform: uppercase; letter-spacing: 0.04em; }
+  .trinh-duyet { overflow: hidden; border-radius: 12px; border: 1px solid #D8DCE8; }
+  .thanh-tab { display: flex; align-items: flex-end; gap: 0.25rem; padding: 0.5rem 0.5rem 0; background: #DEE1E6; }
+  .cham-cua { display: flex; gap: 0.3125rem; padding: 0 0.5rem 0.625rem 0.25rem; }
+  .cham-cua i { width: 0.625rem; height: 0.625rem; border-radius: 50%; background: #FF5F57; }
+  .cham-cua i:nth-child(2) { background: #FEBC2E; }
+  .cham-cua i:nth-child(3) { background: #28C840; }
+  .tab-gia { display: flex; align-items: center; gap: 0.5rem; min-width: 0; max-width: 12rem; padding: 0.5rem 0.75rem; border-radius: 10px 10px 0 0; font-size: 0.75rem; color: #5F6368; white-space: nowrap; }
+  .tab-gia > span:not(.fav-khac) { overflow: hidden; text-overflow: ellipsis; }
+  .tab-gia.hien { flex: 1; background: #fff; color: #202124; }
+  .tab-gia.hien i { margin-left: auto; font-style: normal; color: #5F6368; }
+  .tab-gia img { flex: none; width: 16px; height: 16px; }
+  .fav-khac { flex: none; width: 14px; height: 14px; border-radius: 50%; background: #9AA0A6; }
+  .thanh-dia-chi { display: flex; align-items: center; gap: 0.5rem; margin: 0.5rem; padding: 0.375rem 0.75rem; border-radius: 999px; background: #F1F3F4; font-size: 0.75rem; color: #202124; }
+  .thanh-dia-chi :global(svg) { width: 0.875rem; height: 0.875rem; color: #5F6368; }
+  .trinh-duyet.toi { border-color: #3C4043; }
+  .toi .thanh-tab { background: #202124; }
+  .toi .tab-gia { color: #9AA0A6; }
+  .toi .tab-gia.hien { background: #35363A; color: #E8EAED; }
+  .toi .thanh-dia-chi { background: #202124; color: #E8EAED; }
+  .toi .fav-khac { background: #5F6368; }
+  .dien-thoai { max-width: 17rem; margin-inline: auto; padding: 1.5rem 1rem 2rem; border: 6px solid #0E1430; border-radius: 2rem; background: linear-gradient(160deg, #3B2A8C, #2F55E6 45%, #F24CF6); }
+  .luoi-app { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem 0.5rem; }
+  .app-gia { display: grid; justify-items: center; gap: 0.3125rem; }
+  .app-gia i, .app-gia img { width: 100%; max-width: 3.25rem; aspect-ratio: 1; border-radius: 22%; background: rgb(255 255 255 / 0.28); }
+  .app-gia b { width: 70%; height: 0.375rem; border-radius: 999px; background: rgb(255 255 255 / 0.4); }
+  .app-gia.that img { height: auto; background: none; box-shadow: 0 6px 14px -4px rgb(0 0 0 / 0.4); }
+  .app-gia.that b { width: auto; height: auto; background: none; color: #fff; font-size: 0.6875rem; font-weight: 600; text-shadow: 0 1px 2px rgb(0 0 0 / 0.4); }
+  .google { padding: 0.875rem; border-radius: 12px; background: #fff; border: 1px solid #ECEDEF; font-family: Arial, sans-serif; }
+  .vong-fav { display: grid; place-items: center; flex: none; width: 28px; height: 28px; border-radius: 50%; background: #F1F3F4; border: 1px solid #ECEDEF; }
+  .vong-fav img { width: 18px; height: 18px; border-radius: 3px; }
+  .tieu-de-gg { margin: 0.5rem 0 0.25rem; font-size: 1.125rem; line-height: 1.3; color: #1a0dab; }
+  .hang-mask { display: flex; align-items: center; gap: 0.75rem; }
+  .hang-mask canvas { width: 64px; height: 64px; flex: none; }
+  #xem-mask { border-radius: 50%; }
+  #xem-mask-vuong { border-radius: 30% 30% 30% 4px; }
+  .khoi-ma { max-height: 18rem; margin: 0; padding: 1rem 1.125rem; overflow: auto; border-radius: 14px; background: var(--color-navy); color: #E6E9F5; font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.8125rem; line-height: 1.65; white-space: pre-wrap; overflow-wrap: anywhere; }
+  .khoi-ma:focus-visible { outline: 3px solid var(--mau); outline-offset: 2px; }
+  .o-vua { min-height: 4.5rem; line-height: 1.5; resize: vertical; }
+
+  /* OG */
+  .luoi-bo-cuc { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+  .o-bo-cuc { flex-direction: column; gap: 0.375rem; padding: 0.5rem; font-size: 0.8125rem; }
+  .mini { position: relative; display: block; width: 100%; aspect-ratio: 1.91; overflow: hidden; border-radius: 6px; background: linear-gradient(135deg, #0E1430, #2F55E6); }
+  .mini i, .mini b { position: absolute; display: block; border-radius: 2px; background: #fff; }
+  .mini i { height: 14%; }
+  .mini b { height: 7%; background: rgb(255 255 255 / 0.6); }
+  .mini-trai i { left: 10%; top: 38%; width: 60%; } .mini-trai b { left: 10%; top: 60%; width: 40%; }
+  .mini-giua i { left: 20%; top: 36%; width: 60%; } .mini-giua b { left: 30%; top: 58%; width: 40%; }
+  .mini-anh-phai { background: linear-gradient(90deg, #0E1430 55%, #8A3FFC 55%); } .mini-anh-phai i { left: 8%; top: 36%; width: 40%; } .mini-anh-phai b { left: 8%; top: 58%; width: 30%; }
+  .mini-the { background: linear-gradient(135deg, #2F55E6, #F24CF6); } .mini-the::before { content: ''; position: absolute; inset: 12%; border-radius: 4px; background: #fff; } .mini-the i { left: 20%; top: 36%; width: 50%; background: #0E1430; } .mini-the b { left: 20%; top: 58%; width: 35%; background: #A3AACA; }
+  .mini-tap-chi { background: linear-gradient(180deg, #7A95FF, #0E1430); } .mini-tap-chi i { left: 8%; top: 62%; width: 70%; } .mini-tap-chi b { left: 8%; top: 82%; width: 45%; }
+  .mini-toi-gian { background: #fff; box-shadow: inset 0 0 0 1px var(--color-vien); } .mini-toi-gian::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 5%; background: linear-gradient(#2F55E6, #8A3FFC); } .mini-toi-gian i { left: 14%; top: 38%; width: 55%; background: #0E1430; } .mini-toi-gian b { left: 14%; top: 60%; width: 40%; background: #A3AACA; }
+  .khung-og { overflow: hidden; border-radius: 14px; box-shadow: 0 24px 48px -24px rgb(14 20 48 / 0.45); background: #E9ECF5; }
+  #og { display: block; width: 100%; height: auto; }
+  .hang-tab-nho { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.25rem; border-bottom: 1px solid var(--color-vien); }
+  .tab-nho { display: inline-flex; align-items: center; justify-content: center; gap: 0.375rem; min-height: 44px; margin-bottom: -1px; border-bottom: 3px solid transparent; font-size: 0.875rem; font-weight: 600; color: var(--color-chu-phu); }
+  .tab-nho :global(svg) { width: 1.125rem; height: 1.125rem; }
+  .tab-nho:hover { color: var(--color-chu); }
+  .tab-nho[aria-selected='true'] { color: var(--color-xanh-dam); border-bottom-color: var(--color-xanh); }
+  .nen-xh { padding: 1rem; border-radius: 14px; background: #F0F2F5; }
+  .nen-xh img { display: block; width: 100%; height: auto; aspect-ratio: 1.91; object-fit: cover; background: #DDE1EA; }
+  .the-fb { max-width: 31rem; margin-inline: auto; overflow: hidden; background: #fff; border: 1px solid #DADDE1; font-family: Helvetica, Arial, sans-serif; }
+  .than-fb { padding: 0.625rem 0.75rem; background: #F0F2F5; border-top: 1px solid #DADDE1; }
+  .than-fb p:first-child { font-size: 0.75rem; color: #65676B; }
+  .than-fb .td { margin-top: 0.125rem; font-size: 1rem; font-weight: 700; color: #050505; line-height: 1.3; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .than-fb .mt { margin-top: 0.125rem; font-size: 0.875rem; color: #65676B; display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; }
+  .bong-zalo { max-width: 22rem; margin-left: auto; padding: 0.625rem; border-radius: 14px; background: #E5EFFF; font-family: Arial, sans-serif; }
+  .bong-zalo .lien-ket { font-size: 0.875rem; color: #0068FF; margin-bottom: 0.5rem; overflow-wrap: anywhere; }
+  .the-zalo { overflow: hidden; border-radius: 10px; background: #fff; }
+  .the-zalo .td { padding: 0.5rem 0.75rem 0; font-size: 0.9375rem; font-weight: 700; color: #081C36; line-height: 1.3; }
+  .the-zalo .mt { padding: 0.125rem 0.75rem 0; font-size: 0.8125rem; color: #475467; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .the-zalo .mien { padding: 0.375rem 0.75rem 0.625rem; font-size: 0.75rem; color: #7589A3; }
+  .the-x { position: relative; max-width: 32rem; margin-inline: auto; overflow: hidden; border-radius: 16px; border: 1px solid #CFD9DE; }
+  .nhan-x { position: absolute; left: 0.75rem; bottom: 0.75rem; padding: 0.125rem 0.375rem; border-radius: 4px; background: rgb(0 0 0 / 0.77); color: #fff; font-size: 0.8125rem; font-family: Arial, sans-serif; }
+  #pxh-x > p { max-width: 32rem; margin-inline: auto; }
+  .the-li { max-width: 32rem; margin-inline: auto; overflow: hidden; border-radius: 8px; background: #fff; box-shadow: 0 0 0 1px rgb(0 0 0 / 0.08); font-family: Arial, sans-serif; }
+  .than-li { padding: 0.625rem 0.875rem; }
+  .than-li .td { font-size: 0.875rem; font-weight: 600; color: rgb(0 0 0 / 0.9); line-height: 1.35; }
+  .than-li .mien { margin-top: 0.25rem; font-size: 0.75rem; color: rgb(0 0 0 / 0.6); }
+</style>
+
+<script>
+  import { lay, baoLoi, nhayChu } from '../../lib/giao-dien';
+  import { taiBlob, taiZip, dinhDangDungLuong } from '../../lib/tai-ve';
+  import { ganTuDongLuu, datLaiMacDinh, napTuyChon, luuTuyChon, xoaTuyChon } from '../../lib/luu-tuy-chon';
+  import { veIcon, veRaCanvas, canvasRaBlob, taoSvg, layD, hoPhong, type TuyChonIcon, type Nguon, type Hinh } from '../../lib/favicon';
+  import { taoIco } from '../../lib/ico';
+  import { veOg, taoMetaOg, OG_RONG, OG_CAO, type TuyChonOg, type BoCuc } from '../../lib/anh-og';
+
+  const APP = 'tao-favicon';
+  const KHOA_ANH = 'tao-favicon-anh';
+  const DU_LIEU_ICON = JSON.parse(lay('#du-lieu-icon').textContent || '{}') as Record<string, string>;
+  const loi = lay('#loi');
+
+  const gt = (id: string) => lay<HTMLInputElement>(`#${id}`).value;
+  const chonRadio = (ten: string) => document.querySelector<HTMLInputElement>(`input[name="${ten}"]:checked`)?.value ?? '';
+
+  // ---------- Tab ----------
+  function ganTab(nhom: HTMLElement, sauKhiChon?: () => void) {
+    const tabs = Array.from(nhom.querySelectorAll<HTMLButtonElement>('[role="tab"]'));
+    const chon = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const la = x === t;
+        x.setAttribute('aria-selected', String(la));
+        x.tabIndex = la ? 0 : -1;
+        lay(`#${x.getAttribute('aria-controls')}`).hidden = !la;
+      });
+      if (focus) t.focus();
+      sauKhiChon?.();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        chon(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+  }
+  ganTab(lay('[data-tab-chinh]'), () => henVeOg());
+  ganTab(lay('[data-tab-xh]'));
+
+  // ---------- Ảnh nguồn ----------
+  let anh: { nguon: CanvasImageSource; w: number; h: number; svg: string | null; ten: string; url: string } | null = null;
+
+  /** Đặt width, height cho SVG thiếu cỡ để trình duyệt vẽ được đúng tỉ lệ */
+  function chuanHoaSvg(ma: string): { svg: string; w: number; h: number } {
+    const doc = new DOMParser().parseFromString(ma, 'image/svg+xml');
+    const el = doc.documentElement;
+    if (el.nodeName.toLowerCase() !== 'svg' || doc.querySelector('parsererror')) throw new Error('svg hỏng');
+    const vb = (el.getAttribute('viewBox') ?? '').split(/[\s,]+/).map(Number);
+    let w = parseFloat(el.getAttribute('width') ?? '');
+    let h = parseFloat(el.getAttribute('height') ?? '');
+    if (vb.length === 4 && vb[2] > 0 && vb[3] > 0) {
+      w = vb[2];
+      h = vb[3];
+    } else if (!(w > 0 && h > 0)) {
+      w = h = 512;
+    }
+    if (!el.getAttribute('viewBox')) el.setAttribute('viewBox', `0 0 ${w} ${h}`);
+    const tl = 1024 / Math.max(w, h);
+    el.setAttribute('width', String(Math.round(w * tl)));
+    el.setAttribute('height', String(Math.round(h * tl)));
+    return { svg: new XMLSerializer().serializeToString(el), w: Math.round(w * tl), h: Math.round(h * tl) };
+  }
+  function napAnhTuUrl(url: string): Promise<HTMLImageElement> {
+    return new Promise((xong, hong) => {
+      const img = new Image();
+      img.onload = () => xong(img);
+      img.onerror = () => hong(new Error('không đọc được ảnh'));
+      img.src = url;
+    });
+  }
+  async function moFile(f: File, luu = true) {
+    const loiAnh = lay('#loi-anh');
+    baoLoi(loiAnh, null);
+    const laSvg = f.type === 'image/svg+xml' || /\.svg$/i.test(f.name);
+    if (!laSvg && !/^image\/(png|jpeg|webp|gif)$/.test(f.type)) {
+      baoLoi(loiAnh, 'File này không phải ảnh PNG, JPG, WebP hay SVG. Hãy chọn file logo khác.');
+      return;
+    }
+    if (f.size > 15 * 1024 * 1024) {
+      baoLoi(loiAnh, 'Ảnh nặng quá 15 MB. Logo thường chỉ cần dưới 2 MB, hãy nén hoặc thu nhỏ trước.');
+      return;
+    }
+    try {
+      if (laSvg) {
+        const { svg, w, h } = chuanHoaSvg(await f.text());
+        const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+        const img = await napAnhTuUrl(url);
+        anh = { nguon: img, w, h, svg, ten: f.name, url };
+      } else {
+        const url = URL.createObjectURL(f);
+        const img = await napAnhTuUrl(url);
+        anh = { nguon: img, w: img.naturalWidth, h: img.naturalHeight, svg: null, ten: f.name, url };
+        if (Math.min(img.naturalWidth, img.naturalHeight) < 192)
+          baoLoi(loiAnh, `Ảnh chỉ ${img.naturalWidth}×${img.naturalHeight}px, icon 512px sẽ bị mờ. Nên dùng ảnh từ 512px hoặc file SVG.`);
+      }
+    } catch {
+      baoLoi(loiAnh, 'Không đọc được ảnh này, file có thể bị hỏng. Hãy thử lưu lại logo dưới dạng PNG hoặc SVG.');
+      return;
+    }
+    hienAnhDaChon();
+    if (luu) luuAnhNho();
+    henVe();
+  }
+  function hienAnhDaChon() {
+    const co = Boolean(anh);
+    lay('#o-anh').hidden = co;
+    lay('#anh-da-chon').hidden = !co;
+    if (!anh) return;
+    lay<HTMLImageElement>('#anh-nho').src = anh.url;
+    lay('#ten-anh').textContent = anh.ten;
+    lay('#phu-anh').textContent = anh.svg ? 'SVG véc-tơ, xuất được favicon.svg' : `${anh.w}×${anh.h}px`;
+  }
+  /** Lưu bản thu nhỏ của logo (hoặc nguyên SVG) để mở lại trang vẫn còn */
+  function luuAnhNho() {
+    if (!anh) return xoaTuyChon(KHOA_ANH);
+    try {
+      if (anh.svg) {
+        if (anh.svg.length < 400_000) luuTuyChon(KHOA_ANH, { ten: anh.ten, svg: anh.svg, url: '' });
+        return;
+      }
+      const tl = Math.min(1, 512 / Math.max(anh.w, anh.h));
+      const cv = document.createElement('canvas');
+      cv.width = Math.round(anh.w * tl);
+      cv.height = Math.round(anh.h * tl);
+      cv.getContext('2d')!.drawImage(anh.nguon, 0, 0, cv.width, cv.height);
+      luuTuyChon(KHOA_ANH, { ten: anh.ten, svg: '', url: cv.toDataURL('image/png') });
+    } catch {
+      /* hết chỗ: bỏ qua */
+    }
+  }
+  lay('#o-anh').addEventListener('chon-file', (e) => moFile((e as CustomEvent).detail.files[0]));
+  lay<HTMLInputElement>('#doi-anh').addEventListener('change', (e) => {
+    const o = e.currentTarget as HTMLInputElement;
+    if (o.files?.[0]) moFile(o.files[0]);
+    o.value = '';
+  });
+
+  // ---------- Đọc tuỳ chọn ----------
+  function docTuyChon(): TuyChonIcon {
+    const ten = gt('icon');
+    return {
+      nguon: chonRadio('nguon') as Nguon,
+      anh: anh?.nguon ?? null,
+      anhRong: anh?.w ?? 0,
+      anhCao: anh?.h ?? 0,
+      svgGoc: anh?.svg ?? null,
+      chu: gt('chu'),
+      phong: gt('phong'),
+      dam: Number(chonRadio('dam') || 800),
+      mauChu: gt('mau-chu'),
+      coChu: Number(gt('co-chu')),
+      dichDoc: Number(gt('dich-doc')),
+      emoji: gt('emoji'),
+      iconD: DU_LIEU_ICON[ten] ? layD(DU_LIEU_ICON[ten]) : [],
+      mauIcon: gt('mau-icon'),
+      hinh: chonRadio('hinh') as Hinh,
+      bo: Number(gt('bo')),
+      nenKieu: chonRadio('nen-kieu') as 'mau' | 'dai',
+      mau1: gt('mau1'),
+      mau2: gt('mau2'),
+      gocDai: Number(gt('goc')),
+      le: Number(gt('le')),
+      bong: lay<HTMLInputElement>('#bong').checked,
+    };
+  }
+  const coNoiDung = (tc: TuyChonIcon) =>
+    tc.nguon === 'anh' ? Boolean(tc.anh) : tc.nguon === 'chu' ? Boolean(tc.chu.trim()) : tc.nguon === 'emoji' ? Boolean(tc.emoji.trim()) : tc.iconD.length > 0;
+
+  function hienPhanNguon() {
+    const n = chonRadio('nguon');
+    document.querySelectorAll<HTMLElement>('[data-phan-nguon]').forEach((p) => (p.hidden = p.dataset.phanNguon !== n));
+    const h = chonRadio('hinh');
+    lay('#dong-bo').hidden = h !== 'bo';
+    const dai = chonRadio('nen-kieu') === 'dai';
+    lay('#o-mau2').hidden = !dai;
+    lay('#o-goc').hidden = !dai;
+    lay('#nhan-co-chu').textContent = `${gt('co-chu')}%`;
+    lay('#nhan-dich-doc').textContent = `${gt('dich-doc')}%`;
+    lay('#nhan-bo').textContent = `${gt('bo')}%`;
+    lay('#nhan-goc').textContent = `${gt('goc')}°`;
+    lay('#nhan-le').textContent = `${gt('le')}%`;
+    const ten = gt('icon');
+    document.querySelectorAll<HTMLButtonElement>('[data-bieu-tuong]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.bieuTuong === ten)));
+    const em = gt('emoji');
+    document.querySelectorAll<HTMLButtonElement>('[data-emoji]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.emoji === em)));
+  }
+
+  // ---------- Vẽ ----------
+  let dangVe = 0;
+  let banVe = 0;
+  const urlFav: Record<string, string> = {};
+  function henVe() {
+    cancelAnimationFrame(dangVe);
+    dangVe = requestAnimationFrame(() => ve());
+  }
+  async function ve() {
+    const lan = ++banVe;
+    hienPhanNguon();
+    const tc = docTuyChon();
+    if (tc.nguon === 'chu' && tc.chu.trim()) {
+      await document.fonts.load(`${tc.dam} 100px ${hoPhong(tc.phong)}`, tc.chu).catch(() => []);
+      if (lan !== banVe) return;
+    }
+    const co = coNoiDung(tc);
+    lay('#xem-lon').hidden = !co;
+    lay('#xem-rong').hidden = co;
+    ['#nut-zip', '#nut-ico', '#nut-png'].forEach((s) => (lay<HTMLButtonElement>(s).disabled = !co));
+    const svgDuoc = co && !(tc.nguon === 'anh' && !tc.svgGoc);
+    lay<HTMLButtonElement>('#nut-svg').disabled = !svgDuoc;
+    capNhatChu();
+    if (!co) {
+      ['#xem-16', '#xem-32', '#xem-48', '#xem-180', '#xem-mask', '#xem-mask-vuong'].forEach((s) => {
+        const c = lay<HTMLCanvasElement>(s);
+        c.getContext('2d')!.clearRect(0, 0, c.width, c.height);
+      });
+      document.querySelectorAll<HTMLImageElement>('[data-fav]').forEach((i) => i.removeAttribute('src'));
+      veDsFile(false);
+      henVeOg();
+      return;
+    }
+    veIcon(lay<HTMLCanvasElement>('#xem-lon').getContext('2d')!, 512, tc);
+    const chep = (id: string, nguon: HTMLCanvasElement) => {
+      const c = lay<HTMLCanvasElement>(id);
+      const ctx = c.getContext('2d')!;
+      ctx.clearRect(0, 0, c.width, c.height);
+      ctx.drawImage(nguon, 0, 0, c.width, c.height);
+    };
+    const c16 = veRaCanvas(16, tc);
+    const c32 = veRaCanvas(32, tc);
+    const c48 = veRaCanvas(48, tc);
+    const c180 = veRaCanvas(180, tc, { nenDay: true });
+    const cMask = veRaCanvas(192, tc, { maskable: true });
+    chep('#xem-16', c16);
+    chep('#xem-32', c32);
+    chep('#xem-48', c48);
+    chep('#xem-180', c180);
+    chep('#xem-mask', cMask);
+    chep('#xem-mask-vuong', cMask);
+    urlFav['32'] = c32.toDataURL();
+    urlFav.apple = c180.toDataURL();
+    document.querySelectorAll<HTMLImageElement>('[data-fav]').forEach((i) => (i.src = urlFav[i.dataset.fav!] ?? urlFav['32']));
+    veDsFile(svgDuoc);
+    henVeOg();
+  }
+
+  // ---------- Tên web, mã HTML, manifest ----------
+  const thuMuc = () => {
+    let t = gt('thu-muc').trim() || '/';
+    if (!t.endsWith('/')) t += '/';
+    return t;
+  };
+  const thoat = (s: string) => s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  function taoManifest(): string {
+    const t = thuMuc();
+    return JSON.stringify(
+      {
+        name: gt('ten-app').trim() || 'Web của tôi',
+        short_name: gt('ten-ngan').trim() || gt('ten-app').trim().slice(0, 12) || 'Web',
+        icons: [
+          { src: `${t}android-chrome-192x192.png`, sizes: '192x192', type: 'image/png' },
+          { src: `${t}android-chrome-512x512.png`, sizes: '512x512', type: 'image/png' },
+          { src: `${t}maskable-icon-512x512.png`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+        ],
+        theme_color: gt('mau-theme'),
+        background_color: gt('mau-nen-app'),
+        display: gt('hien-thi'),
+        start_url: t,
+      },
+      null,
+      2,
+    );
+  }
+  function taoMaHtml(coSvg: boolean): string {
+    const t = thuMuc();
+    return [
+      `<link rel="icon" href="${t}favicon.ico" sizes="48x48">`,
+      coSvg ? `<link rel="icon" href="${t}favicon.svg" type="image/svg+xml">` : '',
+      `<link rel="icon" type="image/png" sizes="32x32" href="${t}favicon-32x32.png">`,
+      `<link rel="icon" type="image/png" sizes="16x16" href="${t}favicon-16x16.png">`,
+      `<link rel="apple-touch-icon" sizes="180x180" href="${t}apple-touch-icon.png">`,
+      `<link rel="manifest" href="${t}site.webmanifest">`,
+      `<meta name="theme-color" content="${thoat(gt('mau-theme'))}">`,
+      `<meta name="apple-mobile-web-app-title" content="${thoat(gt('ten-ngan').trim() || gt('ten-app').trim())}">`,
+    ]
+      .filter(Boolean)
+      .join('\n');
+  }
+  function capNhatChu() {
+    const tenApp = gt('ten-app').trim() || 'Web của tôi';
+    const tenMien = gt('ten-mien').trim().replace(/^https?:\/\//, '').replace(/\/$/, '') || 'tenmiencuaban.vn';
+    document.querySelectorAll('[data-ten-app]').forEach((e) => (e.textContent = tenApp));
+    document.querySelectorAll('[data-ten-mien]').forEach((e) => (e.textContent = tenMien));
+    document.querySelectorAll('[data-ten-ngan]').forEach((e) => (e.textContent = gt('ten-ngan').trim() || tenApp.slice(0, 12)));
+    const tc = docTuyChon();
+    lay('#ma-html').textContent = taoMaHtml(!(tc.nguon === 'anh' && !tc.svgGoc));
+    lay('#ma-manifest').textContent = taoManifest();
+  }
+  const DS_FILE: [string, string][] = [
+    ['favicon.ico', '16, 32, 48 px'],
+    ['favicon.svg', 'véc-tơ, mọi cỡ'],
+    ['favicon-16x16.png', '16×16'],
+    ['favicon-32x32.png', '32×32'],
+    ['favicon-48x48.png', '48×48'],
+    ['apple-touch-icon.png', '180×180, nền kín'],
+    ['android-chrome-192x192.png', '192×192'],
+    ['android-chrome-512x512.png', '512×512'],
+    ['maskable-icon-512x512.png', '512×512, vùng an toàn'],
+    ['site.webmanifest', 'tên, màu, icon'],
+    ['ma-html.txt', 'đoạn mã cho <head>'],
+  ];
+  function veDsFile(coSvg: boolean) {
+    const ds = DS_FILE.filter(([t]) => coSvg || t !== 'favicon.svg');
+    lay('#so-file').textContent = String(ds.length);
+    lay('#ds-file').replaceChildren(
+      ...ds.map(([t, m]) => {
+        const li = document.createElement('li');
+        const c = document.createElement('code');
+        c.textContent = t;
+        const s = document.createElement('span');
+        s.textContent = m;
+        li.append(c, s);
+        return li;
+      }),
+    );
+  }
+
+  // ---------- Tải về ----------
+  const sangU8 = async (b: Blob) => new Uint8Array(await b.arrayBuffer());
+  async function taoIcoBlob(tc: TuyChonIcon): Promise<Blob> {
+    const ds = await Promise.all([16, 32, 48].map(async (co) => ({ co, png: await sangU8(await canvasRaBlob(veRaCanvas(co, tc))) })));
+    return new Blob([taoIco(ds) as BlobPart], { type: 'image/x-icon' });
+  }
+  lay('#nut-zip').addEventListener('click', async () => {
+    const nut = lay<HTMLButtonElement>('#nut-zip');
+    const tt = lay('#trang-thai-zip');
+    nut.disabled = true;
+    tt.textContent = 'Đang vẽ các cỡ icon và đóng gói…';
+    try {
+      const tc = docTuyChon();
+      if (tc.nguon === 'chu') await document.fonts.load(`${tc.dam} 100px ${hoPhong(tc.phong)}`, tc.chu).catch(() => []);
+      const png = async (co: number, cach = {}) => canvasRaBlob(veRaCanvas(co, tc, cach));
+      const tep: { ten: string; blob: Blob }[] = [
+        { ten: 'favicon.ico', blob: await taoIcoBlob(tc) },
+        { ten: 'favicon-16x16.png', blob: await png(16) },
+        { ten: 'favicon-32x32.png', blob: await png(32) },
+        { ten: 'favicon-48x48.png', blob: await png(48) },
+        { ten: 'apple-touch-icon.png', blob: await png(180, { nenDay: true }) },
+        { ten: 'android-chrome-192x192.png', blob: await png(192) },
+        { ten: 'android-chrome-512x512.png', blob: await png(512) },
+        { ten: 'maskable-icon-512x512.png', blob: await png(512, { maskable: true }) },
+      ];
+      const svg = taoSvg(tc);
+      if (svg) tep.push({ ten: 'favicon.svg', blob: new Blob([svg], { type: 'image/svg+xml' }) });
+      tep.push({ ten: 'site.webmanifest', blob: new Blob([taoManifest()], { type: 'application/manifest+json' }) });
+      tep.push({ ten: 'ma-html.txt', blob: new Blob([`Dán đoạn mã sau vào trong thẻ <head> của web:\n\n${taoMaHtml(Boolean(svg))}\n`], { type: 'text/plain;charset=utf-8' }) });
+      const tong = tep.reduce((a, t) => a + t.blob.size, 0);
+      await taiZip(tep, 'favicon.zip');
+      tt.textContent = `Đã tạo ${tep.length} file, tổng ${dinhDangDungLuong(tong)}.`;
+    } catch {
+      baoLoi(loi, 'Không đóng gói được file. Hãy thử lại hoặc dùng trình duyệt Chrome, Edge, Safari bản mới.');
+      tt.textContent = '';
+    } finally {
+      nut.disabled = false;
+    }
+  });
+  lay('#nut-ico').addEventListener('click', async () => taiBlob(await taoIcoBlob(docTuyChon()), 'favicon.ico'));
+  lay('#nut-png').addEventListener('click', async () => taiBlob(await canvasRaBlob(veRaCanvas(512, docTuyChon())), 'icon-512x512.png'));
+  lay('#nut-svg').addEventListener('click', () => {
+    const svg = taoSvg(docTuyChon());
+    if (svg) taiBlob(new Blob([svg], { type: 'image/svg+xml' }), 'favicon.svg');
+  });
+  async function chep(chu: string, nut: HTMLElement) {
+    try {
+      await navigator.clipboard.writeText(chu);
+      nhayChu(nut, 'Đã sao chép');
+    } catch {
+      baoLoi(loi, 'Trình duyệt không cho sao chép tự động. Bôi đen đoạn mã rồi bấm Ctrl + C (hoặc Cmd + C).');
+    }
+  }
+  lay('#nut-chep-ma').addEventListener('click', (e) => chep(lay('#ma-html').textContent ?? '', e.currentTarget as HTMLElement));
+  lay('#nut-chep-manifest').addEventListener('click', (e) => chep(lay('#ma-manifest').textContent ?? '', e.currentTarget as HTMLElement));
+
+  // ---------- Điều khiển favicon ----------
+  const vungFav = lay('#pn-fav');
+  vungFav.addEventListener('input', (e) => {
+    if ((e.target as HTMLElement).id === 'tim-icon') return;
+    hienPhanNguon();
+    capNhatChu();
+    henVe();
+  });
+  vungFav.addEventListener('change', () => {
+    hienPhanNguon();
+    henVe();
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-emoji]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const o = lay<HTMLInputElement>('#emoji');
+      o.value = b.dataset.emoji!;
+      o.dispatchEvent(new Event('input', { bubbles: true }));
+    }),
+  );
+  document.querySelectorAll<HTMLButtonElement>('[data-bieu-tuong]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const o = lay<HTMLInputElement>('#icon');
+      o.value = b.dataset.bieuTuong!;
+      o.dispatchEvent(new Event('input', { bubbles: true }));
+    }),
+  );
+  lay<HTMLInputElement>('#tim-icon').addEventListener('input', (e) => {
+    const tu = (e.currentTarget as HTMLInputElement).value.trim().toLowerCase();
+    document.querySelectorAll<HTMLButtonElement>('[data-bieu-tuong]').forEach((b) => (b.hidden = Boolean(tu) && !b.dataset.bieuTuong!.includes(tu)));
+  });
+  document.querySelectorAll<HTMLButtonElement>('[data-bo-mau]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const [a, c] = b.dataset.boMau!.split(',');
+      const m1 = lay<HTMLInputElement>('#mau1');
+      m1.value = a.toLowerCase();
+      lay<HTMLInputElement>('#mau2').value = c.toLowerCase();
+      lay<HTMLInputElement>('#mau-theme').value = a.toLowerCase();
+      const dai = document.querySelector<HTMLInputElement>('input[name="nen-kieu"][value="dai"]')!;
+      dai.checked = true;
+      m1.dispatchEvent(new Event('input', { bubbles: true }));
+      dai.dispatchEvent(new Event('change', { bubbles: true }));
+    }),
+  );
+  // phím mũi tên trong lưới biểu tượng
+  lay('.luoi-icon').addEventListener('keydown', (e) => {
+    const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+    if (!d) return;
+    const ds = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-bieu-tuong]:not([hidden])'));
+    const i = ds.indexOf(document.activeElement as HTMLButtonElement);
+    if (i < 0) return;
+    e.preventDefault();
+    const ke = ds[(i + d + ds.length) % ds.length];
+    ke.click();
+    ke.focus();
+  });
+
+  function datO(id: string, v: string | boolean) {
+    const o = lay<HTMLInputElement>(`#${id}`);
+    if (typeof v === 'boolean') o.checked = v;
+    else o.value = v;
+  }
+  function datRadio(ten: string, v: string) {
+    const o = document.querySelector<HTMLInputElement>(`input[name="${ten}"][value="${v}"]`);
+    if (o) o.checked = true;
+  }
+  const phatLuu = (goc: ParentNode) =>
+    goc.querySelectorAll<HTMLInputElement>('[data-luu]').forEach((o) => o.dispatchEvent(new Event('change', { bubbles: true })));
+  lay('#nut-mau').addEventListener('click', () => {
+    datRadio('nguon', 'chu');
+    datO('chu', 'HP');
+    datO('phong', 'Montserrat Variable');
+    datRadio('dam', '800');
+    datO('mau-chu', '#ffffff');
+    datO('co-chu', '70');
+    datO('dich-doc', '0');
+    datRadio('hinh', 'bo');
+    datO('bo', '24');
+    datRadio('nen-kieu', 'dai');
+    datO('mau1', '#2f55e6');
+    datO('mau2', '#8a3ffc');
+    datO('goc', '135');
+    datO('le', '10');
+    datO('bong', true);
+    datO('ten-app', 'HPB Media');
+    datO('ten-ngan', 'HPB');
+    datO('ten-mien', 'hmarketing.vn');
+    datO('mau-theme', '#2f55e6');
+    phatLuu(vungFav);
+    henVe();
+  });
+  lay('#nut-dat-lai').addEventListener('click', (e) => {
+    datLaiMacDinh(APP, vungFav);
+    anh = null;
+    xoaTuyChon(KHOA_ANH);
+    hienAnhDaChon();
+    henVe();
+    nhayChu(e.currentTarget as HTMLElement, 'Đã đặt lại');
+  });
+
+  // ---------- Ảnh OG ----------
+  const og = lay<HTMLCanvasElement>('#og');
+  const ctxOg = og.getContext('2d')!;
+  let anhNenOg: { nguon: CanvasImageSource; w: number; h: number } | null = null;
+  let logoRieng: { nguon: CanvasImageSource; w: number; h: number } | null = null;
+  let henOg = 0;
+  function henVeOg() {
+    clearTimeout(henOg);
+    henOg = window.setTimeout(veAnhOg, 60);
+  }
+  async function docAnhFile(f: File): Promise<{ nguon: CanvasImageSource; w: number; h: number }> {
+    if (f.type === 'image/svg+xml' || /\.svg$/i.test(f.name)) {
+      const { svg, w, h } = chuanHoaSvg(await f.text());
+      const img = await napAnhTuUrl(URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' })));
+      return { nguon: img, w, h };
+    }
+    const img = await napAnhTuUrl(URL.createObjectURL(f));
+    return { nguon: img, w: img.naturalWidth, h: img.naturalHeight };
+  }
+  lay('#og-o-anh').addEventListener('chon-file', async (e) => {
+    const f = (e as CustomEvent).detail.files[0] as File;
+    try {
+      anhNenOg = await docAnhFile(f);
+      const t = lay('#og-ten-anh');
+      t.textContent = `Đang dùng: ${f.name}`;
+      t.hidden = false;
+      henVeOg();
+    } catch {
+      baoLoi(loi, 'Không đọc được ảnh nền này. Hãy chọn ảnh JPG, PNG hoặc WebP khác.');
+    }
+  });
+  lay('#og-o-logo').addEventListener('chon-file', async (e) => {
+    try {
+      logoRieng = await docAnhFile((e as CustomEvent).detail.files[0]);
+      henVeOg();
+    } catch {
+      baoLoi(loi, 'Không đọc được logo này. Hãy chọn file PNG, JPG hoặc SVG khác.');
+    }
+  });
+  function docOg(): TuyChonOg {
+    const kieuLogo = chonRadio('og-logo');
+    const tc = docTuyChon();
+    let logo: { nguon: CanvasImageSource; w: number; h: number } | null = null;
+    if (kieuLogo === 'favicon' && coNoiDung(tc)) logo = { nguon: veRaCanvas(256, tc), w: 256, h: 256 };
+    else if (kieuLogo === 'rieng' && logoRieng) logo = logoRieng;
+    return {
+      boCuc: chonRadio('og-bo-cuc') as BoCuc,
+      tieuDe: gt('og-tieu-de'),
+      moTa: gt('og-mo-ta'),
+      nhan: gt('og-nhan'),
+      phong: gt('og-phong'),
+      nenKieu: chonRadio('og-nen') as 'mau' | 'dai' | 'anh',
+      mau1: gt('og-mau1'),
+      mau2: gt('og-mau2'),
+      mauNhan: gt('og-mau-nhan'),
+      anhNen: anhNenOg?.nguon ?? null,
+      anhNenRong: anhNenOg?.w ?? 0,
+      anhNenCao: anhNenOg?.h ?? 0,
+      logo: logo?.nguon ?? null,
+      logoRong: logo?.w ?? 0,
+      logoCao: logo?.h ?? 0,
+    };
+  }
+  let lanOg = 0;
+  async function veAnhOg() {
+    const lan = ++lanOg;
+    const o = docOg();
+    lay('#o-anh-nen').hidden = o.nenKieu !== 'anh';
+    lay('#o-logo-rieng').hidden = chonRadio('og-logo') !== 'rieng';
+    await Promise.all([800, 500, 700].map((d) => document.fonts.load(`${d} 40px "${o.phong}"`, `${o.tieuDe} ${o.moTa} ${o.nhan} Aa`).catch(() => [])));
+    if (lan !== lanOg) return;
+    veOg(ctxOg, o);
+    // ảnh nhỏ cho 4 khung xem trước mạng xã hội
+    const nho = document.createElement('canvas');
+    nho.width = 600;
+    nho.height = 315;
+    nho.getContext('2d')!.drawImage(og, 0, 0, 600, 315);
+    const url = nho.toDataURL('image/jpeg', 0.86);
+    document.querySelectorAll<HTMLImageElement>('[data-og-xem]').forEach((i) => (i.src = url));
+    const td = o.tieuDe.trim() || 'Tiêu đề trang của bạn';
+    const mien = (gt('og-url').trim().replace(/^https?:\/\//, '').split('/')[0] || o.nhan.trim() || gt('ten-mien').trim() || 'tenmiencuaban.vn').toLowerCase();
+    document.querySelectorAll('[data-og-td]').forEach((e) => (e.textContent = td));
+    document.querySelectorAll('[data-og-mt]').forEach((e) => (e.textContent = o.moTa.trim()));
+    document.querySelectorAll('[data-og-mien]').forEach((e) => (e.textContent = mien.toUpperCase()));
+    document.querySelectorAll('[data-og-mien-thuong]').forEach((e) => (e.textContent = mien));
+    const urlTrang = gt('og-url').trim();
+    lay('#ma-og').textContent = taoMetaOg({
+      url: urlTrang,
+      anh: gt('og-anh-url').trim() || (urlTrang ? new URL('og-image.png', urlTrang.endsWith('/') ? urlTrang : `${urlTrang}/`).href : '/og-image.png'),
+      tieuDe: td,
+      moTa: o.moTa,
+      tenTrang: gt('og-ten-trang').trim() || gt('ten-app').trim(),
+      alt: td,
+    });
+  }
+  const vungOg = lay('#pn-og');
+  vungOg.addEventListener('input', henVeOg);
+  vungOg.addEventListener('change', henVeOg);
+  async function taiOg(kieu: 'png' | 'jpg', nut: HTMLElement) {
+    clearTimeout(henOg);
+    await veAnhOg();
+    const b = await canvasRaBlob(og, kieu === 'png' ? 'image/png' : 'image/jpeg', 0.9);
+    lay('#dung-luong-og').textContent = `${OG_RONG}×${OG_CAO} · ${dinhDangDungLuong(b.size)}`;
+    taiBlob(b, `og-image.${kieu}`);
+    nhayChu(nut, 'Đã tải');
+  }
+  lay('#nut-og-png').addEventListener('click', (e) => taiOg('png', e.currentTarget as HTMLElement));
+  lay('#nut-og-jpg').addEventListener('click', (e) => taiOg('jpg', e.currentTarget as HTMLElement));
+  lay('#nut-chep-og').addEventListener('click', (e) => chep(lay('#ma-og').textContent ?? '', e.currentTarget as HTMLElement));
+  lay('#nut-mau-og').addEventListener('click', () => {
+    datO('og-tieu-de', 'Khoá học làm video bằng AI cho người mới bắt đầu');
+    datO('og-mo-ta', 'Từ ý tưởng tới video hoàn chỉnh trong 7 ngày, không cần biết dựng phim.');
+    datO('og-nhan', 'hmarketing.vn');
+    datRadio('og-bo-cuc', 'trai');
+    datRadio('og-nen', 'dai');
+    datO('og-mau1', '#0e1430');
+    datO('og-mau2', '#2f55e6');
+    datO('og-mau-nhan', '#5ee0f0');
+    datO('og-url', 'https://hmarketing.vn/khoa-hoc-video-ai/');
+    datO('og-ten-trang', 'HPB Media');
+    phatLuu(vungOg);
+    henVeOg();
+  });
+
+  // ---------- Khởi động ----------
+  ganTuDongLuu(APP);
+  const daLuu = napTuyChon(KHOA_ANH, { ten: '', svg: '', url: '' });
+  if (daLuu.svg || daLuu.url) {
+    (async () => {
+      try {
+        if (daLuu.svg) {
+          const { svg, w, h } = chuanHoaSvg(daLuu.svg);
+          const url = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+          anh = { nguon: await napAnhTuUrl(url), w, h, svg, ten: daLuu.ten, url };
+        } else {
+          const img = await napAnhTuUrl(daLuu.url);
+          anh = { nguon: img, w: img.naturalWidth, h: img.naturalHeight, svg: null, ten: daLuu.ten, url: daLuu.url };
+        }
+        hienAnhDaChon();
+        henVe();
+      } catch {
+        xoaTuyChon(KHOA_ANH);
+      }
+    })();
+  }
+  henVe();
+  henVeOg();
+</script>

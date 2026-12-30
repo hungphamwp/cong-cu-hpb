@@ -1,0 +1,92 @@
+---
+// Khối tuỳ chọn gập/mở dùng chung (thẻ details). Mở sẵn nhóm quan trọng nhất bằng prop mo.
+// Dùng: <KhoiGap tieuDe="Kích thước" icon="ph:arrows-out" mo> ...ô tuỳ chọn... </KhoiGap>
+import { Icon } from 'astro-icon/components';
+interface Props {
+  tieuDe: string;
+  icon?: string;
+  mo?: boolean;
+  id?: string;
+  /** dòng tóm tắt nhỏ bên phải tiêu đề, script có thể đổi qua [data-tom-tat] */
+  tomTat?: string;
+  class?: string;
+}
+const { tieuDe, icon, mo = false, id, tomTat = '', class: lop = '' } = Astro.props;
+---
+
+<details class:list={['khoi-gap', lop]} open={mo} id={id}>
+  <summary>
+    {icon && <Icon name={icon} class="icon-gap" aria-hidden="true" />}
+    <span class="tieu-de-gap">{tieuDe}</span>
+    <span class="tom-tat" data-tom-tat>{tomTat}</span>
+    <Icon name="ph:caret-down-bold" class="mui-gap" aria-hidden="true" />
+  </summary>
+  <div class="than-gap">
+    <slot />
+  </div>
+</details>
+
+<style>
+  .khoi-gap {
+    border-top: 1px solid var(--color-vien);
+  }
+  .khoi-gap:last-of-type {
+    border-bottom: 1px solid var(--color-vien);
+  }
+  summary {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 52px;
+    padding-block: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+    list-style: none;
+    user-select: none;
+  }
+  summary::-webkit-details-marker {
+    display: none;
+  }
+  summary:hover .tieu-de-gap {
+    color: var(--color-xanh-dam);
+  }
+  .tieu-de-gap {
+    flex: none;
+  }
+  :global(.icon-gap) {
+    flex: none;
+    box-sizing: content-box;
+    width: 1.125rem;
+    height: 1.125rem;
+    padding: 0.4375rem;
+    border-radius: 10px;
+    background: color-mix(in oklab, var(--mau, #8A3FFC) 16%, #fff);
+    color: color-mix(in oklab, var(--mau, #8A3FFC) 60%, #0E1430);
+  }
+  .tom-tat {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-align: right;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--color-chu-phu);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  :global(.mui-gap) {
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    color: var(--color-chu-phu);
+    transition: transform 0.2s ease;
+  }
+  details[open] > summary :global(.mui-gap) {
+    transform: rotate(180deg);
+  }
+  .than-gap {
+    display: grid;
+    gap: 1rem;
+    padding-bottom: 1.25rem;
+  }
+</style>

@@ -1,0 +1,1441 @@
+---
+// Tài liệu API giọng đọc cho lập trình viên: bộ thư viện JS chạy ngay trên trình duyệt người dùng (không có máy chủ API).
+// Thư viện dựng từ src/api/giong-doc.ts vào dist/api/ (xem src/api/dung-thu-vien.mjs).
+// Trên giongdoc.hmarketing.vn trang này ở /api/, chạy kiểm ở localhost thì ở /tao-giong-doc/api/.
+import { Icon } from 'astro-icon/components';
+import Khung from '../../../layouts/Khung.astro';
+import Nut from '../../../components/Nut.astro';
+import KhoiMa from '../../../components/KhoiMa.astro';
+import ThanhTienDo from '../../../components/ThanhTienDo.astro';
+import { tepCanTai, tepNhanBan } from '../../../lib/vieneu/may-doc';
+import { PHONG_CACH } from '../../../lib/giong-doc-ds';
+import { linkCongCu, linkTrangCon, urlChinhTacTrangCon, linkDanhMuc } from '../../../data/duong-dan';
+import duLieuVN from '../../../../public/giong-doc/vieneu/giong.json';
+
+const G2P_BYTE = 3385331 + 15133302;
+const tong = (ds: [string, string, number][]) => ds.reduce((a, [, , n]) => a + n, 0);
+const mb = (n: number) => Math.round(n / 1e6);
+const MB_CAO = mb(tong(tepCanTai('fp32')) + G2P_BYTE);
+const MB_TIET_KIEM = mb(tong(tepCanTai('int8')) + G2P_BYTE);
+const MB_NHAN_BAN = mb(tong(tepNhanBan(true)));
+
+type GiongJson = { ma: string; ten: string; gioi: string; tuoi: string; mien: string; phongCach: string; nguon?: string };
+const dsGiong = duLieuVN.ds as GiongJson[];
+const MAC_DINH = duLieuVN.macDinh;
+const TEN_MIEN: Record<string, string> = { bac: 'Bắc', trung: 'Trung', nam: 'Nam', khac: 'Khác' };
+const TEN_TUOI: Record<string, string> = { tre: 'Trẻ', 'trung-nien': 'Trung niên', 'lon-tuoi': 'Lớn tuổi' };
+const boDau = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+const soGiongGoc = dsGiong.filter((g) => !g.nguon).length;
+const soGiongCV = dsGiong.filter((g) => g.nguon === 'cv').length;
+
+const URL_THU_VIEN = 'https://giongdoc.hmarketing.vn/api/giong-doc.js';
+const URL_V1 = 'https://giongdoc.hmarketing.vn/api/v1/giong-doc.js';
+const duongDan = urlChinhTacTrangCon('tao-giong-doc', 'api');
+const linkApp = linkCongCu('tao-giong-doc');
+const linkNguon = linkDanhMuc().replace(/\/$/, '') + '/ghi-nguon/';
+
+// REST API có khoá (máy chủ HPB ở apigiong.hmarketing.vn, khoá do HPB cấp). Nội dung theo TAI-LIEU-API.md của repo giong-doc-api.
+const URL_REST = 'https://apigiong.hmarketing.vn';
+const LINK_LIEN_HE = 'https://hmarketing.vn/lien-he/';
+
+const maCurl = `curl -X POST ${URL_REST}/v1/doc \\
+  -H "Authorization: Bearer $HPB_KHOA" \\
+  -H "Content-Type: application/json" \\
+  -d '{"chu":"Xin chào, đây là giọng đọc của HPB Media.","giong":"truc-ly"}' \\
+  -o giong.mp3`;
+
+const maCurlPhuDe = `curl -s -X POST ${URL_REST}/v1/doc \\
+  -H "Authorization: Bearer $HPB_KHOA" -H "Content-Type: application/json" \\
+  -d '{"chu":"Câu thứ nhất. Câu thứ hai.","giong":"truc-ly","toc_do":1.1,"phu_de":true}' > ket-qua.json
+jq -r .phu_de_srt ket-qua.json > phu-de.srt
+jq -r .am_thanh_base64 ket-qua.json | base64 --decode > giong.mp3`;
+
+const maFetch = `// Node.js 18+ (hoặc máy chủ của bạn). Đừng để khoá trong mã chạy ở trình duyệt người dùng cuối.
+const res = await fetch('${URL_REST}/v1/doc', {
+  method: 'POST',
+  headers: { Authorization: \`Bearer \${process.env.HPB_KHOA}\`, 'Content-Type': 'application/json' },
+  body: JSON.stringify({ chu: 'Xin chào các bạn.', giong: 'truc-ly', dinh_dang: 'mp3' }),
+});
+if (!res.ok) {
+  const loi = await res.json();
+  throw new Error(\`\${res.status} \${loi.loi}: \${loi.thong_bao}\`);
+}
+const fs = await import('node:fs');
+fs.writeFileSync('giong.mp3', Buffer.from(await res.arrayBuffer()));
+console.log('Còn lại', res.headers.get('X-Han-Muc-Con-Lai'), 'ký tự hôm nay');`;
+
+const maRequests = `import os, requests
+
+r = requests.post(
+    "${URL_REST}/v1/doc",
+    headers={"Authorization": f"Bearer {os.environ['HPB_KHOA']}"},
+    json={"chu": "Xin chào các bạn.", "giong": "nhat-tan", "phong_cach": "on-dinh", "dinh_dang": "wav"},
+    timeout=180,
+)
+if r.status_code == 503:
+    print("Máy chủ bận, thử lại sau", r.headers.get("Retry-After"), "giây")
+r.raise_for_status()
+open("giong.wav", "wb").write(r.content)
+print("Dài", r.headers["X-Thoi-Luong"], "giây")`;
+
+const maJsonPhuDe = `{
+  "dinh_dang": "mp3",
+  "loai_mime": "audio/mpeg",
+  "thoi_luong_giay": 3.06,
+  "so_ky_tu": 44,
+  "han_muc_con_lai": 19956,
+  "am_thanh_base64": "SUQzBAAAAAAA...",
+  "phu_de_srt": "1\\n00:00:00,000 --> 00:00:00,600\\nCâu thứ nhất.\\n\\n2\\n...",
+  "cau": [
+    { "so": 1, "bat_dau": 0.0, "ket_thuc": 0.6, "chu": "Câu thứ nhất." },
+    { "so": 2, "bat_dau": 0.892, "ket_thuc": 1.958, "chu": "Câu thứ hai." }
+  ]
+}`;
+
+const bangDuongDan = [
+  { pt: 'POST', duong: '/v1/doc', khoa: 'có', viec: 'Đọc chữ thành âm thanh (MP3, WAV), có thể kèm phụ đề' },
+  { pt: 'GET', duong: '/v1/giong', khoa: 'có', viec: 'Danh sách mã giọng (giống bảng mã giọng bên dưới)' },
+  { pt: 'GET', duong: '/v1/han-muc', khoa: 'có', viec: 'Hạn mức hôm nay của khoá: đã dùng, còn lại' },
+  { pt: 'GET', duong: '/v1/suc-khoe', khoa: 'không', viec: 'Máy chủ còn chạy không' },
+];
+const bangRest: { ten: string; kieu: string; macDinh: string; moTa: string }[] = [
+  { ten: 'chu', kieu: 'chuỗi', macDinh: 'bắt buộc', moTa: 'Đoạn chữ cần đọc, tối đa 3.000 ký tự mỗi yêu cầu. Xuống dòng là sang đoạn (nghỉ lâu hơn). Chèn được thẻ cảm xúc [cười], [thở dài], [hắng giọng].' },
+  { ten: 'giong', kieu: 'chuỗi', macDinh: "'hai-dang'", moTa: 'Mã giọng, xem bảng mã giọng hoặc GET /v1/giong.' },
+  { ten: 'phong_cach', kieu: "'tu-nhien' | 'on-dinh' | 'bieu-cam'", macDinh: "'tu-nhien'", moTa: 'Cân bằng; đều giọng, ít biến tấu (hợp đọc tin, tài liệu); lên xuống nhiều hơn. Chất giọng tin tức, kể chuyện do chính giọng quyết định.' },
+  { ten: 'toc_do', kieu: 'số', macDinh: '1.0', moTa: '0,5 đến 2,0. Đổi tốc độ, giữ cao độ.' },
+  { ten: 'dinh_dang', kieu: "'mp3' | 'wav'", macDinh: "'mp3'", moTa: 'MP3 44,1 kHz 1 kênh, hoặc WAV 24 kHz 1 kênh 16 bit.' },
+  { ten: 'bitrate', kieu: '64 | 96 | 128', macDinh: '96', moTa: 'Chỉ áp dụng cho MP3, tính bằng kbps.' },
+  { ten: 'phu_de', kieu: 'true | false', macDinh: 'false', moTa: 'true thì trả JSON gồm âm thanh base64, phụ đề SRT và mốc từng câu (đã tính theo toc_do).' },
+];
+const bangHeader = [
+  { ten: 'X-Thoi-Luong', moTa: 'Độ dài âm thanh (giây)' },
+  { ten: 'X-So-Ky-Tu', moTa: 'Số ký tự đã tính vào hạn mức' },
+  { ten: 'X-Giay-Xu-Ly', moTa: 'Thời gian máy chủ xử lý (giây)' },
+  { ten: 'X-Han-Muc-Con-Lai', moTa: 'Số ký tự còn lại hôm nay' },
+];
+const bangHanMuc = [
+  { muc: 'Ký tự mỗi ngày', so: '10.000 / 20.000', ghiChu: 'Khoá miễn phí tự nhận 10.000, khoá HPB cấp riêng mặc định 20.000; cần nhiều hơn thì liên hệ HPB. Tính theo số ký tự của chu (bỏ khoảng trắng đầu cuối), chỉ tính yêu cầu thành công. Làm mới lúc 0 giờ, giờ Việt Nam.' },
+  { muc: 'Yêu cầu mỗi phút', so: '10', ghiChu: 'Chỉ tính POST /v1/doc.' },
+  { muc: 'Ký tự mỗi yêu cầu', so: '3.000', ghiChu: 'Dài hơn thì chia nhỏ (ví dụ theo đoạn) rồi gọi lần lượt.' },
+  { muc: 'Thời gian xử lý', so: '120 giây', ghiChu: 'Quá thì dừng, trả 504.' },
+  { muc: 'Hàng đợi', so: '1 chạy + 5 chờ', ghiChu: 'Đầy thì trả 503 kèm Retry-After. Hãy gọi tuần tự, đừng gửi dồn cùng lúc.' },
+];
+const bangLoiRest = [
+  { http: '400', loi: 'sai_json', khi: 'Thân không phải JSON', xuLy: 'Gửi JSON kèm header Content-Type: application/json' },
+  { http: '400', loi: 'thieu_chu', khi: 'Thiếu hoặc rỗng chu', xuLy: '' },
+  { http: '400', loi: 'sai_giong', khi: 'Mã giọng không có', xuLy: 'Xem bảng mã giọng hoặc GET /v1/giong' },
+  { http: '400', loi: 'sai_phong_cach, sai_toc_do, sai_dinh_dang, sai_bitrate, sai_phu_de', khi: 'Tham số sai giá trị', xuLy: 'Xem bảng tham số' },
+  { http: '401', loi: 'thieu_khoa', khi: 'Không gửi header Authorization', xuLy: '' },
+  { http: '401', loi: 'sai_khoa', khi: 'Khoá không đúng', xuLy: '' },
+  { http: '402', loi: 'het_han_muc_ngay', khi: 'Hết ký tự trong ngày', xuLy: 'Chờ sang ngày hoặc liên hệ HPB nâng hạn mức' },
+  { http: '403', loi: 'khoa_bi_tat', khi: 'Khoá đang tạm khoá', xuLy: 'Liên hệ HPB Media' },
+  { http: '403', loi: 'khoa_het_han', khi: 'Khoá quá ngày hết hạn', xuLy: 'Liên hệ HPB Media gia hạn' },
+  { http: '404', loi: 'khong_tim_thay', khi: 'Sai đường dẫn', xuLy: '' },
+  { http: '413', loi: 'chu_qua_dai', khi: 'Quá 3.000 ký tự', xuLy: 'Chia nhỏ đoạn chữ' },
+  { http: '429', loi: 'qua_nhieu_yeu_cau', khi: 'Vượt số yêu cầu mỗi phút', xuLy: 'Chờ theo Retry-After' },
+  { http: '500', loi: 'loi_doc, loi_may_chu', khi: 'Lỗi khi đọc', xuLy: 'Thử lại, đổi cách viết' },
+  { http: '503', loi: 'hang_doi_day, may_ban', khi: 'Hàng đợi đầy, máy chủ quá tải', xuLy: 'Thử lại sau Retry-After giây' },
+  { http: '504', loi: 'qua_thoi_gian', khi: 'Xử lý quá 120 giây', xuLy: 'Gửi đoạn ngắn hơn' },
+];
+
+const maNhanh = `import { taoMayDoc } from '${URL_THU_VIEN}';
+
+const may = await taoMayDoc({ chatLuong: 'tiet-kiem' });
+const { wav } = await may.doc('Xin chào các bạn.', { giong: 'truc-ly' });
+new Audio(URL.createObjectURL(wav)).play();`;
+
+const maHtml = `<!doctype html>
+<html lang="vi">
+<body>
+  <textarea id="chu">Xin chào các bạn, chúc cả nhà 1 ngày vui vẻ.</textarea>
+  <button id="doc">Đọc</button>
+  <progress id="tien-do" max="100" value="0"></progress>
+  <audio id="phat" controls></audio>
+
+  <script type="module">
+    import { taoMayDoc } from '${URL_THU_VIEN}';
+
+    const tienDo = document.querySelector('#tien-do');
+    let may;
+
+    document.querySelector('#doc').onclick = async () => {
+      try {
+        // lần đầu tải mô hình, các lần sau lấy trong bộ nhớ trình duyệt
+        may ??= await taoMayDoc({
+          chatLuong: 'tiet-kiem',
+          onTienDo: (t) => (tienDo.value = t.phanTram),
+        });
+        const kq = await may.doc(document.querySelector('#chu').value, {
+          giong: 'thai-son',
+          phongCach: 'tin-tuc',
+          onTienDo: (t) => (tienDo.value = t.phanTram),
+        });
+        document.querySelector('#phat').src = URL.createObjectURL(kq.wav);
+      } catch (loi) {
+        alert(loi.message); // câu tiếng Việt, đưa thẳng cho người dùng
+      }
+    };
+  </script>
+</body>
+</html>`;
+
+const maReact = `import { useEffect, useRef, useState } from 'react';
+
+const URL_THU_VIEN = '${URL_THU_VIEN}';
+
+export default function GiongDoc() {
+  const may = useRef(null);
+  const [tienDo, setTienDo] = useState(0);
+  const [amThanh, setAmThanh] = useState('');
+
+  // rời trang thì giải phóng bộ nhớ mô hình
+  useEffect(() => () => may.current?.huy(), []);
+
+  async function doc() {
+    if (!may.current) {
+      const { taoMayDoc } = await import(/* webpackIgnore: true */ /* @vite-ignore */ URL_THU_VIEN);
+      may.current = await taoMayDoc({ chatLuong: 'tiet-kiem', onTienDo: (t) => setTienDo(t.phanTram) });
+    }
+    const kq = await may.current.doc('Cảm ơn bạn đã ghé cửa hàng.', {
+      giong: 'truc-ly',
+      onTienDo: (t) => setTienDo(t.phanTram),
+    });
+    setAmThanh(URL.createObjectURL(kq.wav));
+  }
+
+  return (
+    <div>
+      <button onClick={doc}>Đọc</button>
+      <progress max={100} value={tienDo} />
+      {amThanh && <audio src={amThanh} controls autoPlay />}
+    </div>
+  );
+}`;
+
+const maVue = `<script setup>
+import { ref, onBeforeUnmount } from 'vue';
+
+const URL_THU_VIEN = '${URL_THU_VIEN}';
+const chu = ref('Chào mừng bạn đến với kênh của chúng tôi.');
+const tienDo = ref(0);
+const amThanh = ref('');
+let may = null;
+
+async function doc() {
+  if (!may) {
+    const { taoMayDoc } = await import(/* @vite-ignore */ URL_THU_VIEN);
+    may = await taoMayDoc({ chatLuong: 'tiet-kiem', onTienDo: (t) => (tienDo.value = t.phanTram) });
+  }
+  const kq = await may.doc(chu.value, { giong: 'mai-anh', onTienDo: (t) => (tienDo.value = t.phanTram) });
+  amThanh.value = URL.createObjectURL(kq.wav);
+}
+
+onBeforeUnmount(() => may?.huy());
+</script>
+
+<template>
+  <textarea v-model="chu" />
+  <button @click="doc">Đọc</button>
+  <progress max="100" :value="tienDo" />
+  <audio v-if="amThanh" :src="amThanh" controls autoplay />
+</template>`;
+
+const maPhuDe = `const kq = await may.doc(baiViet, {
+  giong: 'thien-minh',
+  phongCach: 'ke-chuyen',
+  tocDo: 0.95,
+  tuDien: [{ viet: 'HPB', doc: 'hát pê bê' }],
+  mp3: true,
+});
+
+kq.phuDe;    // [{ batDau: 0, ketThuc: 2.84, chu: 'Ngày xưa có 1 ngôi làng nhỏ.' }, …]
+kq.srt;      // chuỗi SRT, ghi thẳng ra file .srt
+kq.mp3;      // Blob audio/mpeg 128 kbps
+kq.amThanh;  // Float32Array 48 kHz, đưa vào Web Audio hay xử lý tiếp`;
+
+const maNhanBan = `// file: File từ <input type="file">, hoặc Blob ghi âm từ MediaRecorder (3 đến 15 giây, 1 người nói)
+const giongRieng = await may.nhanBan(file, { ten: 'Giọng của Lan' });
+// → { ma: 'toi:mj3k2x9a', ten: 'Giọng của Lan', giay: 8.2 }, đã lưu IndexedDB của trang bạn
+
+const { wav } = await may.doc('Đây là giọng nhân bản của tôi.', { giong: giongRieng.ma });
+
+await may.dsGiong();               // 157 giọng có sẵn + giọng nhân bản (rieng: true)
+await may.xoaGiong(giongRieng.ma); // xoá khi không dùng nữa`;
+
+const maLoi = `import { taoMayDoc, LoiGiongDoc } from '${URL_THU_VIEN}';
+
+try {
+  const may = await taoMayDoc();
+  await may.doc('');
+} catch (loi) {
+  if (loi instanceof LoiGiongDoc && loi.ma === 'chu') console.log(loi.message);
+  // "Chưa có chữ để đọc. Bạn truyền 1 đoạn chữ tiếng Việt vào doc()."
+}`;
+
+const maPython = `# pip install vieneu
+from vieneu import Vieneu
+
+vieneu = Vieneu()  # có GPU thì dùng PyTorch, không có thì chạy ONNX trên CPU
+audio = vieneu.infer("Xin chào các bạn.", voice="Mai Anh")
+vieneu.save(audio, "giong-doc.wav")`;
+
+const maTs = `// Kiểu TypeScript kèm chú thích tiếng Việt:
+// https://giongdoc.hmarketing.vn/api/v1/giong-doc.d.ts
+// Chép file đó vào dự án, rồi khai báo module:
+declare module 'https://giongdoc.hmarketing.vn/api/giong-doc.js' {
+  export * from './giong-doc';
+}`;
+
+interface ThamSo {
+  ten: string;
+  kieu: string;
+  macDinh: string;
+  moTa: string;
+}
+const bangTao: ThamSo[] = [
+  { ten: 'chatLuong', kieu: `'cao' | 'tiet-kiem'`, macDinh: `'cao'`, moTa: `Mức mô hình. Cao tải khoảng ${MB_CAO} MB, Tiết kiệm khoảng ${MB_TIET_KIEM} MB và nhẹ RAM hơn, nghe gần như nhau.` },
+  { ten: 'onTienDo', kieu: '(t: TienDo) => void', macDinh: 'không có', moTa: 'Báo tiến độ tải: t.giai là "tai" kèm t.phanTram, t.daMB, t.tongMB; tải xong chuyển sang "khoi-dong".' },
+];
+const bangDoc: ThamSo[] = [
+  { ten: 'giong', kieu: 'string', macDinh: `'${MAC_DINH}'`, moTa: 'Mã giọng trong bảng bên dưới, hoặc mã "toi:…" của giọng nhân bản.' },
+  { ten: 'phongCach', kieu: PHONG_CACH.map((p) => `'${p.ma}'`).join(' | '), macDinh: `'tu-nhien'`, moTa: 'Đặt sẵn tốc độ, cao độ và độ nghỉ: ' + PHONG_CACH.map((p) => `${p.ten.toLowerCase()} (${String(p.thongSo.tocDo).replace('.', ',')}×)`).join(', ') + '.' },
+  { ten: 'tocDo', kieu: 'number', macDinh: 'theo phong cách', moTa: '0,5 đến 2. Đổi tốc độ mà vẫn giữ cao độ giọng.' },
+  { ten: 'caoDo', kieu: 'number', macDinh: 'theo phong cách', moTa: '−6 đến +6 bán cung.' },
+  { ten: 'nghiCau', kieu: 'number', macDinh: 'theo phong cách', moTa: 'Số ms nghỉ sau mỗi câu. Trong chữ gõ được [nghỉ 1s] để nghỉ đúng chỗ.' },
+  { ten: 'nghiDoan', kieu: 'number', macDinh: 'theo phong cách', moTa: 'Số ms nghỉ sau mỗi đoạn (chỗ xuống dòng).' },
+  { ten: 'tuDien', kieu: '{ viet, doc }[]', macDinh: '[]', moTa: 'Cách đọc riêng cho tên thương hiệu, từ tiếng Anh, viết tắt.' },
+  { ten: 'mp3', kieu: 'boolean', macDinh: 'false', moTa: 'true thì kết quả có thêm mp3 (nạp thêm bộ nén khoảng 160 KB).' },
+  { ten: 'signal', kieu: 'AbortSignal', macDinh: 'không có', moTa: 'Huỷ giữa chừng, dừng ở ranh giới giữa 2 câu.' },
+  { ten: 'onTienDo', kieu: '(t: TienDo) => void', macDinh: 'không có', moTa: 'Tiến độ đọc: t.phanTram, t.cau, t.tongCau.' },
+];
+const bangKetQua: ThamSo[] = [
+  { ten: 'wav', kieu: 'Blob', macDinh: '', moTa: 'WAV 16 bit, 48 kHz, 1 kênh, đã chuẩn hoá độ lớn −16 LUFS như app.' },
+  { ten: 'mp3', kieu: 'Blob?', macDinh: '', moTa: 'MP3 128 kbps, chỉ có khi gọi với mp3: true.' },
+  { ten: 'amThanh', kieu: 'Float32Array', macDinh: '', moTa: 'Mẫu âm thanh −1 đến 1, dùng với Web Audio.' },
+  { ten: 'tanSo', kieu: 'number', macDinh: '', moTa: 'Tần số lấy mẫu, luôn là 48000.' },
+  { ten: 'thoiLuong', kieu: 'number', macDinh: '', moTa: 'Số giây âm thanh.' },
+  { ten: 'phuDe', kieu: '{ batDau, ketThuc, chu }[]', macDinh: '', moTa: 'Phụ đề theo từng câu, thời gian tính bằng giây, chữ đúng như bạn truyền vào.' },
+  { ten: 'srt', kieu: 'string', macDinh: '', moTa: 'Phụ đề dạng SRT.' },
+];
+const bangHam = [
+  { ten: 'taoMayDoc(tuyChon?)', tra: 'Promise<MayDoc>', moTa: 'Dựng luồng phụ, tải mô hình lần đầu, khởi động. Gọi 1 lần rồi dùng lại.' },
+  { ten: 'may.dsGiong()', tra: 'Promise<ThongTinGiong[]>', moTa: 'Mỗi giọng có ma, ten, gioiTinh, mien, tuoi, phongCach, rieng.' },
+  { ten: 'may.doc(chu, tuyChon?)', tra: 'Promise<KetQuaDoc>', moTa: 'Đọc tối đa 20.000 ký tự mỗi lần; văn bản dài tự chia câu, số, ngày, tiền tự đọc đúng.' },
+  { ten: 'may.nhanBan(file, { ten, khuNhieu })', tra: 'Promise<GiongNhanBan>', moTa: `Nhân bản giọng từ 3 đến 15 giây âm thanh, lần đầu tải thêm khoảng ${MB_NHAN_BAN} MB. Giọng lưu IndexedDB của trang gọi.` },
+  { ten: 'may.xoaGiong(ma)', tra: 'Promise<void>', moTa: 'Xoá 1 giọng nhân bản.' },
+  { ten: 'may.huy()', tra: 'void', moTa: 'Dừng luồng phụ, trả bộ nhớ (khoảng 1 đến 2 GB). Muốn đọc tiếp thì gọi lại taoMayDoc.' },
+];
+const bangLoi = [
+  { ma: 'trinh-duyet', moTa: 'Trình duyệt thiếu Web Worker hoặc WebAssembly, hoặc đang gọi từ Node.' },
+  { ma: 'mang', moTa: 'Không tải được mô hình, dữ liệu giọng (mất mạng, bị chặn).' },
+  { ma: 'bo-nho', moTa: 'Máy không đủ RAM để chạy mô hình; thử chatLuong: "tiet-kiem".' },
+  { ma: 'chu', moTa: 'Chữ rỗng, quá 20.000 ký tự, hoặc phong cách không có.' },
+  { ma: 'giong', moTa: 'Mã giọng không có, hoặc giọng nhân bản không nằm trong trình duyệt này.' },
+  { ma: 'am-mau', moTa: 'File mẫu nhân bản không đọc được, quá ngắn, quá nặng hoặc im lặng.' },
+  { ma: 'da-huy', moTa: 'Đã huỷ bằng signal.' },
+  { ma: 'da-giai-phong', moTa: 'Đã gọi huy() rồi mà vẫn gọi tiếp.' },
+];
+const mucLuc = [
+  ['hai-cach', '2 cách dùng'],
+  ['rest', 'REST API có khoá'],
+  ['chay-thu', 'Chạy thử ngay'],
+  ['thu-vien', 'Thư viện JS trên trình duyệt'],
+  ['vi-du', 'Ví dụ HTML, React, Vue'],
+  ['ham', 'Hàm và tham số'],
+  ['nhan-ban', 'Nhân bản giọng'],
+  ['ma-giong', 'Danh sách mã giọng'],
+  ['may-chu', 'Tự chạy mô hình'],
+  ['giay-phep', 'Giấy phép, ghi nguồn'],
+];
+const nguon = [
+  { ten: 'VieNeu-TTS v3 Turbo', link: 'https://github.com/pnnbao97/VieNeu-TTS', vaiTro: 'Mô hình giọng đọc và nhân bản giọng, tác giả Phạm Nguyễn Ngọc Bảo', giayPhep: 'Apache-2.0' },
+  { ten: 'MOSS-Audio-Tokenizer-Nano', link: 'https://huggingface.co/OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX', vaiTro: 'Bộ mã hoá, giải mã âm thanh của VieNeu-TTS', giayPhep: 'Apache-2.0' },
+  { ten: 'sea-g2p', link: 'https://github.com/pnnbao97/sea-g2p', vaiTro: 'Chuẩn hoá chữ, phiên âm tiếng Việt (bản WebAssembly)', giayPhep: 'Apache-2.0' },
+  { ten: 'Mozilla Common Voice tiếng Việt', link: 'https://commonvoice.mozilla.org/vi/datasets', vaiTro: `Đoạn ghi âm công khai HPB dùng để nhân bản ${soGiongCV} giọng mới`, giayPhep: 'CC0 1.0' },
+  { ten: 'ONNX Runtime Web', link: 'https://github.com/microsoft/onnxruntime', vaiTro: 'Chạy mô hình trên trình duyệt', giayPhep: 'MIT' },
+  { ten: 'lamejs', link: 'https://github.com/shijinyu/lamejs', vaiTro: 'Nén MP3 khi gọi với mp3: true', giayPhep: 'LGPL-3.0' },
+];
+---
+
+<Khung
+  tieuDe="API giọng đọc tiếng Việt | HPB Media"
+  moTa={`API giọng đọc tiếng Việt ${dsGiong.length} giọng, phụ đề SRT: REST API có khoá gửi chữ nhận MP3, hoặc thư viện JS miễn phí chạy ngay trên trình duyệt.`}
+  duongDan={duongDan}
+>
+  <div class="khung pt-6 pb-16 md:pt-10 md:pb-24">
+    <nav class="ghi-chu flex flex-wrap items-center gap-1.5" aria-label="Đường dẫn">
+      <a href={linkApp} class="lien-ket">Tạo giọng đọc</a>
+      <Icon name="ph:caret-right" class="size-3.5" aria-hidden="true" />
+      <span aria-current="page">API cho lập trình viên</span>
+    </nav>
+
+    <section class="hero mt-4" aria-labelledby="tieu-de-api">
+      <div class="hero-chu">
+        <p class="nhan-nhom nhan-sang">API cho lập trình viên</p>
+        <h1 id="tieu-de-api" class="mt-3 text-[clamp(1.875rem,1.2rem+2.6vw,3rem)] font-extrabold text-white">
+          Giọng đọc tiếng Việt <span class="font-light">cho web và app của bạn</span>
+        </h1>
+        <p class="mt-4 max-w-xl text-base text-[#c9d0ee] md:text-lg">
+          {dsGiong.length} giọng VieNeu-TTS nam, nữ 3 miền, phụ đề SRT theo câu, số và ngày tháng tự đọc đúng. Gọi REST API bằng khoá miễn phí tự nhận, hoặc nhúng thư viện JS chạy ngay trên trình duyệt người dùng.
+        </p>
+        <div class="mt-6 flex flex-wrap gap-3">
+          <a href="#nhan-khoa" class="nut nut-sang nut-lon"><Icon name="ph:key" aria-hidden="true" /> Nhận khoá miễn phí</a>
+          <a href="#thu-vien" class="nut nut-vien-sang nut-lon"><Icon name="ph:code" aria-hidden="true" /> Thư viện JS miễn phí</a>
+        </div>
+      </div>
+      <div class="hero-ma">
+        <KhoiMa ma={maCurl} nhan="curl · REST API" id="ma-curl-dau" />
+        <p class="mt-3 text-sm text-[#a9b3dc]">Thay <code class="ma-dong ma-toi">$HPB_KHOA</code> bằng khoá của bạn (nhận miễn phí ngay trên trang này). Kết quả là file giong.mp3.</p>
+      </div>
+    </section>
+
+    <section id="hai-cach" class="hai-cach mt-8" aria-labelledby="tieu-de-hai-cach">
+      <h2 id="tieu-de-hai-cach" class="sr-only">2 cách dùng</h2>
+      <article class="the cach cach-chinh">
+        <p class="nhan-nhom">Cách 1 · tiện nhất</p>
+        <h3 class="mt-2 text-xl font-extrabold">REST API có khoá</h3>
+        <p class="mt-2 text-chu-phu">Gửi chữ, nhận file MP3 hoặc WAV kèm phụ đề. Gọi từ máy chủ, app, bot bằng ngôn ngữ nào cũng được, không phải tải mô hình.</p>
+        <ul class="ds-y mt-4">
+          <li><Icon name="ph:key" aria-hidden="true" /> Nhận khoá miễn phí ngay bằng email</li>
+          <li><Icon name="ph:gauge" aria-hidden="true" /> Khoá miễn phí 10.000 ký tự mỗi ngày, 10 lượt mỗi phút</li>
+          <li><Icon name="ph:text-aa" aria-hidden="true" /> Tối đa 3.000 ký tự mỗi lần gọi</li>
+        </ul>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a href="#nhan-khoa" class="nut nut-chinh"><Icon name="ph:key" aria-hidden="true" /> Nhận khoá miễn phí</a>
+          <a href="#rest" class="nut nut-phu">Xem REST API</a>
+        </div>
+      </article>
+      <article class="the cach">
+        <p class="nhan-nhom">Cách 2 · miễn phí</p>
+        <h3 class="mt-2 text-xl font-extrabold">Thư viện JS trên trình duyệt</h3>
+        <p class="mt-2 text-chu-phu">1 dòng import, mô hình chạy ngay trên máy người dùng. Không cần khoá, không giới hạn lượt, có cả nhân bản giọng.</p>
+        <ul class="ds-y mt-4">
+          <li><Icon name="ph:currency-circle-dollar" aria-hidden="true" /> Miễn phí, không cần khoá, không giới hạn lượt</li>
+          <li><Icon name="ph:download-simple" aria-hidden="true" /> Lần đầu tải {MB_TIET_KIEM} đến {MB_CAO} MB mô hình, lưu lại cho lần sau</li>
+          <li><Icon name="ph:memory" aria-hidden="true" /> Cần máy còn trống khoảng 2 GB RAM</li>
+        </ul>
+        <div class="mt-5 flex flex-wrap gap-2">
+          <a href="#thu-vien" class="nut nut-phu">Xem thư viện JS</a>
+        </div>
+      </article>
+    </section>
+
+    <div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-12">
+      <aside class="hidden lg:col-span-3 lg:block">
+        <nav class="muc-luc" aria-label="Mục lục">
+          <p class="nhan-nhom">Trên trang này</p>
+          <ol class="mt-3">
+            {mucLuc.map(([id, ten]) => <li><a href={`#${id}`}>{ten}</a></li>)}
+          </ol>
+          <a href={linkApp} class="nut nut-phu mt-6 w-full"><Icon name="ph:waveform" aria-hidden="true" /> Mở app Tạo giọng đọc</a>
+        </nav>
+      </aside>
+
+      <div class="min-w-0 lg:col-span-9">
+        <section id="rest" class="muc" aria-labelledby="tieu-de-rest">
+          <p class="nhan-nhom">Cách 1 · tiện nhất</p>
+          <h2 id="tieu-de-rest" class="tieu-de-muc mt-2">REST API <span class="manh">có khoá</span></h2>
+          <div id="nhan-khoa" class="the nhan-khoa mt-5">
+            <div class="flex items-start gap-3">
+              <span class="o-icon nhom-anh"><Icon name="ph:key" aria-hidden="true" /></span>
+              <div class="min-w-0">
+                <h3 class="text-lg font-extrabold">Nhận khoá miễn phí</h3>
+                <p class="mt-1 text-chu-phu">Nhập email là có khoá ngay. Khoá miễn phí dùng <strong>10.000 ký tự mỗi ngày</strong>; cần nhiều hơn thì <a href={LINK_LIEN_HE} target="_blank" rel="noopener" class="lien-ket" data-lien-he-khoa>liên hệ HPB</a>.</p>
+              </div>
+            </div>
+            <form id="form-nhan-khoa" class="form-nhan-khoa mt-5" novalidate>
+              <div>
+                <label for="nk-email" class="nhan-o">Email</label>
+                <input id="nk-email" name="email" type="email" class="o-nhap" placeholder="ban@congty.vn" autocomplete="email" required />
+              </div>
+              <div>
+                <label for="nk-ten" class="nhan-o">Tên của bạn hoặc dự án</label>
+                <input id="nk-ten" name="ten" type="text" class="o-nhap" placeholder="Công ty ABC" autocomplete="organization" maxlength="80" />
+              </div>
+              <button type="submit" id="nk-nut" class="nut nut-chinh self-end"><Icon name="ph:key" aria-hidden="true" /> <span data-chu>Nhận khoá</span></button>
+            </form>
+            <p id="nk-loi" class="bao-loi mt-4" role="alert" hidden><Icon name="ph:warning-circle" aria-hidden="true" /><span data-loi-noi-dung></span></p>
+            <div id="nk-xong" class="nk-xong mt-4" hidden>
+              <p class="font-semibold">Khoá của bạn:</p>
+              <div class="mt-2 flex flex-wrap items-center gap-2">
+                <code id="nk-khoa" class="o-khoa"></code>
+                <button type="button" id="nk-chep" class="nut nut-phu"><Icon name="ph:copy" aria-hidden="true" /> <span data-chu>Chép khoá</span></button>
+              </div>
+              <p class="canh-bao mt-3"><Icon name="ph:shield-warning" aria-hidden="true" /><span><strong>Khoá chỉ hiện 1 lần, hãy lưu lại.</strong> <span id="nk-han-muc"></span> Khoá đã được điền sẵn vào ô khoá của khối <a href="#chay-thu" class="lien-ket">Chạy thử ngay</a>.</span></p>
+            </div>
+          </div>
+          <dl class="thong-tin-rest mt-5">
+            <div><dt>Địa chỉ gốc</dt><dd><code class="ma-dong">{URL_REST}</code></dd></div>
+            <div><dt>Xác thực</dt><dd>Header <code class="ma-dong">Authorization: Bearer &lt;khoá&gt;</code>. Khoá dạng <code class="ma-dong">hpb_gd_</code> + 32 ký tự: tự nhận miễn phí ở trên, hoặc do HPB Media cấp riêng.</dd></div>
+            <div><dt>Lỗi</dt><dd>Luôn là JSON <code class="ma-dong">{'{ "loi": "mã_lỗi", "thong_bao": "giải thích tiếng Việt" }'}</code></dd></div>
+            <div><dt>CORS</dt><dd>Mở cho mọi nguồn, khoá vẫn bắt buộc.</dd></div>
+          </dl>
+          <p class="canh-bao mt-4"><Icon name="ph:shield-warning" aria-hidden="true" /><span>Giữ khoá bí mật: nên gọi từ máy chủ của bạn, đừng đặt khoá trong mã chạy ở trình duyệt người dùng cuối. Chưa có khoá? <a href="#nhan-khoa" class="lien-ket">Nhận khoá miễn phí</a> ở trên.</span></p>
+
+          <h3 class="mt-9 text-lg font-bold">Các đường dẫn</h3>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <thead><tr><th scope="col">Phương thức</th><th scope="col">Đường dẫn</th><th scope="col">Cần khoá</th><th scope="col">Việc</th></tr></thead>
+              <tbody>
+                {bangDuongDan.map((d) => <tr><td><span class="pt" data-pt={d.pt}>{d.pt}</span></td><td><code class="ma-dong">{d.duong}</code></td><td>{d.khoa}</td><td>{d.viec}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-9 text-lg font-bold">Gửi chữ, nhận MP3</h3>
+          <div class="tab-vi-du mt-3" role="tablist" aria-label="Chọn ngôn ngữ gọi REST API">
+            <button type="button" role="tab" class="chon" id="tab-curl" aria-controls="rest-curl" aria-selected="true"><Icon name="ph:terminal-window" aria-hidden="true" /> curl</button>
+            <button type="button" role="tab" class="chon" id="tab-fetch" aria-controls="rest-fetch" aria-selected="false" tabindex="-1"><Icon name="ph:file-js" aria-hidden="true" /> JavaScript</button>
+            <button type="button" role="tab" class="chon" id="tab-python" aria-controls="rest-python" aria-selected="false" tabindex="-1"><Icon name="ph:file-py" aria-hidden="true" /> Python</button>
+          </div>
+          <div id="rest-curl" role="tabpanel" aria-labelledby="tab-curl" class="mt-3"><KhoiMa ma={maCurl} nhan="curl" /></div>
+          <div id="rest-fetch" role="tabpanel" aria-labelledby="tab-fetch" class="mt-3" hidden><KhoiMa ma={maFetch} nhan="JavaScript · fetch" /></div>
+          <div id="rest-python" role="tabpanel" aria-labelledby="tab-python" class="mt-3" hidden><KhoiMa ma={maRequests} nhan="Python · requests" /></div>
+
+          <h3 class="mt-9 text-lg font-bold">Tham số <code class="ma-dong ma-lon">POST /v1/doc</code></h3>
+          <p class="mt-1 text-chu-phu">Thân yêu cầu là JSON. Mã giọng dùng chung với thư viện JS, xem <a href="#ma-giong" class="lien-ket">bảng mã giọng</a>.</p>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <thead><tr><th scope="col">Tham số</th><th scope="col">Kiểu</th><th scope="col">Mặc định</th><th scope="col">Ghi chú</th></tr></thead>
+              <tbody>
+                {bangRest.map((t) => <tr><td><code class="ma-dong">{t.ten}</code></td><td><code class="kieu">{t.kieu}</code></td><td class="o-mac-dinh whitespace-nowrap">{t.macDinh}</td><td>{t.moTa}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+
+          <h3 class="mt-9 text-lg font-bold">Phản hồi</h3>
+          <p class="mt-1 text-chu-phu">Khi <code class="ma-dong">phu_de</code> là false, thân phản hồi là file âm thanh (audio/mpeg hoặc audio/wav), kèm các header:</p>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <tbody>
+                {bangHeader.map((h) => <tr><td class="w-52"><code class="ma-dong">{h.ten}</code></td><td>{h.moTa}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="mt-5 text-chu-phu">Khi <code class="ma-dong">phu_de</code> là true, phản hồi là JSON:</p>
+          <KhoiMa ma={maJsonPhuDe} nhan="JSON" class="mt-3" />
+          <KhoiMa ma={maCurlPhuDe} nhan="curl · lấy phụ đề" class="mt-4" />
+
+          <h3 class="mt-9 text-lg font-bold">Hạn mức</h3>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <thead><tr><th scope="col">Mục</th><th scope="col">Mặc định</th><th scope="col">Ghi chú</th></tr></thead>
+              <tbody>
+                {bangHanMuc.map((h) => <tr><td class="font-semibold">{h.muc}</td><td class="whitespace-nowrap">{h.so}</td><td>{h.ghiChu}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          <p class="ghi-chu mt-2">HPB Media có thể đặt hạn mức riêng và ngày hết hạn cho từng khoá. Xem hạn mức còn lại bằng <code class="ma-dong">GET /v1/han-muc</code>.</p>
+
+          <h3 class="mt-9 text-lg font-bold">Mã lỗi</h3>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <thead><tr><th scope="col">HTTP</th><th scope="col">loi</th><th scope="col">Khi nào</th><th scope="col">Cách xử lý</th></tr></thead>
+              <tbody>
+                {bangLoiRest.map((l) => <tr><td class="font-semibold">{l.http}</td><td class="o-loi"><code class="kieu">{l.loi}</code></td><td>{l.khi}</td><td>{l.xuLy}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="chay-thu" class="muc" aria-labelledby="tieu-de-chay-thu">
+          <p class="nhan-nhom">Không cần cài gì</p>
+          <h2 id="tieu-de-chay-thu" class="tieu-de-muc mt-2">Chạy thử <span class="manh">ngay trên trang</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">Có khoá thì nhập vào để gọi REST API (khoá chỉ dùng trong thẻ này, không lưu lại). Để trống thì khối này chạy bằng thư viện JS ngay trên máy bạn: lần đầu tải mô hình, các lần sau gần như tức thì.</p>
+
+          <div class="the chay-thu mt-6" data-chay-thu>
+            <div class="grid gap-5 md:grid-cols-2">
+              <div class="md:col-span-2">
+                <label for="thu-chu" class="nhan-o">Chữ cần đọc</label>
+                <textarea id="thu-chu" class="o-nhap" rows="3" maxlength="600">Xin chào, mình là giọng đọc tiếng Việt chạy ngay trên trình duyệt của bạn.</textarea>
+              </div>
+              <div>
+                <label for="thu-giong" class="nhan-o">Giọng</label>
+                <select id="thu-giong" class="o-nhap">
+                  {dsGiong.map((g) => <option value={g.ma} selected={g.ma === MAC_DINH}>{g.ten} · {g.gioi === 'nu' ? 'nữ' : 'nam'} · {TEN_MIEN[g.mien] ?? g.mien} ({g.ma})</option>)}
+                </select>
+              </div>
+              <div>
+                <label for="thu-phong-cach" class="nhan-o">Phong cách</label>
+                <select id="thu-phong-cach" class="o-nhap">
+                  {PHONG_CACH.map((p) => <option value={p.ma}>{p.ten} ({p.ma})</option>)}
+                </select>
+              </div>
+              <div class="md:col-span-2">
+                <label for="thu-khoa" class="nhan-o">Khoá REST API <span class="font-normal text-chu-phu">(tuỳ chọn)</span></label>
+                <input id="thu-khoa" type="password" class="o-nhap" placeholder="hpb_gd_… để trống thì dùng thư viện JS" autocomplete="off" spellcheck="false" />
+              </div>
+              <div class="md:col-span-2" id="khoi-chat-luong">
+                <span class="nhan-o" id="nhan-chat-luong">Chất lượng mô hình <span class="font-normal text-chu-phu">(thư viện JS)</span></span>
+                <div class="chon-nhom" role="group" aria-labelledby="nhan-chat-luong">
+                  <button type="button" class="chon" data-chat-luong="tiet-kiem" aria-pressed="true">Tiết kiệm · {MB_TIET_KIEM} MB</button>
+                  <button type="button" class="chon" data-chat-luong="cao" aria-pressed="false">Cao · {MB_CAO} MB</button>
+                </div>
+              </div>
+            </div>
+            <div class="mt-5 flex flex-wrap items-center gap-3">
+              <Nut id="thu-nut-doc" icon="ph:play-fill" co="lon">Đọc thử</Nut>
+              <Nut id="thu-nut-huy" kieu="phu" icon="ph:power" hidden>Giải phóng bộ nhớ</Nut>
+            </div>
+            <ThanhTienDo id="thu-tien-do" nhan="Đang chuẩn bị" class="mt-5" />
+            <p id="thu-loi" class="bao-loi mt-4" role="alert" hidden><Icon name="ph:warning-circle" aria-hidden="true" /><span data-loi-noi-dung></span></p>
+            <div id="thu-ket-qua" class="ket-qua mt-5" hidden>
+              <audio id="thu-phat" controls class="w-full"></audio>
+              <p id="thu-tom-tat" class="ghi-chu mt-2"></p>
+              <div class="mt-3 flex flex-wrap gap-2">
+                <a id="thu-tai-wav" class="nut nut-phu" download="giong-doc-hpb.wav"><Icon name="ph:download-simple" aria-hidden="true" /> <span data-chu-tai>Tải WAV</span></a>
+                <a id="thu-tai-srt" class="nut nut-phu" download="giong-doc-hpb.srt"><Icon name="ph:subtitles" aria-hidden="true" /> Tải SRT</a>
+              </div>
+              <ol id="thu-phu-de" class="phu-de mt-4"></ol>
+            </div>
+          </div>
+        </section>
+
+        <section id="thu-vien" class="muc" aria-labelledby="tieu-de-thu-vien">
+          <p class="nhan-nhom">Cách 2 · miễn phí</p>
+          <h2 id="tieu-de-thu-vien" class="tieu-de-muc mt-2">Thư viện JS <span class="manh">trên trình duyệt</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">
+            Không cần khoá, không giới hạn lượt, máy chủ HPB không phải tính gì: mô hình chạy ngay trên máy người dùng. Đổi lại, lần đầu trình duyệt tải {MB_TIET_KIEM} đến {MB_CAO} MB mô hình (lưu lại cho các lần sau) và cần máy còn trống khoảng 2 GB RAM.
+          </p>
+          <div id="bat-dau" class="mt-5">
+            <KhoiMa ma={maNhanh} nhan="JavaScript · bắt đầu nhanh" id="ma-nhanh" />
+          </div>
+          <p class="ghi-chu mt-2">Cố định phiên bản: <code class="ma-dong">{URL_V1}</code></p>
+        </section>
+
+        <section id="vi-du" class="muc" aria-labelledby="tieu-de-vi-du">
+          <p class="nhan-nhom">Thư viện JS · chép vào dự án</p>
+          <h2 id="tieu-de-vi-du" class="tieu-de-muc mt-2">Ví dụ <span class="manh">HTML, React, Vue</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">Thư viện là 1 file ES module, nhúng thẳng bằng URL, không cần npm. Gọi <code class="ma-dong">taoMayDoc()</code> 1 lần rồi dùng lại cho mọi câu.</p>
+          <div class="tab-vi-du mt-6" role="tablist" aria-label="Chọn kiểu dự án">
+            <button type="button" role="tab" class="chon" id="tab-html" aria-controls="vd-html" aria-selected="true"><Icon name="ph:file-html" aria-hidden="true" /> HTML thuần</button>
+            <button type="button" role="tab" class="chon" id="tab-react" aria-controls="vd-react" aria-selected="false" tabindex="-1"><Icon name="ph:atom" aria-hidden="true" /> React</button>
+            <button type="button" role="tab" class="chon" id="tab-vue" aria-controls="vd-vue" aria-selected="false" tabindex="-1"><Icon name="ph:file-vue" aria-hidden="true" /> Vue</button>
+          </div>
+          <div id="vd-html" role="tabpanel" aria-labelledby="tab-html" class="mt-3"><KhoiMa ma={maHtml} nhan="index.html" /></div>
+          <div id="vd-react" role="tabpanel" aria-labelledby="tab-react" class="mt-3" hidden><KhoiMa ma={maReact} nhan="GiongDoc.jsx" /></div>
+          <div id="vd-vue" role="tabpanel" aria-labelledby="tab-vue" class="mt-3" hidden><KhoiMa ma={maVue} nhan="GiongDoc.vue" /></div>
+          <p class="ghi-chu mt-3">Next.js, Nuxt: chỉ gọi trong component chạy phía trình duyệt ("use client", onMounted), vì thư viện cần Web Worker và WebAssembly.</p>
+          <h3 class="mt-8 text-lg font-bold">Phụ đề, MP3, từ điển phát âm</h3>
+          <KhoiMa ma={maPhuDe} nhan="JavaScript" class="mt-3" />
+          <h3 class="mt-8 text-lg font-bold">Bắt lỗi</h3>
+          <p class="mt-1 text-chu-phu">Mọi lỗi là <code class="ma-dong">LoiGiongDoc</code>: <code class="ma-dong">message</code> là câu tiếng Việt dễ hiểu, <code class="ma-dong">ma</code> để rẽ nhánh.</p>
+          <KhoiMa ma={maLoi} nhan="JavaScript" class="mt-3" />
+          <h3 class="mt-8 text-lg font-bold">TypeScript</h3>
+          <KhoiMa ma={maTs} nhan="TypeScript" class="mt-3" />
+        </section>
+
+        <section id="ham" class="muc" aria-labelledby="tieu-de-ham">
+          <p class="nhan-nhom">Thư viện JS · tra cứu</p>
+          <h2 id="tieu-de-ham" class="tieu-de-muc mt-2">Hàm <span class="manh">và tham số</span></h2>
+          <div class="bang-cuon mt-6">
+            <table class="bang">
+              <thead><tr><th scope="col">Hàm</th><th scope="col">Trả về</th><th scope="col">Ghi chú</th></tr></thead>
+              <tbody>
+                {bangHam.map((h) => <tr><td><code class="ma-dong">{h.ten}</code></td><td><code class="kieu">{h.tra}</code></td><td>{h.moTa}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+          {
+            [
+              { tieuDe: 'taoMayDoc({ … })', ds: bangTao, coMacDinh: true },
+              { tieuDe: 'may.doc(chu, { … })', ds: bangDoc, coMacDinh: true },
+              { tieuDe: 'Kết quả của may.doc()', ds: bangKetQua, coMacDinh: false },
+            ].map((b) => (
+              <>
+                <h3 class="mt-9 text-lg font-bold"><code class="ma-dong ma-lon">{b.tieuDe}</code></h3>
+                <div class="bang-cuon mt-3">
+                  <table class="bang">
+                    <thead>
+                      <tr><th scope="col">Tên</th><th scope="col">Kiểu</th>{b.coMacDinh && <th scope="col">Mặc định</th>}<th scope="col">Ý nghĩa</th></tr>
+                    </thead>
+                    <tbody>
+                      {b.ds.map((t) => (
+                        <tr><td><code class="ma-dong">{t.ten}</code></td><td><code class="kieu">{t.kieu}</code></td>{b.coMacDinh && <td class="o-mac-dinh whitespace-nowrap">{t.macDinh}</td>}<td>{t.moTa}</td></tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </>
+            ))
+          }
+          <h3 class="mt-9 text-lg font-bold">Mã lỗi <span class="font-medium text-chu-phu">(loi.ma)</span></h3>
+          <div class="bang-cuon mt-3">
+            <table class="bang">
+              <tbody>
+                {bangLoi.map((l) => <tr><td class="w-40"><code class="ma-dong">{l.ma}</code></td><td>{l.moTa}</td></tr>)}
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <section id="nhan-ban" class="muc" aria-labelledby="tieu-de-nhan-ban">
+          <p class="nhan-nhom">Thư viện JS · giọng riêng</p>
+          <h2 id="tieu-de-nhan-ban" class="tieu-de-muc mt-2">Nhân bản <span class="manh">giọng</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">
+            Đưa vào 3 đến 15 giây giọng nói rõ, thư viện tạo giọng mới và lưu trong IndexedDB của trang bạn (không gửi đi đâu). Chỉ nhân bản giọng của chính người dùng hoặc của người đã đồng ý.
+          </p>
+          <KhoiMa ma={maNhanBan} nhan="JavaScript" class="mt-5" />
+        </section>
+
+        <section id="ma-giong" class="muc" aria-labelledby="tieu-de-ma-giong">
+          <p class="nhan-nhom">Dùng chung cho REST và thư viện</p>
+          <h2 id="tieu-de-ma-giong" class="tieu-de-muc mt-2">Danh sách <span class="manh">mã giọng</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">Tham số <code class="ma-dong">giong</code> của cả REST API và thư viện JS. Nghe thử từng giọng trong <a href={linkApp} class="lien-ket">app Tạo giọng đọc</a>. Bấm vào mã để chép.</p>
+          <div class="mt-5 flex flex-wrap items-center gap-3">
+            <div class="o-tim">
+              <Icon name="ph:magnifying-glass" aria-hidden="true" />
+              <input id="tim-giong" type="search" class="o-nhap" placeholder="Tìm tên, mã, miền: “thai-son”, “nữ Bắc”" aria-label="Tìm giọng" autocomplete="off" />
+            </div>
+            <p id="so-giong" class="ghi-chu" aria-live="polite">{dsGiong.length} giọng</p>
+          </div>
+          <div class="bang-cuon bang-giong mt-4">
+            <table class="bang">
+              <thead><tr><th scope="col">Mã</th><th scope="col">Tên</th><th scope="col">Giới tính</th><th scope="col">Miền</th><th scope="col" class="cot-phu">Tuổi</th><th scope="col" class="cot-phu">Chất giọng</th></tr></thead>
+              <tbody id="ds-ma-giong">
+                {
+                  dsGiong.map((g) => (
+                    <tr data-tim={boDau(`${g.ma} ${g.ten} ${g.gioi === 'nu' ? 'nu' : 'nam'} ${TEN_MIEN[g.mien] ?? ''} ${TEN_TUOI[g.tuoi] ?? ''} ${g.phongCach}`)}>
+                      <td><button type="button" class="ma-giong" data-chep-ma={g.ma} title="Bấm để chép">{g.ma}</button></td>
+                      <td class="font-semibold">{g.ten}</td>
+                      <td>{g.gioi === 'nu' ? 'Nữ' : 'Nam'}</td>
+                      <td>{TEN_MIEN[g.mien] ?? g.mien}</td>
+                      <td class="cot-phu">{TEN_TUOI[g.tuoi] ?? g.tuoi}</td>
+                      <td class="cot-phu">{g.phongCach}</td>
+                    </tr>
+                  ))
+                }
+              </tbody>
+            </table>
+            <p id="khong-thay-giong" class="ghi-chu p-4" hidden>Không có giọng nào khớp.</p>
+          </div>
+        </section>
+
+        <section id="may-chu" class="muc" aria-labelledby="tieu-de-may-chu">
+          <p class="nhan-nhom">Không dùng máy chủ HPB</p>
+          <h2 id="tieu-de-may-chu" class="tieu-de-muc mt-2">Tự chạy mô hình <span class="manh">trên máy của bạn</span></h2>
+          <div class="the mt-5 p-5 md:p-6">
+            <p>
+              Thư viện JS chỉ chạy trên <strong>trình duyệt</strong> (cần Web Worker, WebAssembly), không gọi được từ Node hay Python. Phía máy chủ, cách gọn nhất là <a href="#rest" class="lien-ket">REST API có khoá</a> ở trên.
+            </p>
+            <p class="mt-3">
+              Muốn tự chạy mô hình trên máy của bạn (không cần khoá HPB, tự lo phần cứng) thì dùng gói Python <a href="https://github.com/pnnbao97/VieNeu-TTS" target="_blank" rel="noopener" class="lien-ket">VieNeu-TTS chính chủ</a> của tác giả Phạm Nguyễn Ngọc Bảo, giấy phép Apache-2.0, chạy được trên CPU. Kho gốc có sẵn máy chủ tương thích OpenAI (<code class="ma-dong">POST /v1/audio/speech</code>) để Node.js hay ngôn ngữ khác gọi qua HTTP.
+            </p>
+          </div>
+          <KhoiMa ma={maPython} nhan="Python · VieNeu-TTS" class="mt-4" />
+          <p class="ghi-chu mt-2">Mã trên lấy theo README của kho gốc; tên giọng bên Python là giọng có sẵn của VieNeu-TTS, không trùng mã giọng ở bảng trên.</p>
+        </section>
+
+        <section id="giay-phep" class="muc" aria-labelledby="tieu-de-giay-phep">
+          <p class="nhan-nhom">Mã nguồn mở</p>
+          <h2 id="tieu-de-giay-phep" class="tieu-de-muc mt-2">Giấy phép <span class="manh">và ghi nguồn</span></h2>
+          <p class="mt-2 max-w-2xl text-chu-phu">
+            Mô hình VieNeu-TTS và {soGiongGoc} giọng gốc theo giấy phép Apache-2.0, dùng được trong sản phẩm thương mại. {soGiongCV} giọng còn lại do HPB nhân bản từ dữ liệu Mozilla Common Voice (CC0), tên giọng là tên đặt ra. Khi đăng âm thanh công khai, bạn ghi 1 dòng: <strong>giọng đọc VieNeu-TTS</strong>. Dùng tính năng nhân bản thì chỉ dùng giọng của người đã đồng ý.
+          </p>
+          <ul class="ds-nguon mt-5">
+            {
+              nguon.map((m) => (
+                <li>
+                  <a href={m.link} target="_blank" rel="noopener" class="ten-nguon">{m.ten}</a>
+                  <span class="ghi-chu">{m.vaiTro}</span>
+                  <span class="giay-phep">{m.giayPhep}</span>
+                </li>
+              ))
+            }
+          </ul>
+          <p class="ghi-chu mt-4">Danh sách đầy đủ ở trang <a href={linkNguon} class="lien-ket">Ghi nguồn và giấy phép</a>.</p>
+        </section>
+
+        <div class="mt-12 flex flex-wrap gap-3">
+          <Nut href={linkApp} icon="ph:waveform">Mở app Tạo giọng đọc</Nut>
+          <Nut href={linkDanhMuc('#cong-cu')} kieu="phu" icon="ph:squares-four">Xem tất cả công cụ</Nut>
+        </div>
+      </div>
+    </div>
+  </div>
+</Khung>
+
+<script>
+  import { datTienDo, baoLoi } from '../../../lib/giao-dien';
+
+  const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
+
+  // ---------- tab ví dụ ----------
+  for (const nhom of document.querySelectorAll('.tab-vi-du')) {
+    const tabs = [...nhom.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const chonTab = (t: HTMLButtonElement) => {
+      for (const x of tabs) {
+        const chon = x === t;
+        x.setAttribute('aria-selected', String(chon));
+        x.tabIndex = chon ? 0 : -1;
+        $(`#${x.getAttribute('aria-controls')}`).hidden = !chon;
+      }
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chonTab(t));
+      t.addEventListener('keydown', (e) => {
+        const buoc = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!buoc) return;
+        const k = tabs[(i + buoc + tabs.length) % tabs.length];
+        chonTab(k);
+        k.focus();
+      });
+    });
+  }
+
+  // ---------- tìm mã giọng ----------
+  const boDau = (s: string) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const hang = [...document.querySelectorAll<HTMLTableRowElement>('#ds-ma-giong tr')];
+  $('#tim-giong').addEventListener('input', (e) => {
+    const tu = boDau((e.target as HTMLInputElement).value).split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const h of hang) {
+      const khop = tu.every((t) => (` ${h.dataset.tim} `).includes(t));
+      h.hidden = !khop;
+      if (khop) n++;
+    }
+    $('#so-giong').textContent = `${n} giọng`;
+    $('#khong-thay-giong').hidden = n > 0;
+  });
+  document.addEventListener('click', async (e) => {
+    const nut = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-chep-ma]');
+    if (!nut) return;
+    try {
+      await navigator.clipboard.writeText(nut.dataset.chepMa!);
+      nut.dataset.daChep = '';
+      setTimeout(() => delete nut.dataset.daChep, 1200);
+    } catch {
+      /* trình duyệt không cho chép thì thôi */
+    }
+  });
+
+  // ---------- nhận khoá miễn phí: POST /v1/dang-ky ----------
+  const formNK = $<HTMLFormElement>('#form-nhan-khoa');
+  const loiNK = $('#nk-loi');
+  const nutNK = $<HTMLButtonElement>('#nk-nut');
+  formNK.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    baoLoi(loiNK, null);
+    const email = $<HTMLInputElement>('#nk-email').value.trim();
+    const ten = $<HTMLInputElement>('#nk-ten').value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) {
+      baoLoi(loiNK, 'Email chưa đúng. Bạn nhập email dạng ten@congty.vn nhé.');
+      $<HTMLInputElement>('#nk-email').focus();
+      return;
+    }
+    nutNK.disabled = true;
+    const chuNut = nutNK.querySelector('[data-chu]')!;
+    chuNut.textContent = 'Đang tạo khoá';
+    try {
+      let r: Response;
+      try {
+        r = await fetch('https://apigiong.hmarketing.vn/v1/dang-ky', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email, ten }) });
+      } catch {
+        throw new Error('Chưa kết nối được máy chủ cấp khoá. Bạn kiểm tra mạng rồi thử lại sau ít phút nhé.');
+      }
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok || !j.khoa) throw new Error(j.thong_bao || 'Máy chủ cấp khoá đang bận. Bạn thử lại sau ít phút nhé.');
+      $('#nk-khoa').textContent = j.khoa;
+      $('#nk-han-muc').textContent = j.han_muc_ngay ? `Hạn mức ${Number(j.han_muc_ngay).toLocaleString('vi-VN')} ký tự mỗi ngày.` : '';
+      $('#nk-xong').hidden = false;
+      formNK.hidden = true;
+      const oK = $<HTMLInputElement>('#thu-khoa');
+      oK.value = j.khoa;
+      oK.dispatchEvent(new Event('input'));
+    } catch (loiGoi) {
+      baoLoi(loiNK, (loiGoi as Error).message);
+    } finally {
+      nutNK.disabled = false;
+      chuNut.textContent = 'Nhận khoá';
+    }
+  });
+  $('#nk-chep').addEventListener('click', async () => {
+    const chu = $('#nk-chep [data-chu]');
+    try {
+      await navigator.clipboard.writeText($('#nk-khoa').textContent ?? '');
+      chu.textContent = 'Đã chép';
+    } catch {
+      chu.textContent = 'Chưa chép được, bạn chọn và chép tay';
+    }
+    setTimeout(() => (chu.textContent = 'Chép khoá'), 1800);
+  });
+
+  // ---------- chạy thử ----------
+  type May = { doc: (chu: string, tc: object) => Promise<{ wav: Blob; srt: string; thoiLuong: number; phuDe: { batDau: number; ketThuc: number; chu: string }[] }>; huy: () => void; chatLuong: string };
+  const tienDo = $('#thu-tien-do');
+  const loi = $('#thu-loi');
+  const nutDoc = $<HTMLButtonElement>('#thu-nut-doc');
+  const nutHuy = $<HTMLButtonElement>('#thu-nut-huy');
+  let chatLuong = 'tiet-kiem';
+  let may: May | null = null;
+  let dangChay = false;
+  const urlCu: string[] = [];
+
+  for (const b of document.querySelectorAll<HTMLButtonElement>('[data-chat-luong]')) {
+    b.addEventListener('click', () => {
+      chatLuong = b.dataset.chatLuong!;
+      document.querySelectorAll('[data-chat-luong]').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+    });
+  }
+  const so = (n: number, k = 1) => n.toLocaleString('vi-VN', { maximumFractionDigits: k, minimumFractionDigits: k });
+  const tg = (g: number) => `${Math.floor(g / 60)}:${String(Math.floor(g % 60)).padStart(2, '0')}`;
+
+  const oKhoa = $<HTMLInputElement>('#thu-khoa');
+  oKhoa.addEventListener('input', () => ($('#khoi-chat-luong').hidden = !!oKhoa.value.trim()));
+  /** phong cách của app → phong_cach, toc_do của REST API (REST chỉ có 3 phong cách) */
+  const PC_REST: Record<string, { phong_cach: string; toc_do: number }> = {
+    'tu-nhien': { phong_cach: 'tu-nhien', toc_do: 1 },
+    'tin-tuc': { phong_cach: 'on-dinh', toc_do: 1.1 },
+    'ke-chuyen': { phong_cach: 'tu-nhien', toc_do: 0.9 },
+    'quang-cao': { phong_cach: 'bieu-cam', toc_do: 1.2 },
+    'huong-dan': { phong_cach: 'on-dinh', toc_do: 0.8 },
+  };
+  type KetQuaThu = { wav: Blob; srt: string; thoiLuong: number; phuDe: { batDau: number; ketThuc: number; chu: string }[]; ghiChu: string };
+
+  /** gọi REST API bằng khoá người dùng nhập, lấy MP3 + phụ đề */
+  async function docRest(khoa: string): Promise<KetQuaThu> {
+    datTienDo(tienDo, 30, 'Đang gửi tới REST API');
+    const pc = PC_REST[$<HTMLSelectElement>('#thu-phong-cach').value] ?? PC_REST['tu-nhien'];
+    let r: Response;
+    try {
+      r = await fetch('https://apigiong.hmarketing.vn/v1/doc', {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${khoa}`, 'Content-Type': 'application/json' },
+        body: JSON.stringify({ chu: $<HTMLTextAreaElement>('#thu-chu').value, giong: $<HTMLSelectElement>('#thu-giong').value, ...pc, phu_de: true }),
+      });
+    } catch {
+      throw new Error('Không kết nối được REST API. Bạn kiểm tra mạng rồi thử lại nhé.');
+    }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(`REST API báo lỗi ${r.status} (${j.loi ?? 'không rõ'}): ${j.thong_bao ?? 'thử lại sau.'}`);
+    const nhiPhan = Uint8Array.from(atob(j.am_thanh_base64), (c) => c.charCodeAt(0));
+    return {
+      wav: new Blob([nhiPhan], { type: j.loai_mime ?? 'audio/mpeg' }),
+      srt: j.phu_de_srt,
+      thoiLuong: j.thoi_luong_giay,
+      phuDe: (j.cau ?? []).map((c: { bat_dau: number; ket_thuc: number; chu: string }) => ({ batDau: c.bat_dau, ketThuc: c.ket_thuc, chu: c.chu })),
+      ghiChu: `Gọi REST API: ${j.so_ky_tu} ký tự, còn lại ${Number(j.han_muc_con_lai).toLocaleString('vi-VN')} ký tự hôm nay.`,
+    };
+  }
+
+  nutDoc.addEventListener('click', async () => {
+    if (dangChay) return;
+    dangChay = true;
+    nutDoc.disabled = true;
+    baoLoi(loi, null);
+    const t0 = performance.now();
+    try {
+      const khoa = oKhoa.value.trim();
+      const kq: KetQuaThu = khoa ? await docRest(khoa) : await docThuVien();
+      hienKetQua(kq, t0);
+    } catch (e) {
+      datTienDo(tienDo, null);
+      baoLoi(loi, (e as Error)?.message || 'Chưa chạy được giọng đọc trên trình duyệt này.');
+    } finally {
+      dangChay = false;
+      nutDoc.disabled = false;
+    }
+  });
+
+  async function docThuVien(): Promise<KetQuaThu> {
+    const { taoMayDoc } = await import(/* @vite-ignore */ new URL('/api/v1/giong-doc.js', location.origin).href);
+    if (may && may.chatLuong !== chatLuong) {
+      may.huy();
+      may = null;
+    }
+    if (!may) {
+      datTienDo(tienDo, 0, 'Đang khởi động');
+      may = (await taoMayDoc({
+        chatLuong,
+        onTienDo: (t: { giai: string; phanTram: number; daMB?: number; tongMB?: number }) =>
+          t.giai === 'tai' ? datTienDo(tienDo, t.phanTram, `Đang tải mô hình ${so(t.daMB ?? 0, 0)}/${so(t.tongMB ?? 0, 0)} MB, chỉ tải 1 lần`) : datTienDo(tienDo, 100, 'Đang khởi động mô hình'),
+      })) as May;
+      nutHuy.hidden = false;
+    }
+    const kq = await may.doc($<HTMLTextAreaElement>('#thu-chu').value, {
+      giong: $<HTMLSelectElement>('#thu-giong').value,
+      phongCach: $<HTMLSelectElement>('#thu-phong-cach').value,
+      onTienDo: (t: { phanTram: number; cau?: number; tongCau?: number }) => datTienDo(tienDo, t.phanTram, `Đang đọc câu ${t.cau}/${t.tongCau}`),
+    });
+    return { ...kq, ghiChu: `Thư viện JS trên máy bạn, WAV ${so(kq.wav.size / 1e6)} MB.` };
+  }
+
+  function hienKetQua(kq: KetQuaThu, t0: number) {
+    urlCu.splice(0).forEach((u) => URL.revokeObjectURL(u));
+    const uWav = URL.createObjectURL(kq.wav);
+    const uSrt = URL.createObjectURL(new Blob([kq.srt], { type: 'application/x-subrip;charset=utf-8' }));
+    urlCu.push(uWav, uSrt);
+    const phat = $<HTMLAudioElement>('#thu-phat');
+    phat.src = uWav;
+    $<HTMLAnchorElement>('#thu-tai-wav').href = uWav;
+    $<HTMLAnchorElement>('#thu-tai-srt').href = uSrt;
+    $('#thu-tom-tat').textContent = `Âm thanh dài ${so(kq.thoiLuong)} giây, xong sau ${so((performance.now() - t0) / 1000)} giây. ${kq.ghiChu}`;
+    const laMp3 = kq.wav.type === 'audio/mpeg';
+    $<HTMLAnchorElement>('#thu-tai-wav').download = laMp3 ? 'giong-doc-hpb.mp3' : 'giong-doc-hpb.wav';
+    $('#thu-tai-wav [data-chu-tai]').textContent = laMp3 ? 'Tải MP3' : 'Tải WAV';
+    const ds = $('#thu-phu-de');
+    ds.replaceChildren(
+      ...kq.phuDe.map((p) => {
+        const li = document.createElement('li');
+        const thoi = document.createElement('span');
+        thoi.className = 'moc';
+        thoi.textContent = `${tg(p.batDau)} → ${tg(p.ketThuc)}`;
+        li.append(thoi, document.createTextNode(p.chu));
+        return li;
+      }),
+    );
+    $('#thu-ket-qua').hidden = false;
+    datTienDo(tienDo, null);
+    document.documentElement.dataset.thuXong = String(Number(document.documentElement.dataset.thuXong ?? 0) + 1);
+    phat.play().catch(() => {});
+  }
+  nutHuy.addEventListener('click', () => {
+    may?.huy();
+    may = null;
+    nutHuy.hidden = true;
+  });
+</script>
+
+<style>
+  .lien-ket {
+    color: var(--color-xanh-dam);
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-decoration-color: rgb(36 68 196 / 0.35);
+  }
+  .lien-ket:hover {
+    text-decoration-color: currentColor;
+  }
+
+  /* khối đầu trang nền navy */
+  .hero {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2rem;
+    padding: 1.75rem 1.25rem;
+    border-radius: 20px;
+    background:
+      radial-gradient(60rem 30rem at 110% -20%, rgb(138 63 252 / 0.35), transparent 60%),
+      radial-gradient(40rem 24rem at -10% 120%, rgb(47 85 230 / 0.35), transparent 60%),
+      var(--color-navy);
+    color: #fff;
+    overflow: hidden;
+  }
+  @media (min-width: 48rem) {
+    .hero {
+      padding: 2.5rem;
+    }
+  }
+  @media (min-width: 64rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+      align-items: center;
+      gap: 3rem;
+      padding: 3.25rem;
+    }
+  }
+  .hero > * {
+    min-width: 0;
+  }
+  .nhan-sang {
+    color: #c7a6ff;
+  }
+  .hero-the {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+  .hero-the li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.375rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.18);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.06);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  .hero-the svg {
+    width: 1.1rem;
+    height: 1.1rem;
+    color: #9be3c1;
+  }
+  .hero-luu-y {
+    display: flex;
+    gap: 0.5rem;
+    max-width: 36rem;
+    font-size: 0.875rem;
+    color: #a9b3dc;
+  }
+  .hero-luu-y svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.15rem;
+  }
+  /* đoạn mã ngắn ở đầu trang: xuống dòng thay vì cuộn ngang */
+  .hero-ma :global(pre) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .hero-ma :global(.khoi-ma) {
+    background: rgb(6 10 28 / 0.65);
+    border: 1px solid rgb(255 255 255 / 0.1);
+  }
+
+  .nhan-khoa {
+    padding: 1.25rem;
+    border-color: #b9c6f7;
+    background: linear-gradient(180deg, #f5f7ff, #fff 70%);
+  }
+  @media (min-width: 48rem) {
+    .nhan-khoa {
+      padding: 1.75rem;
+    }
+  }
+  .form-nhan-khoa {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .form-nhan-khoa {
+      grid-template-columns: 1fr 1fr auto;
+      align-items: end;
+    }
+  }
+  .o-khoa {
+    padding: 0.625rem 0.875rem;
+    border-radius: var(--radius-nut);
+    background: var(--color-navy);
+    color: #9be3c1;
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    overflow-wrap: anywhere;
+    user-select: all;
+  }
+  .hai-cach {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 48rem) {
+    .hai-cach {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem;
+    }
+  }
+  .cach {
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+  }
+  .cach > div:last-child {
+    margin-top: auto;
+    padding-top: 1.25rem;
+  }
+  .cach-chinh {
+    border-color: #b9c6f7;
+    box-shadow: 0 0 0 1px #b9c6f7, var(--shadow-the);
+  }
+  .ds-y {
+    display: grid;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+  }
+  .ds-y li {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .ds-y svg {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.2rem;
+    color: var(--color-xanh);
+  }
+  .thong-tin-rest {
+    display: grid;
+    gap: 0;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    background: #fff;
+  }
+  .thong-tin-rest > div {
+    display: grid;
+    gap: 0.25rem 1rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-vien);
+  }
+  .thong-tin-rest > div:first-child {
+    border-top: 0;
+  }
+  @media (min-width: 48rem) {
+    .thong-tin-rest > div {
+      grid-template-columns: 9rem minmax(0, 1fr);
+    }
+  }
+  .thong-tin-rest dt {
+    font-weight: 700;
+  }
+  .canh-bao {
+    display: flex;
+    gap: 0.625rem;
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-nut);
+    background: #fff7e8;
+    border: 1px solid #f3d9a4;
+    font-size: 0.9375rem;
+  }
+  .canh-bao svg {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    margin-top: 0.1rem;
+    color: #a86400;
+  }
+  .pt {
+    display: inline-block;
+    padding: 0.1rem 0.5rem;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    background: #e6f6ee;
+    color: var(--color-luc);
+  }
+  .pt[data-pt='POST'] {
+    background: #f1e8ff;
+    color: #6a1fe0;
+  }
+  .bang td.o-loi {
+    white-space: normal;
+  }
+  .ma-dong {
+    padding: 0.1em 0.4em;
+    border-radius: 6px;
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.875em;
+    overflow-wrap: anywhere;
+  }
+  .ma-toi {
+    background: rgb(255 255 255 / 0.08);
+    color: #dfe4fa;
+  }
+  .ma-lon {
+    font-size: 0.95em;
+  }
+  .kieu {
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    color: #6a1fe0;
+    overflow-wrap: anywhere;
+  }
+
+  .muc-luc {
+    position: sticky;
+    top: 1.5rem;
+  }
+  .muc-luc ol {
+    border-left: 2px solid var(--color-vien);
+  }
+  .muc-luc a:not(.nut) {
+    display: block;
+    margin-left: -2px;
+    padding: 0.4rem 0 0.4rem 1rem;
+    border-left: 2px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 500;
+    color: var(--color-chu-phu);
+  }
+  .muc-luc a:not(.nut):hover {
+    border-color: var(--color-xanh);
+    color: var(--color-chu);
+  }
+
+  .muc {
+    scroll-margin-top: 1.5rem;
+  }
+  .muc + .muc {
+    margin-top: 4rem;
+  }
+
+  .chay-thu {
+    padding: 1.25rem;
+  }
+  @media (min-width: 48rem) {
+    .chay-thu {
+      padding: 1.75rem;
+    }
+  }
+  .chay-thu textarea {
+    resize: vertical;
+    min-height: 5.5rem;
+  }
+  .phu-de {
+    display: grid;
+    gap: 0.375rem;
+    font-size: 0.9375rem;
+  }
+  .phu-de :global(li) {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--color-nen);
+  }
+  .phu-de :global(.moc) {
+    flex: none;
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+    color: var(--color-tim);
+  }
+
+  .tab-vi-du {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .bang-cuon {
+    overflow-x: auto;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    background: #fff;
+  }
+  .bang {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.9375rem;
+  }
+  .bang th {
+    padding: 0.75rem 1rem;
+    background: var(--color-nen);
+    border-bottom: 1px solid var(--color-vien);
+    text-align: left;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .bang td {
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--color-vien);
+    vertical-align: top;
+    color: var(--color-chu);
+  }
+  .bang tbody tr:first-child td {
+    border-top: 0;
+  }
+  .bang td:first-child {
+    white-space: nowrap;
+  }
+  /* điện thoại: bảng tham số xếp dọc từng dòng cho khỏi cuộn ngang */
+  @media (max-width: 47.99rem) {
+    .bang-cuon:not(.bang-giong) .bang thead {
+      display: none;
+    }
+    .bang-cuon:not(.bang-giong) .bang tr {
+      display: grid;
+      gap: 0.25rem;
+      padding: 0.75rem 1rem;
+      border-top: 1px solid var(--color-vien);
+    }
+    .bang-cuon:not(.bang-giong) .bang tbody tr:first-child {
+      border-top: 0;
+    }
+    .bang-cuon:not(.bang-giong) .bang td {
+      padding: 0;
+      border: 0;
+      white-space: normal;
+    }
+    .o-mac-dinh::before {
+      content: 'Mặc định: ';
+      color: var(--color-chu-phu);
+    }
+    .bang-giong .cot-phu {
+      display: none;
+    }
+  }
+
+  .bang-giong {
+    max-height: 32rem;
+    overflow: auto;
+  }
+  .bang-giong thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+  }
+  .bang-giong td {
+    padding-block: 0.5rem;
+    vertical-align: middle;
+    white-space: nowrap;
+  }
+  .ma-giong {
+    padding: 0.2rem 0.5rem;
+    border-radius: 6px;
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+    font-family: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    min-height: 32px;
+  }
+  .ma-giong:hover {
+    background: #dbe3fc;
+  }
+  .ma-giong[data-da-chep] {
+    background: #dff5ea;
+    color: var(--color-luc);
+  }
+  .o-tim {
+    position: relative;
+    flex: 1 1 18rem;
+    max-width: 28rem;
+  }
+  .o-tim svg {
+    position: absolute;
+    left: 0.875rem;
+    top: 50%;
+    width: 1.125rem;
+    height: 1.125rem;
+    transform: translateY(-50%);
+    color: var(--color-chu-phu);
+    pointer-events: none;
+  }
+  .o-tim input {
+    padding-left: 2.5rem;
+  }
+
+  .ds-nguon {
+    border-top: 2px solid var(--color-chu);
+  }
+  .ds-nguon li {
+    display: grid;
+    gap: 0.125rem 1.5rem;
+    padding-block: 0.875rem;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  @media (min-width: 48rem) {
+    .ds-nguon li {
+      grid-template-columns: minmax(0, 4fr) minmax(0, 6fr) minmax(0, 2fr);
+      align-items: baseline;
+    }
+  }
+  .ten-nguon {
+    font-weight: 700;
+    color: var(--color-xanh-dam);
+  }
+  .ten-nguon:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .giay-phep {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+</style>

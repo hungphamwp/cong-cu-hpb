@@ -1,0 +1,358 @@
+---
+// Hệ sinh thái ứng dụng dạng lưới bento: ảnh Muse tràn thẻ, chữ đè ở đáy,
+// ảnh giao diện app hiện ra khi rê chuột. Có nút lọc theo nhóm;
+// ô tìm kiếm ở trang chủ lọc theo [data-nhom] (cả lưới) và [data-muc] (từng thẻ).
+import { Icon } from 'astro-icon/components';
+import { CONG_CU, NHOM, UNG_DUNG_KHAC, TEN_NGAN } from '../data/cong-cu';
+import { linkCongCu } from '../data/duong-dan';
+import { boDau } from '../lib/chu';
+
+const MAU: Record<string, string> = {
+  anh: '#7A95FF',
+  video: '#F477F7',
+  'bat-dong-san': '#FFC46B',
+  'giong-doc-am-thanh': '#B58CFF',
+  chu: '#7FD8C4',
+  'ai-lap-trinh': '#5EE0F0',
+};
+const TEN_LOAI: Record<string, string> = {
+  anh: 'Ảnh',
+  video: 'Video',
+  chu: 'Chữ',
+  'giong-doc-am-thanh': 'Giọng đọc',
+  'bat-dong-san': 'Bất động sản',
+  'ai-lap-trinh': 'AI và lập trình',
+};
+
+const MO_TA_NGAN: Record<string, string> = {
+  'tao-ma-qr': 'VietQR chuyển khoản, Wi-Fi, Zalo, chèn logo, khung chữ.',
+  'nen-anh': 'Nén theo dung lượng đích, so sánh trước sau, tải zip.',
+  'doi-co-anh': '17 cỡ Facebook, TikTok, YouTube; nhiều ảnh ra 1 lần.',
+  'tach-nen-anh': 'Xoá phông bằng AI, thay nền, làm ảnh thẻ, sticker.',
+  'dong-logo-anh': 'Kéo đặt logo, lặp phủ kín, lưu mẫu dấu cho từng shop.',
+  'anh-trich-dan': 'Biến câu nói thành ảnh đăng bài, làm hàng loạt.',
+  'ghep-anh-truoc-sau': 'Ghép so sánh trước sau, xuất GIF thanh trượt.',
+  'may-nhac-chu': 'Chữ tự cuộn theo giọng nói, quay video ngay trên máy.',
+  'dem-ky-tu': '12 giới hạn nền tảng, mật độ từ khoá, đổi kiểu chữ.',
+  'tao-phu-de': 'AI nghe tiếng Việt, sửa từng dòng, xuất phụ đề cứng.',
+  'cat-video': 'Cắt nhiều đoạn, khung 9:16, tách MP3, đổi GIF.',
+  'tao-prompt': 'Khung prompt chuẩn, 46 mẫu tiếng Việt, chấm điểm.',
+  'tao-favicon': 'Đủ bộ favicon, manifest, ảnh chia sẻ 1200×630.',
+  'dem-token': 'Đếm token GPT, DeepSeek, tính chi phí AI ra USD và VND.',
+  'quy-tac-ai': 'Tạo CLAUDE.md, AGENTS.md, quy tắc Cursor, Copilot; tải zip.',
+};
+const MO_TA_NOI_BAT: Record<string, string> = {
+  'tao-giong-doc': 'Dán chữ là ra giọng đọc tiếng Việt: 5 phong cách, chỉnh tốc độ và cao độ, ngắt nghỉ, nhạc nền, tải MP3 kèm phụ đề SRT.',
+};
+
+interface The { slug: string; ten: string; moTa: string; icon: string; href: string; tim: string; loai: string; noiBat: boolean; co?: 'lon' | 'ngang' | 'doc' }
+
+const tuCongCu = (slug: string, noiBat = false): The => {
+  const c = CONG_CU.find((x) => x.slug === slug)!;
+  return {
+    slug,
+    ten: noiBat ? c.ten : (TEN_NGAN[slug] ?? c.ten),
+    moTa: (noiBat ? MO_TA_NOI_BAT[slug] : MO_TA_NGAN[slug]) ?? c.moTa,
+    icon: c.icon,
+    href: linkCongCu(slug),
+    tim: boDau([c.ten, c.moTa, ...c.tuKhoa, slug.replaceAll('-', ' ')].join(' | ')),
+    loai: c.nhom,
+    noiBat,
+  };
+};
+const bds = UNG_DUNG_KHAC.map<The>((u) => ({
+  slug: u.anh,
+  ten: u.ten,
+  moTa: u.moTa,
+  icon: u.icon,
+  href: u.url,
+  tim: boDau([u.ten, u.moTa, ...u.tuKhoa].join(' | ')),
+  loai: 'bat-dong-san',
+  noiBat: true,
+}));
+
+// lưới bento 4 cột x 7 hàng: 2 thẻ lớn 2x2, 2 thẻ ngang 2x1, 2 thẻ dọc 1x2, 12 thẻ 1x1 (8+4+4+12 = 28 ô)
+const ds: The[] = [
+  { ...tuCongCu('tao-giong-doc', true), co: 'lon' },
+  { ...tuCongCu('tach-nen-anh'), co: 'doc' },
+  { ...tuCongCu('tao-phu-de'), co: 'doc' },
+  { ...bds.find((b) => b.slug === 'video-chu-dong')!, co: 'lon' },
+  { ...tuCongCu('cat-video'), co: 'ngang' },
+  tuCongCu('tao-ma-qr'),
+  tuCongCu('nen-anh'),
+  tuCongCu('doi-co-anh'),
+  tuCongCu('dong-logo-anh'),
+  tuCongCu('anh-trich-dan'),
+  tuCongCu('ghep-anh-truoc-sau'),
+  tuCongCu('dem-ky-tu'),
+  tuCongCu('may-nhac-chu'),
+  tuCongCu('tao-prompt'),
+  tuCongCu('tao-favicon'),
+  tuCongCu('dem-token'),
+  tuCongCu('quy-tac-ai'),
+  ...bds.filter((b) => b.slug !== 'video-chu-dong').map((b) => ({ ...b, co: 'ngang' as const })),
+];
+// mọi công cụ đã sẵn sàng phải có mặt trên lưới
+const thieu = CONG_CU.filter((c) => c.sanSang && !ds.some((d) => d.slug === c.slug));
+if (thieu.length) throw new Error(`Trang chủ thiếu thẻ: ${thieu.map((c) => c.slug).join(', ')}`);
+
+const loc = [
+  { ma: 'tat-ca', ten: 'Tất cả', so: ds.length },
+  ...[...NHOM.map((n) => n.ma), 'bat-dong-san'].map((ma) => ({ ma, ten: TEN_LOAI[ma], so: ds.filter((d) => d.loai === ma).length })),
+].filter((l) => l.so > 0);
+---
+
+<div class="loc" role="group" aria-label="Lọc theo nhóm">
+  {
+    loc.map((l, i) => (
+      <button type="button" class="chip" data-loc={l.ma} aria-pressed={i === 0 ? 'true' : 'false'} style={l.ma !== 'tat-ca' ? `--mau:${MAU[l.ma]}` : ''}>
+        {l.ma !== 'tat-ca' && <i aria-hidden="true" />}
+        {l.ten}
+        <span class="so">{l.so}</span>
+      </button>
+    ))
+  }
+</div>
+
+<ul class="luoi" aria-label={`${ds.length} ứng dụng của HPB Media`} data-nhom>
+  {
+    ds.map((d) => (
+      <li class:list={['o-ud', d.co && `co-${d.co}`]} data-muc data-tim={d.tim} data-loai={d.loai} style={`--mau:${MAU[d.loai]}`}>
+        <a class="the-ud" href={d.href}>
+          <img class="anh-muse" src={`/anh/dau-trang/${d.slug}${d.co === 'lon' || d.co === 'ngang' ? '' : '-nho'}.webp`} alt="" width="1600" height="900" loading="lazy" decoding="async" />
+          <span class="phu" aria-hidden="true" />
+          <img class="ui-nho" src={`/anh/ung-dung/${d.slug}.webp`} alt="" width="1200" height="750" loading="lazy" decoding="async" />
+          <span class="nhan-nhom">
+            <Icon name={d.icon} aria-hidden="true" />
+            {TEN_LOAI[d.loai]}
+          </span>
+          <span class="mui" aria-hidden="true"><Icon name="ph:arrow-up-right-bold" /></span>
+          <span class="than">
+            <span class="ten">{d.ten}</span>
+            <span class="mt">{d.moTa}</span>
+          </span>
+        </a>
+      </li>
+    ))
+  }
+</ul>
+
+<style>
+  .loc {
+    display: flex;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding-bottom: 0.25rem;
+    margin-bottom: 1.5rem;
+    scrollbar-width: none;
+  }
+  .loc::-webkit-scrollbar { display: none; }
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    min-height: 44px;
+    padding: 0 1rem;
+    border-radius: 999px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    background: rgb(255 255 255 / 0.04);
+    color: #C3C9E0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    transition: background-color 0.15s, border-color 0.15s, color 0.15s;
+  }
+  .chip i { width: 0.5rem; height: 0.5rem; border-radius: 2px; background: var(--mau); }
+  .chip .so { color: #8E96B8; font-size: 0.75rem; font-variant-numeric: tabular-nums; }
+  .chip:hover { border-color: rgb(255 255 255 / 0.28); color: #fff; }
+  .chip[aria-pressed='true'] { background: #fff; border-color: #fff; color: var(--color-navy); }
+  .chip[aria-pressed='true'] .so { color: var(--color-chu-phu); }
+  .chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .luoi {
+    display: grid;
+    gap: 0.75rem;
+    grid-auto-flow: dense;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .o-ud { min-height: 19rem; }
+  @media (min-width: 40rem) {
+    .luoi { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 17rem; }
+    .o-ud { min-height: 0; }
+    .co-lon, .co-ngang { grid-column: span 2; }
+    .co-lon { grid-row: span 2; }
+  }
+  @media (min-width: 64rem) {
+    .luoi { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-rows: 16.5rem; gap: 1rem; }
+    .co-doc { grid-row: span 2; }
+  }
+
+  /* thẻ ảnh tràn, chữ đè ở đáy trên lớp phủ tối */
+  .the-ud {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: 100%;
+    overflow: hidden;
+    border-radius: 20px;
+    background: #10173A;
+    color: #fff;
+    text-decoration: none;
+    outline: 1px solid rgb(255 255 255 / 0.08);
+    outline-offset: -1px;
+    transition: transform 0.35s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.35s, outline-color 0.35s;
+  }
+  .the-ud:hover {
+    transform: translateY(-4px);
+    outline-color: color-mix(in oklab, var(--mau) 60%, transparent);
+    box-shadow: 0 30px 60px -28px color-mix(in oklab, var(--mau) 75%, transparent);
+  }
+  .the-ud:focus-visible { outline: 2px solid var(--mau); outline-offset: 3px; }
+
+  .anh-muse {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: 72% 30%;
+    transition: transform 0.8s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .the-ud:hover .anh-muse { transform: scale(1.06); }
+  .phu {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      linear-gradient(to top, rgb(10 14 36 / 0.96) 0%, rgb(10 14 36 / 0.7) 32%, rgb(10 14 36 / 0) 62%),
+      linear-gradient(to bottom, rgb(10 14 36 / 0.45), transparent 30%);
+  }
+
+  /* ảnh giao diện app: nằm nghiêng ở góc phải, rê chuột thì dựng thẳng */
+  .ui-nho {
+    position: absolute;
+    z-index: -1;
+    top: 14%;
+    right: -6%;
+    width: 52%;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    object-position: top left;
+    border-radius: 10px;
+    border: 1px solid rgb(255 255 255 / 0.3);
+    box-shadow: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+    transform: rotate(-6deg) translateY(12px);
+    opacity: 0;
+    transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.4s;
+  }
+  .the-ud:hover .ui-nho, .the-ud:focus-visible .ui-nho { opacity: 1; transform: rotate(-4deg) translateY(0); }
+  .co-lon .ui-nho { width: 40%; top: 16%; left: 6%; right: auto; opacity: 1; transform: rotate(-4deg); }
+  .co-lon .the-ud:hover .ui-nho { transform: rotate(0deg) translateY(-6px); }
+  @media (max-width: 39.99rem) { .ui-nho { display: none; } }
+
+  .nhan-nhom {
+    position: absolute;
+    top: 1rem;
+    left: 1rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4375rem;
+    padding: 0.375rem 0.75rem 0.375rem 0.5rem;
+    border-radius: 999px;
+    background: rgb(10 14 36 / 0.62);
+    backdrop-filter: blur(8px);
+    border: 1px solid rgb(255 255 255 / 0.14);
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+  }
+  .nhan-nhom :global(svg) { width: 1rem; height: 1rem; color: var(--mau); }
+  .mui {
+    position: absolute;
+    top: 1rem;
+    right: 1rem;
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 999px;
+    background: #fff;
+    color: var(--color-navy);
+    transform: scale(0.6);
+    opacity: 0;
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.3s;
+  }
+  .mui :global(svg) { width: 1.125rem; height: 1.125rem; }
+  .the-ud:hover .mui, .the-ud:focus-visible .mui { transform: scale(1); opacity: 1; }
+  @media (hover: none) { .mui { transform: none; opacity: 1; width: 2.25rem; height: 2.25rem; } }
+
+  .than {
+    display: flex;
+    flex-direction: column;
+    padding: 1.25rem 1.25rem 1.25rem;
+  }
+  .ten {
+    font-size: 1.1875rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .ten::after {
+    content: '';
+    display: block;
+    width: 2rem;
+    height: 3px;
+    margin-top: 0.625rem;
+    border-radius: 3px;
+    background: var(--mau);
+    transition: width 0.35s cubic-bezier(0.25, 1, 0.5, 1);
+  }
+  .the-ud:hover .ten::after { width: 3.5rem; }
+  .mt {
+    margin-top: 0.625rem;
+    color: rgb(255 255 255 / 0.78);
+    font-size: 0.875rem;
+    line-height: 1.5;
+    text-wrap: pretty;
+  }
+  .co-lon .than { padding: 2rem; max-width: 34rem; }
+  .co-lon .ten { font-size: clamp(1.75rem, 1.2rem + 1.6vw, 2.5rem); line-height: 1.1; }
+  .co-lon .mt { font-size: 1rem; }
+  .co-ngang .than { max-width: 26rem; }
+  .co-ngang .ten { font-size: 1.375rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .the-ud, .the-ud img, .mui, .ten::after { transition: none; }
+  }
+</style>
+
+<script>
+  const nut = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-loc]'));
+  const the = Array.from(document.querySelectorAll<HTMLElement>('.luoi [data-muc]'));
+  const oTim = document.getElementById('tim') as HTMLInputElement | null;
+
+  const chon = (ma: string) => nut.forEach((n) => n.setAttribute('aria-pressed', String(n.dataset.loc === ma)));
+
+  nut.forEach((n) =>
+    n.addEventListener('click', () => {
+      const ma = n.dataset.loc!;
+      // lọc nhóm thì bỏ từ đang tìm để 2 bộ lọc không chồng nhau
+      if (oTim && oTim.value) {
+        oTim.value = '';
+        oTim.dispatchEvent(new Event('input'));
+      }
+      chon(ma);
+      the.forEach((t) => (t.hidden = ma !== 'tat-ca' && t.dataset.loai !== ma));
+      document.getElementById('khong-thay')?.setAttribute('hidden', '');
+      the[0]?.closest('[data-nhom]')?.removeAttribute('hidden');
+    }),
+  );
+  // gõ tìm kiếm thì nút lọc về "Tất cả"
+  oTim?.addEventListener('input', () => chon('tat-ca'));
+</script>

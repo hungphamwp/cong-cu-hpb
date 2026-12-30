@@ -1,0 +1,1547 @@
+---
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import OThaFile from '../../components/OThaFile.astro';
+import { MO_HINH, TEN_HANG, NGUON_GIA, NGAY_GIA, type Hang } from '../../lib/dem-token';
+
+const HANG: Hang[] = ['openai', 'claude', 'gemini', 'deepseek'];
+const ho = [
+  { ma: 'o200k', ten: 'OpenAI GPT-4o, GPT-5, GPT-6', phu: 'bảng mã o200k_base', chinhXac: true },
+  { ma: 'cl100k', ten: 'OpenAI GPT-4, GPT-3.5', phu: 'bảng mã cl100k_base', chinhXac: true },
+  { ma: 'deepseek', ten: 'DeepSeek V4', phu: 'bảng mã chính thức của DeepSeek', chinhXac: true },
+  { ma: 'claude-moi', ten: 'Claude 4.7 trở về sau', phu: 'Fable, Opus 5.x, Sonnet 5.x, Haiku 5.5', chinhXac: false },
+  { ma: 'claude-cu', ten: 'Claude 4.6 trở về trước', phu: 'Sonnet 4.6, Haiku 4.5', chinhXac: false },
+  { ma: 'gemini', ten: 'Google Gemini', phu: 'đo theo bảng mã Gemma 4', chinhXac: false },
+];
+const DUOI_FILE =
+  '.txt,.md,.markdown,.mdx,.json,.jsonl,.csv,.tsv,.js,.mjs,.cjs,.ts,.tsx,.jsx,.py,.php,.html,.htm,.css,.scss,.vue,.svelte,.astro,.java,.kt,.go,.rs,.rb,.c,.cpp,.h,.cs,.swift,.dart,.sql,.yml,.yaml,.toml,.xml,.sh,.log,.srt,.vtt,text/*';
+
+const buoc: [string, string, string] = [
+  'Dán văn bản, prompt hoặc mã nguồn vào ô (hay kéo thả file .txt, .md, .json, .csv, mã nguồn). Số token của từng họ mô hình hiện ngay, họ nào chỉ ước tính được thì có ghi rõ.',
+  'Mở tab “Xem từng token” để thấy chữ bị cắt thành token ra sao, bấm “So với bản không dấu” để biết tiếng Việt có dấu tốn thêm bao nhiêu.',
+  'Ở tab “Bảng chi phí”, chọn các mô hình muốn so, nhập token đầu ra và số lượt gọi mỗi ngày để xem chi phí 1 lượt, mỗi ngày, mỗi tháng bằng USD và VND. Sửa giá nếu hãng đổi giá, rồi xuất CSV.',
+];
+const hoiDap = [
+  {
+    hoi: 'Token là gì, vì sao không tính theo số từ?',
+    dap: 'Token là mảnh chữ mà mô hình AI đọc và tính tiền, có thể là 1 từ, 1 phần của từ, 1 dấu câu hay 1 khoảng trắng. Mỗi hãng dùng bảng mã (tokenizer) riêng nên cùng 1 đoạn chữ ra số token khác nhau. Các hãng đều tính tiền API theo token đầu vào và token đầu ra, không theo số từ.',
+  },
+  {
+    hoi: 'Số token của Claude và Gemini có chính xác không?',
+    dap: 'Không, đó là số ước tính và trang luôn ghi rõ chữ “ước tính” kèm biên sai số. Anthropic và Google không công bố bảng mã của Claude, Gemini. Với Gemini, công cụ nhân số token o200k với hệ số đo bằng bảng mã Gemma 4 của Google (tiếng Việt 0,95, tiếng Anh 1,04, mã nguồn 1,16). Với Claude 4.7 trở về sau, hệ số là 1,5, suy từ con số Anthropic công bố: 1 triệu token khoảng 555 nghìn từ tiếng Anh. Cần số chính xác thì dùng API đếm token miễn phí của từng hãng.',
+  },
+  {
+    hoi: 'Viết tiếng Việt có dấu có tốn token hơn bản không dấu không?',
+    dap: 'Tuỳ bảng mã. Với o200k_base của OpenAI, đoạn tiếng Việt có dấu thường không tốn hơn, có khi còn ít token hơn bản bỏ dấu. Với DeepSeek V4, đoạn tiếng Việt có dấu tốn hơn bản không dấu khoảng 30% đến 40% (đo ngày 24/12/2026). Bấm nút “So với bản không dấu” để đo ngay trên chữ của bạn. Đừng bỏ dấu để tiết kiệm: mô hình hiểu sai nghĩa sẽ tốn nhiều lượt sửa hơn.',
+  },
+  {
+    hoi: 'Giá trong bảng lấy ở đâu, có cập nhật không?',
+    dap: `Giá mỗi triệu token lấy từ trang giá chính thức của Anthropic, OpenAI, Google và DeepSeek ngày ${NGAY_GIA}, có link nguồn ngay dưới bảng. Hãng có thể đổi giá bất cứ lúc nào, nên mọi ô giá đều sửa được, công cụ nhớ giá bạn sửa cho lần sau. Bảng có tuỳ chọn tỉ lệ trúng cache, gửi theo lô (Batch API giảm 50%) và giờ thấp điểm của DeepSeek.`,
+  },
+  {
+    hoi: 'Văn bản và file tôi đưa vào có bị gửi đi không?',
+    dap: 'Không. Bảng mã OpenAI và DeepSeek chạy ngay trong trình duyệt, chữ không gửi tới máy chủ nào và công cụ không gọi API AI. Văn bản, mô hình đã chọn và giá bạn sửa chỉ lưu trong bộ nhớ trình duyệt trên máy bạn; bấm “Xoá” là xoá bản lưu.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="dem-token"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Đếm token GPT, DeepSeek chính xác, ước tính Claude, Gemini; xem từng token, so tiếng Việt có dấu, tính chi phí API ra USD và VND. Miễn phí."
+>
+  <div class="grid gap-8 lg:grid-cols-12 lg:gap-x-10">
+    <div class="min-w-0 lg:col-span-7">
+      <div class="mb-1.5 flex items-end justify-between gap-3">
+        <label for="o-chu" class="nhan-o mb-0!">Văn bản, prompt hoặc mã nguồn</label>
+        <span id="da-luu" class="ghi-chu flex items-center gap-1.5 text-[0.8125rem]!" hidden>
+          <Icon name="ph:check-circle" class="size-4 text-luc" aria-hidden="true" />Đã lưu trên máy
+        </span>
+      </div>
+      <textarea id="o-chu" class="o-nhap o-chu" placeholder="Dán prompt, bài viết hoặc mã nguồn vào đây" spellcheck="false" aria-describedby="goi-y-chu"></textarea>
+      <p id="goi-y-chu" class="ghi-chu mt-2" aria-live="polite">Chưa có chữ nào. Dán chữ, kéo thả file hoặc bấm “Dùng thử mẫu”.</p>
+      <div id="loi" class="bao-loi mt-3" role="alert" hidden>
+        <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+      </div>
+      <div class="hang-nut mt-4">
+        <Nut id="nut-mau" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+        <Nut id="nut-chep" kieu="phu" icon="ph:copy" disabled>Sao chép kết quả</Nut>
+        <Nut id="nut-xoa" kieu="ma" icon="ph:eraser" disabled>Xoá</Nut>
+      </div>
+      <OThaFile id="tha-file" gon accept={DUOI_FILE} multiple icon="ph:file-code" tieuDe="Mở file văn bản hoặc mã nguồn" ghiChu="Kéo thả .txt, .md, .json, .csv, .js, .py… tối đa 10 MB" class="mt-4" />
+    </div>
+
+    <div class="min-w-0 lg:col-span-5">
+      <div class="the-so">
+        <div class="so-chinh">
+          <p class="nhan-so">Token GPT <span class="font-medium text-chu-phu">(o200k_base)</span></p>
+          <p class="gia-tri"><span id="so-o200k">0</span><span id="dang-dem" class="dang-dem" hidden><Icon name="ph:spinner-gap-bold" class="quay" aria-hidden="true" />Đang đếm</span></p>
+        </div>
+        <dl class="so-phu">
+          <div><dt>Ký tự</dt><dd id="so-ky-tu">0</dd></div>
+          <div><dt>Từ</dt><dd id="so-tu">0</dd></div>
+          <div><dt>Token mỗi từ</dt><dd id="ti-le">0</dd></div>
+        </dl>
+      </div>
+
+      <h2 class="tieu-de-nho mt-5">Theo từng họ mô hình</h2>
+      <ul class="ds-ho mt-2" aria-live="off">
+        {
+          ho.map((h) => (
+            <li class="ho" data-ho={h.ma}>
+              <div class="min-w-0">
+                <p class="ten-ho">{h.ten}</p>
+                <p class="phu-ho">
+                  <span class:list={['nhan-loai', h.chinhXac ? 'chinh-xac' : 'uoc-tinh']}>{h.chinhXac ? 'Chính xác' : 'Ước tính'}</span>
+                  {h.phu}
+                </p>
+              </div>
+              <p class="so-ho">
+                <span data-so>0</span>
+                {!h.chinhXac && <span class="bien" data-bien />}
+              </p>
+            </li>
+          ))
+        }
+      </ul>
+
+      <div class="mt-4">
+        <Nut id="nut-khong-dau" kieu="phu" icon="ph:text-aa" disabled day>So với bản không dấu</Nut>
+        <div id="kq-khong-dau" class="kq-khong-dau mt-3" aria-live="polite" hidden></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="khoi-tab mt-8 border-t border-vien pt-7" data-nhom-tab>
+    <div class="hang-tab" role="tablist" aria-label="Kết quả">
+      <button type="button" role="tab" class="tab" id="tab-chi-phi" aria-controls="pn-chi-phi" aria-selected="true">
+        <Icon name="ph:calculator" aria-hidden="true" />Bảng chi phí
+      </button>
+      <button type="button" role="tab" class="tab" id="tab-token" aria-controls="pn-token" aria-selected="false" tabindex="-1">
+        <Icon name="ph:highlighter" aria-hidden="true" />Xem từng token
+      </button>
+      <button type="button" role="tab" class="tab" id="tab-ngu-canh" aria-controls="pn-ngu-canh" aria-selected="false" tabindex="-1">
+        <Icon name="ph:gauge" aria-hidden="true" />Cửa sổ ngữ cảnh
+      </button>
+      <button type="button" role="tab" class="tab" id="tab-cach-dem" aria-controls="pn-cach-dem" aria-selected="false" tabindex="-1">
+        <Icon name="ph:info" aria-hidden="true" />Cách đếm
+      </button>
+    </div>
+    <div class="noi-dung-tab">
+      <!-- Bảng chi phí -->
+      <div id="pn-chi-phi" role="tabpanel" aria-labelledby="tab-chi-phi">
+        <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+          <h3 class="tieu-de-nho">Chọn mô hình để so</h3>
+          <div class="flex gap-1">
+            <button type="button" class="nut-chu" id="chon-het">Chọn tất cả</button>
+            <button type="button" class="nut-chu" id="bo-chon">Bỏ chọn</button>
+          </div>
+        </div>
+        <div class="luoi-hang mt-3">
+          {
+            HANG.map((hg) => (
+              <fieldset class="nhom-hang">
+                <legend class="ten-hang">{TEN_HANG[hg]}</legend>
+                <div class="flex flex-wrap gap-2">
+                  {MO_HINH.filter((m) => m.hang === hg).map((m) => (
+                    <button type="button" class="chon chip-mh" data-mo-hinh={m.ma} aria-pressed={m.macDinh ? 'true' : 'false'}>
+                      <Icon name="ph:check-bold" class="dau-chon" aria-hidden="true" />
+                      {m.ten}
+                    </button>
+                  ))}
+                </div>
+              </fieldset>
+            ))
+          }
+        </div>
+
+        <div class="luoi-tuy-chon mt-6">
+          <div class="rong-2">
+            <label for="che-do-vao" class="nhan-o">Token đầu vào mỗi lượt</label>
+            <select id="che-do-vao" class="o-nhap" data-luu>
+              <option value="van-ban" selected>Theo văn bản ở trên</option>
+              <option value="tu-nhap">Tự nhập số token</option>
+            </select>
+          </div>
+          <div>
+            <label for="token-vao" class="nhan-o">Số token đầu vào</label>
+            <input id="token-vao" type="number" inputmode="numeric" class="o-nhap" min="0" step="1" value="2000" data-luu disabled />
+          </div>
+          <div>
+            <label for="token-he-thong" class="nhan-o">Token hệ thống mỗi lượt</label>
+            <input id="token-he-thong" type="number" inputmode="numeric" class="o-nhap" min="0" step="1" value="0" data-luu />
+          </div>
+          <div>
+            <label for="token-ra" class="nhan-o">Token đầu ra mỗi lượt</label>
+            <input id="token-ra" type="number" inputmode="numeric" class="o-nhap" min="0" step="1" value="500" data-luu />
+          </div>
+          <div>
+            <label for="luot-ngay" class="nhan-o">Số lượt gọi mỗi ngày</label>
+            <input id="luot-ngay" type="number" inputmode="numeric" class="o-nhap" min="0" step="1" value="100" data-luu />
+          </div>
+          <div>
+            <label for="so-ngay" class="nhan-o">Số ngày mỗi tháng</label>
+            <input id="so-ngay" type="number" inputmode="numeric" class="o-nhap" min="1" max="31" step="1" value="30" data-luu />
+          </div>
+          <div>
+            <label for="ty-gia" class="nhan-o">Tỷ giá 1 USD <span class="font-normal text-chu-phu">(VND)</span></label>
+            <input id="ty-gia" type="number" inputmode="numeric" class="o-nhap" min="1" step="10" value="26400" data-luu />
+          </div>
+          <div class="rong-2">
+            <div class="flex items-baseline justify-between gap-3">
+              <label for="ti-le-cache" class="nhan-o">Đầu vào trúng cache</label>
+              <output id="nhan-cache" for="ti-le-cache" class="text-sm font-bold tabular-nums">0%</output>
+            </div>
+            <input id="ti-le-cache" type="range" class="truot" min="0" max="100" step="5" value="0" data-luu />
+          </div>
+        </div>
+        <div class="mt-2 flex flex-wrap gap-x-6 gap-y-1">
+          <label class="hop-chon"><input type="checkbox" id="dung-batch" data-luu /> Gửi theo lô (Batch API, giảm 50%)</label>
+          <label class="hop-chon"><input type="checkbox" id="thap-diem" data-luu /> DeepSeek giờ thấp điểm (giảm 50%)</label>
+        </div>
+
+        <p id="gia-rong" class="rong-nho mt-5">Chọn ít nhất 1 mô hình để xem chi phí.</p>
+        <div id="bang-gia" class="bang-gia mt-5" hidden>
+          <div class="hang-gia dau" aria-hidden="true">
+            <span>Mô hình</span><span>Token vào / ra</span><span>Giá 1 triệu token (USD)</span><span>1 lượt</span><span>Mỗi ngày</span><span>Mỗi tháng</span>
+          </div>
+          <div id="ds-gia"></div>
+        </div>
+        <div class="hang-nut mt-5">
+          <Nut id="nut-csv" kieu="phu" icon="ph:file-csv" disabled>Xuất CSV</Nut>
+          <Nut id="nut-chep-bang" kieu="phu" icon="ph:copy" disabled>Sao chép bảng</Nut>
+          <Nut id="nut-gia-goc" kieu="ma" icon="ph:arrow-counter-clockwise">Khôi phục giá gốc</Nut>
+        </div>
+        <div class="nguon-gia mt-5">
+          <p>
+            <Icon name="ph:calendar-check" aria-hidden="true" />
+            <span>Giá cập nhật ngày <b>{NGAY_GIA}</b> theo trang giá chính thức:{' '}
+              {HANG.map((hg, i) => (
+                <>
+                  <a href={NGUON_GIA[hg]} target="_blank" rel="noopener">{TEN_HANG[hg]}</a>{i < HANG.length - 1 ? ', ' : '.'}
+                </>
+              ))}
+            </span>
+          </p>
+          <p class="mt-1.5">
+            Giá OpenAI, Gemini là mức Standard; giá DeepSeek là giờ cao điểm. Chưa tính phí ghi cache (Claude tính 1,25 lần giá đầu vào cho lần ghi đầu), thuế và phí công cụ như tìm kiếm web.
+          </p>
+        </div>
+      </div>
+
+      <!-- Xem từng token -->
+      <div id="pn-token" role="tabpanel" aria-labelledby="tab-token" hidden>
+        <div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
+          <div class="chon-nhom" role="radiogroup" aria-label="Bảng mã">
+            <button type="button" class="chon" role="radio" data-xem="o200k" aria-checked="true">GPT o200k</button>
+            <button type="button" class="chon" role="radio" data-xem="cl100k" aria-checked="false">GPT cl100k</button>
+            <button type="button" class="chon" role="radio" data-xem="deepseek" aria-checked="false">DeepSeek V4</button>
+          </div>
+          <label class="hop-chon"><input type="checkbox" id="hien-ma" data-luu /> Hiện mã số token</label>
+        </div>
+        <p id="tom-token" class="ghi-chu mt-3" aria-live="polite">Dán chữ vào ô phía trên để xem từng token.</p>
+        <div id="khung-token" class="khung-token mt-3" tabindex="0" aria-label="Văn bản tô màu theo token"></div>
+        <p class="ghi-chu mt-3">Mỗi màu là 1 token. Ô có viền gạch là ký tự bị chia thành nhiều token (chữ có dấu, emoji). Claude và Gemini không công bố bảng mã nên không xem được từng token.</p>
+      </div>
+
+      <!-- Cửa sổ ngữ cảnh -->
+      <div id="pn-ngu-canh" role="tabpanel" aria-labelledby="tab-ngu-canh" hidden>
+        <p class="ghi-chu">Văn bản ở trên (cộng prompt hệ thống và token đầu ra dự kiến) chiếm bao nhiêu phần cửa sổ ngữ cảnh của từng mô hình đã chọn.</p>
+        <p id="ngu-canh-rong" class="rong-nho mt-4">Chọn mô hình ở tab “Bảng chi phí” để xem.</p>
+        <ul id="ds-ngu-canh" class="ds-ngu-canh mt-4"></ul>
+      </div>
+
+      <!-- Cách đếm -->
+      <div id="pn-cach-dem" role="tabpanel" aria-labelledby="tab-cach-dem" hidden>
+        <div class="grid gap-6 md:grid-cols-2">
+          <section class="cach-dem">
+            <h3><span class="nhan-loai chinh-xac">Chính xác</span> Đếm bằng bảng mã công khai</h3>
+            <ul>
+              <li><b>OpenAI o200k_base</b>: bảng mã của GPT-4o, GPT-4.1, GPT-5, chạy bằng thư viện gpt-tokenizer. OpenAI chưa công bố bảng mã riêng cho dòng GPT-6 nên công cụ dùng o200k_base cho các mô hình này.</li>
+              <li><b>OpenAI cl100k_base</b>: bảng mã của GPT-4, GPT-3.5.</li>
+              <li><b>DeepSeek V4</b>: file bảng mã chính thức DeepSeek phát hành cùng mô hình V4 và V4.1 (giấy phép MIT), nạp khoảng 4 MB lần đầu.</li>
+            </ul>
+            <p class="ghi-chu mt-2">Số đếm là token của riêng văn bản. Khi gọi API, mỗi tin nhắn còn cộng vài token định dạng hội thoại.</p>
+          </section>
+          <section class="cach-dem">
+            <h3><span class="nhan-loai uoc-tinh">Ước tính</span> Họ không công bố bảng mã</h3>
+            <ul>
+              <li><b>Gemini</b>: số token o200k nhân hệ số đo bằng bảng mã Gemma 4 của Google ngày {NGAY_GIA}: tiếng Việt 0,95, tiếng Anh 1,04, mã nguồn 1,16. Công cụ tự pha hệ số theo tỉ lệ chữ có dấu và ký hiệu lập trình. Sai số khoảng ±15%.</li>
+              <li><b>Claude 4.7 trở về sau</b>: số token o200k nhân 1,5. Anthropic công bố 1 triệu token khoảng 555 nghìn từ tiếng Anh, tức khoảng 1,8 token mỗi từ, còn o200k đo được khoảng 1,2 token mỗi từ. Sai số khoảng ±25%, tiếng Việt có thể lệch hơn.</li>
+              <li><b>Claude 4.6 trở về trước</b>: bảng mã cũ ra ít hơn bảng mã mới khoảng 30% theo Anthropic, nên lấy hệ số 1,15.</li>
+            </ul>
+            <p class="ghi-chu mt-2">Cần số chính xác: dùng API đếm token miễn phí của Anthropic (count_tokens) hoặc Google (countTokens).</p>
+          </section>
+        </div>
+      </div>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  .o-chu {
+    min-height: 15rem;
+    height: 15rem;
+    padding: 1rem 1.125rem;
+    line-height: 1.6;
+    resize: vertical;
+    font-size: 0.9375rem;
+  }
+  .hang-nut {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.625rem;
+  }
+  @media (min-width: 64rem) {
+    .o-chu {
+      height: 24rem;
+    }
+  }
+  @media (max-width: 39.99rem) {
+    .hang-nut {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+    }
+    .hang-nut > :first-child {
+      grid-column: 1 / -1;
+    }
+    .hang-nut > :global(*) {
+      min-width: 0;
+      padding-inline: 0.75rem;
+      white-space: normal;
+    }
+  }
+  .the-so {
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    overflow: hidden;
+    background: var(--color-nen);
+  }
+  .so-chinh {
+    padding: 1.125rem 1.25rem 1rem;
+    background:
+      radial-gradient(22rem 10rem at 100% 0%, color-mix(in oklab, var(--mau) 26%, transparent), transparent 70%),
+      #fff;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .nhan-so {
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .gia-tri {
+    display: flex;
+    align-items: baseline;
+    gap: 0.75rem;
+    margin-top: 0.125rem;
+    font-size: 3rem;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.03em;
+    font-variant-numeric: tabular-nums;
+  }
+  .dang-dem {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: var(--color-chu-phu);
+  }
+  .dang-dem :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  :global(.quay) {
+    animation: quay 0.9s linear infinite;
+  }
+  @keyframes quay {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  .so-phu {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1px;
+    background: var(--color-vien);
+  }
+  .so-phu > div {
+    display: flex;
+    flex-direction: column-reverse;
+    justify-content: flex-end;
+    gap: 0.125rem;
+    padding: 0.75rem 1rem;
+    background: var(--color-nen);
+    min-width: 0;
+  }
+  .so-phu dt {
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .so-phu dd {
+    font-size: 1.25rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    overflow-wrap: anywhere;
+  }
+  .tieu-de-nho {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .ds-ho {
+    border-top: 1px solid var(--color-vien);
+  }
+  .ho {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 0;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .ten-ho {
+    font-size: 0.9375rem;
+    font-weight: 600;
+  }
+  .phu-ho {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    margin-top: 0.125rem;
+    font-size: 0.8125rem;
+    color: var(--color-chu-phu);
+  }
+  .nhan-loai {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.0625rem 0.5rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    white-space: nowrap;
+  }
+  .nhan-loai.chinh-xac {
+    background: #e3f5ec;
+    color: #0b6a42;
+  }
+  .nhan-loai.uoc-tinh {
+    background: #fff3dc;
+    color: #8a5300;
+  }
+  .so-ho {
+    flex: none;
+    text-align: right;
+    font-size: 1.125rem;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .so-ho .bien {
+    display: block;
+    font-size: 0.75rem;
+    font-weight: 500;
+    color: var(--color-chu-phu);
+  }
+  .ho[data-uoc] [data-so]::before {
+    content: '≈ ';
+    color: var(--color-chu-phu);
+    font-weight: 500;
+  }
+  .ho[data-dang-nap] [data-so] {
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+  }
+  .kq-khong-dau {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-nut);
+    background: var(--color-xanh-nhat);
+    font-size: 0.875rem;
+    line-height: 1.55;
+    color: var(--color-chu);
+  }
+  .kq-khong-dau :global(table) {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .kq-khong-dau :global(th),
+  .kq-khong-dau :global(td) {
+    padding: 0.25rem 0;
+    text-align: right;
+    font-weight: 500;
+  }
+  .kq-khong-dau :global(th:first-child),
+  .kq-khong-dau :global(td:first-child) {
+    text-align: left;
+  }
+  .kq-khong-dau :global(thead th) {
+    font-size: 0.75rem;
+    color: var(--color-chu-phu);
+  }
+  .kq-khong-dau :global(.tang) {
+    font-weight: 700;
+    color: #8f0b20;
+  }
+  /* tab, giống công cụ đếm ký tự */
+  .hang-tab {
+    display: flex;
+    gap: 0.25rem;
+    border-bottom: 1px solid var(--color-vien);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    flex: none;
+    min-height: 46px;
+    padding: 0.5rem 0.875rem;
+    margin-bottom: -1px;
+    border-bottom: 3px solid transparent;
+    font-size: 0.9375rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+    white-space: nowrap;
+  }
+  .tab :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  .tab:hover {
+    color: var(--color-chu);
+  }
+  .tab[aria-selected='true'] {
+    color: var(--color-xanh-dam);
+    border-bottom-color: var(--color-xanh);
+  }
+  @media (max-width: 39.99rem) {
+    .hang-tab {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+    .tab {
+      flex-direction: column;
+      gap: 0.125rem;
+      padding: 0.5rem 0.125rem;
+      font-size: 0.75rem;
+      white-space: normal;
+      text-align: center;
+      line-height: 1.2;
+    }
+  }
+  @media (min-width: 40rem) and (max-width: 63.99rem) {
+    .tab {
+      padding: 0.5rem 0.625rem;
+      font-size: 0.875rem;
+    }
+  }
+  .noi-dung-tab {
+    padding-top: 1.25rem;
+  }
+  .nut-chu {
+    min-height: 44px;
+    padding: 0 0.625rem;
+    border-radius: var(--radius-nut);
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--color-xanh-dam);
+  }
+  .nut-chu:hover {
+    background: var(--color-xanh-nhat);
+  }
+  .luoi-hang {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 64rem) {
+    .luoi-hang {
+      grid-template-columns: 1fr 1fr;
+      gap: 1.25rem 2rem;
+    }
+  }
+  .nhom-hang {
+    min-width: 0;
+  }
+  .ten-hang {
+    margin-bottom: 0.5rem;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    color: var(--color-chu-phu);
+  }
+  .chip-mh {
+    padding-left: 0.75rem;
+  }
+  .chip-mh :global(.dau-chon) {
+    display: none;
+  }
+  .chip-mh[aria-pressed='true'] :global(.dau-chon) {
+    display: block;
+  }
+  .luoi-tuy-chon {
+    display: grid;
+    gap: 0.875rem 1rem;
+    grid-template-columns: 1fr 1fr;
+    align-items: end;
+  }
+  @media (min-width: 64rem) {
+    .luoi-tuy-chon {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .luoi-tuy-chon > .rong-2 {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 40rem) {
+    .luoi-tuy-chon > .rong-2 {
+      grid-column: auto;
+    }
+  }
+  .bang-gia :global(.nhan-tk) {
+    font-weight: 600;
+  }
+  @media (min-width: 64rem) {
+    .bang-gia :global(.nhan-tk) {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip: rect(0 0 0 0);
+    }
+  }
+  .luoi-tuy-chon .o-nhap:disabled {
+    background: var(--color-nen);
+    color: var(--color-chu-phu);
+  }
+  .hop-chon {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+  .hop-chon input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+  }
+  .rong-nho {
+    padding: 1.25rem;
+    background: var(--color-nen);
+    border-radius: var(--radius-nut);
+    font-size: 0.9375rem;
+    color: var(--color-chu-phu);
+  }
+  /* bảng giá: màn rộng xếp cột, điện thoại xếp thẻ */
+  .bang-gia {
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    overflow: hidden;
+  }
+  .bang-gia :global(.hang-gia) {
+    display: grid;
+    gap: 0.5rem 1rem;
+    padding: 0.875rem 1rem;
+    border-top: 1px solid var(--color-vien);
+    grid-template-columns: 1fr 1fr;
+    grid-template-areas:
+      'ten ten'
+      'tk tk'
+      'gia gia'
+      'luot ngay'
+      'thang thang';
+    font-size: 0.875rem;
+  }
+  .bang-gia :global(.hang-gia.dau) {
+    display: none;
+  }
+  @media (min-width: 64rem) {
+    .bang-gia :global(.hang-gia) {
+      grid-template-columns: minmax(10rem, 1.3fr) minmax(7rem, 0.9fr) minmax(12rem, 1.3fr) minmax(6rem, 0.8fr) minmax(6rem, 0.8fr) minmax(8rem, 1fr);
+      grid-template-areas: 'ten tk gia luot ngay thang';
+      align-items: center;
+    }
+    .bang-gia :global(.hang-gia.dau) {
+      display: grid;
+      border-top: 0;
+      background: var(--color-nen);
+      font-size: 0.75rem;
+      font-weight: 700;
+      color: var(--color-chu-phu);
+    }
+    .bang-gia :global(.hang-gia.dau > :nth-child(n + 4)) {
+      text-align: right;
+    }
+    .bang-gia :global(.o-tien) {
+      text-align: right;
+    }
+  }
+  .bang-gia :global(#ds-gia > .hang-gia:first-child) {
+    border-top: 0;
+  }
+  @media (min-width: 64rem) {
+    .bang-gia :global(#ds-gia > .hang-gia:first-child) {
+      border-top: 1px solid var(--color-vien);
+    }
+  }
+  .bang-gia :global(.hang-gia[data-re-nhat]) {
+    background: #f1fbf6;
+  }
+  .bang-gia :global(.o-ten) {
+    grid-area: ten;
+    min-width: 0;
+  }
+  .bang-gia :global(.o-ten b) {
+    display: block;
+    font-size: 0.9375rem;
+  }
+  .bang-gia :global(.o-ten small) {
+    display: block;
+    margin-top: 0.125rem;
+    font-size: 0.75rem;
+    line-height: 1.4;
+    color: var(--color-chu-phu);
+  }
+  .bang-gia :global(.re-nhat) {
+    display: inline-block;
+    margin-left: 0.375rem;
+    padding: 0 0.5rem;
+    border-radius: 999px;
+    background: #0b7a4b;
+    color: #fff;
+    font-size: 0.6875rem;
+    font-weight: 700;
+    vertical-align: 0.125rem;
+  }
+  .bang-gia :global(.o-tk) {
+    grid-area: tk;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-chu-phu);
+  }
+  .bang-gia :global(.o-gia) {
+    grid-area: gia;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.375rem;
+  }
+  .bang-gia :global(.o-gia label) {
+    display: flex;
+    flex-direction: column;
+    gap: 0.125rem;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+  }
+  .bang-gia :global(.o-gia input) {
+    min-height: 44px;
+    padding: 0.375rem 0.5rem;
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .bang-gia :global(.o-gia input[data-da-sua]) {
+    border-color: #e0a400;
+    background: #fffaf0;
+  }
+  .bang-gia :global(.o-tien) {
+    font-variant-numeric: tabular-nums;
+  }
+  .bang-gia :global(.o-tien b) {
+    display: block;
+    font-size: 0.9375rem;
+  }
+  .bang-gia :global(.o-tien small) {
+    display: block;
+    font-size: 0.75rem;
+    color: var(--color-chu-phu);
+  }
+  .bang-gia :global(.o-tien .nhan-dt) {
+    display: block;
+    font-size: 0.6875rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+  }
+  @media (min-width: 64rem) {
+    .bang-gia :global(.o-tien .nhan-dt) {
+      display: none;
+    }
+  }
+  .bang-gia :global([data-mot-luot]) {
+    grid-area: luot;
+  }
+  .bang-gia :global([data-moi-ngay]) {
+    grid-area: ngay;
+  }
+  .bang-gia :global([data-moi-thang]) {
+    grid-area: thang;
+  }
+  .bang-gia :global([data-moi-thang] b) {
+    font-size: 1.0625rem;
+    color: var(--color-xanh-dam);
+  }
+  .nguon-gia {
+    padding: 0.875rem 1rem;
+    border-radius: var(--radius-nut);
+    background: var(--color-nen);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    color: var(--color-chu-phu);
+  }
+  .nguon-gia p:first-child {
+    display: flex;
+    gap: 0.5rem;
+    align-items: flex-start;
+  }
+  .nguon-gia :global(svg) {
+    flex: none;
+    width: 1.125rem;
+    height: 1.125rem;
+    margin-top: 0.125rem;
+    color: var(--color-luc);
+  }
+  .nguon-gia a {
+    display: inline-block;
+    padding-block: 0.375rem;
+    font-weight: 600;
+    color: var(--color-xanh-dam);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* xem token */
+  .khung-token {
+    min-height: 8rem;
+    max-height: 26rem;
+    overflow: auto;
+    padding: 1rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    background: #fff;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+    line-height: 1.9;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+  .khung-token:empty {
+    display: none;
+  }
+  .khung-token :global(span) {
+    border-radius: 3px;
+    padding: 0.0625rem 0;
+  }
+  .khung-token :global(.t0) { background: #dbe4ff; }
+  .khung-token :global(.t1) { background: #c9f2e3; }
+  .khung-token :global(.t2) { background: #ffe1bd; }
+  .khung-token :global(.t3) { background: #f5d4ff; }
+  .khung-token :global(.t4) { background: #c8eefc; }
+  .khung-token :global(.t5) { background: #ffd5dc; }
+  .khung-token :global(.t6) { background: #e6f5bf; }
+  .khung-token :global(span[data-nhieu]) {
+    outline: 1px dashed #8a90ab;
+  }
+  .khung-token :global(sub) {
+    margin: 0 0.125rem;
+    font-size: 0.625rem;
+    color: #5b6280;
+  }
+  /* ngữ cảnh */
+  .ds-ngu-canh :global(li) {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-vien);
+  }
+  .ds-ngu-canh :global(.dong) {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 1rem;
+    font-size: 0.875rem;
+  }
+  .ds-ngu-canh :global(.dong b) {
+    font-weight: 700;
+  }
+  .ds-ngu-canh :global(.dong span) {
+    color: var(--color-chu-phu);
+    font-variant-numeric: tabular-nums;
+  }
+  .ds-ngu-canh :global(.ranh) {
+    height: 8px;
+    margin-top: 0.5rem;
+    border-radius: 999px;
+    background: var(--color-vien);
+    overflow: hidden;
+  }
+  .ds-ngu-canh :global(.vach) {
+    height: 100%;
+    min-width: 2px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--color-xanh), var(--color-tim));
+  }
+  .ds-ngu-canh :global(li[data-vuot] .vach) {
+    background: var(--color-do);
+  }
+  .ds-ngu-canh :global(li[data-vuot] .dong span) {
+    color: var(--color-do);
+    font-weight: 700;
+  }
+  .cach-dem {
+    padding: 1.125rem 1.25rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+  }
+  .cach-dem h3 {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .cach-dem ul {
+    margin-top: 0.75rem;
+    display: grid;
+    gap: 0.625rem;
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: var(--color-chu);
+  }
+  .cach-dem li {
+    padding-left: 1rem;
+    position: relative;
+  }
+  .cach-dem li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.6em;
+    width: 0.375rem;
+    height: 0.375rem;
+    border-radius: 50%;
+    background: var(--color-xanh);
+  }
+</style>
+
+<script>
+  import { lay, baoLoi, nhayChu, nhuongLuot } from '../../lib/giao-dien';
+  import { taiBlob } from '../../lib/tai-ve';
+  import { ganTuDongLuu, napTuyChon, luuTuyChon, xoaTuyChon } from '../../lib/luu-tuy-chon';
+  import { napBangMa, tachManh, type BangMa } from '../../lib/tach-token';
+  import {
+    MO_HINH,
+    TEN_HANG,
+    NGAY_GIA,
+    CHU_MAU,
+    BIEN_UOC_TINH,
+    boDauGiuNguyen,
+    uocTinh,
+    laUocTinh,
+    chiPhiMotLuot,
+    usd,
+    vnd,
+    soNguyen,
+    oCsv,
+    timMoHinh,
+    type BoDem,
+    type Gia,
+    type MoHinh,
+  } from '../../lib/dem-token';
+
+  const APP = 'dem-token';
+  const KHOA_CHU = 'dem-token-chu';
+  const KHOA_MH = 'dem-token-mo-hinh';
+  const KHOA_GIA = 'dem-token-gia';
+  const GIOI_HAN_FILE = 10 * 1024 * 1024;
+
+  const o = lay<HTMLTextAreaElement>('#o-chu');
+  const loi = lay('#loi');
+  const goiY = lay('#goi-y-chu');
+  const daLuu = lay('#da-luu');
+  const nutChep = lay<HTMLButtonElement>('#nut-chep');
+  const nutXoa = lay<HTMLButtonElement>('#nut-xoa');
+  const nutKhongDau = lay<HTMLButtonElement>('#nut-khong-dau');
+  const kqKhongDau = lay('#kq-khong-dau');
+  const dangDem = lay('#dang-dem');
+  const cheDoVao = lay<HTMLSelectElement>('#che-do-vao');
+  const oTokenVao = lay<HTMLInputElement>('#token-vao');
+  const oHeThong = lay<HTMLInputElement>('#token-he-thong');
+  const oTokenRa = lay<HTMLInputElement>('#token-ra');
+  const oLuot = lay<HTMLInputElement>('#luot-ngay');
+  const oSoNgay = lay<HTMLInputElement>('#so-ngay');
+  const oTyGia = lay<HTMLInputElement>('#ty-gia');
+  const oCache = lay<HTMLInputElement>('#ti-le-cache');
+  const oBatch = lay<HTMLInputElement>('#dung-batch');
+  const oThapDiem = lay<HTMLInputElement>('#thap-diem');
+  const dsGia = lay('#ds-gia');
+  const nutCsv = lay<HTMLButtonElement>('#nut-csv');
+  const nutChepBang = lay<HTMLButtonElement>('#nut-chep-bang');
+  const khungToken = lay('#khung-token');
+  const hienMa = lay<HTMLInputElement>('#hien-ma');
+  const soNhap = (e: HTMLInputElement, macDinh = 0) => {
+    const n = Number(e.value);
+    return Number.isFinite(n) && n >= 0 ? n : macDinh;
+  };
+  const so1 = (n: number, le = 2) => n.toLocaleString('vi-VN', { maximumFractionDigits: le });
+
+  // ---------- Tab ----------
+  document.querySelectorAll<HTMLElement>('[data-nhom-tab]').forEach((nhom) => {
+    const tabs = Array.from(nhom.querySelectorAll<HTMLButtonElement>(':scope > [role="tablist"] [role="tab"]'));
+    const chon = (t: HTMLButtonElement, focus = false) => {
+      tabs.forEach((x) => {
+        const la = x === t;
+        x.setAttribute('aria-selected', String(la));
+        x.tabIndex = la ? 0 : -1;
+        lay(`#${x.getAttribute('aria-controls')}`).hidden = !la;
+      });
+      if (focus) t.focus();
+      if (t.id === 'tab-token') veToken();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => chon(t));
+      t.addEventListener('keydown', (e) => {
+        const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!d) return;
+        e.preventDefault();
+        chon(tabs[(i + d + tabs.length) % tabs.length], true);
+      });
+    });
+  });
+
+  // ---------- Đếm ----------
+  type SoDem = Record<BoDem, number | null>;
+  let soDem: SoDem = { o200k: 0, cl100k: 0, deepseek: 0, 'claude-moi': 0, 'claude-cu': 0, gemini: 0 };
+  let luotDem = 0;
+  let henDem = 0;
+
+  const dongHo = (b: BoDem) => lay(`[data-ho="${b}"]`);
+
+  function hienSo() {
+    const chu = o.value;
+    const kyTu = Array.from(chu).length;
+    const tu = chu.trim() ? chu.trim().split(/\s+/).length : 0;
+    lay('#so-ky-tu').textContent = soNguyen(kyTu);
+    lay('#so-tu').textContent = soNguyen(tu);
+    const t = soDem.o200k ?? 0;
+    lay('#so-o200k').textContent = soNguyen(t);
+    lay('#ti-le').textContent = tu ? so1(t / tu) : '0';
+    for (const b of Object.keys(soDem) as BoDem[]) {
+      const dong = dongHo(b);
+      const v = soDem[b];
+      const oSo = lay('[data-so]', dong);
+      dong.toggleAttribute('data-dang-nap', v === null);
+      dong.toggleAttribute('data-uoc', laUocTinh(b) && !!v);
+      oSo.textContent = v === null ? 'Đang tải bảng mã…' : soNguyen(v);
+      if (laUocTinh(b)) {
+        const bien = lay('[data-bien]', dong);
+        bien.textContent = v ? `±${Math.round(BIEN_UOC_TINH[b] * 100)}%` : '';
+      }
+    }
+  }
+
+  async function dem() {
+    const luot = ++luotDem;
+    const chu = o.value;
+    const rong = !chu;
+    nutChep.disabled = nutXoa.disabled = nutKhongDau.disabled = rong;
+    goiY.textContent = rong
+      ? 'Chưa có chữ nào. Dán chữ, kéo thả file hoặc bấm “Dùng thử mẫu”.'
+      : 'Số token đổi ngay khi bạn gõ. Chữ chỉ lưu trên máy bạn.';
+    if (rong) {
+      soDem = { o200k: 0, cl100k: 0, deepseek: 0, 'claude-moi': 0, 'claude-cu': 0, gemini: 0 };
+      dangDem.hidden = true;
+      hienSo();
+      veGia();
+      veNguCanh();
+      veToken();
+      return;
+    }
+    dangDem.hidden = false;
+    try {
+      const o200k = await napBangMa('o200k');
+      if (luot !== luotDem) return;
+      await nhuongLuot();
+      const n = o200k.dem(chu);
+      if (luot !== luotDem) return;
+      soDem = {
+        o200k: n,
+        cl100k: soDem.cl100k,
+        deepseek: soDem.deepseek,
+        'claude-moi': uocTinh('claude-moi', n, chu),
+        'claude-cu': uocTinh('claude-cu', n, chu),
+        gemini: uocTinh('gemini', n, chu),
+      };
+      hienSo();
+      veGia();
+      veNguCanh();
+      const [cl, ds] = await Promise.allSettled([
+        napBangMa('cl100k').then((b) => b.dem(chu)),
+        (async () => {
+          if (soDem.deepseek === 0 || soDem.deepseek === null) {
+            soDem.deepseek = null;
+            hienSo();
+          }
+          return (await napBangMa('deepseek')).dem(chu);
+        })(),
+      ]);
+      if (luot !== luotDem) return;
+      soDem.cl100k = cl.status === 'fulfilled' ? cl.value : 0;
+      if (ds.status === 'fulfilled') soDem.deepseek = ds.value;
+      else {
+        soDem.deepseek = 0;
+        baoLoi(loi, 'Không tải được bảng mã DeepSeek (khoảng 4 MB). Kiểm tra mạng rồi gõ thêm 1 ký tự để thử lại.');
+      }
+      hienSo();
+      veGia();
+      veNguCanh();
+      if (!lay('#pn-token').hidden) veToken();
+    } catch (e) {
+      if (luot === luotDem) baoLoi(loi, `Không nạp được bộ đếm token: ${(e as Error).message}`);
+    } finally {
+      if (luot === luotDem) dangDem.hidden = true;
+    }
+  }
+
+  function henLaiDem() {
+    clearTimeout(henDem);
+    henDem = window.setTimeout(dem, o.value.length > 50_000 ? 500 : 180);
+  }
+
+  // ---------- So với bản không dấu ----------
+  nutKhongDau.addEventListener('click', async () => {
+    const chu = o.value;
+    if (!chu) return;
+    const khong = boDauGiuNguyen(chu);
+    nutKhongDau.disabled = true;
+    try {
+      const [b1, b2, b3] = await Promise.all([napBangMa('o200k'), napBangMa('deepseek').catch(() => null), napBangMa('cl100k')]);
+      const dong = (ten: string, a: number, b: number) => {
+        const pt = b ? ((a - b) / b) * 100 : 0;
+        return `<tr><td>${ten}</td><td>${soNguyen(a)}</td><td>${soNguyen(b)}</td><td class="${pt > 0.5 ? 'tang' : ''}">${pt >= 0 ? '+' : ''}${so1(pt, 1)}%</td></tr>`;
+      };
+      // chỉ so trên bảng mã đếm chính xác; Claude, Gemini là số ước tính nên không đo được phần chênh do dấu
+      let html = `<table><thead><tr><th>Bảng mã</th><th>Có dấu</th><th>Không dấu</th><th>Chênh</th></tr></thead><tbody>`;
+      html += dong('GPT o200k', b1.dem(chu), b1.dem(khong));
+      if (b2) html += dong('DeepSeek V4', b2.dem(chu), b2.dem(khong));
+      html += dong('GPT cl100k', b3.dem(chu), b3.dem(khong));
+      html += '</tbody></table><p class="ghi-chu">Claude, Gemini chỉ có số ước tính nên không đưa vào bảng này.</p>';
+      const giong = chu === khong;
+      kqKhongDau.innerHTML = giong
+        ? '<p>Văn bản không có chữ tiếng Việt có dấu nên 2 bản giống nhau.</p>'
+        : `<p><b>Tiếng Việt có dấu so với bản bỏ dấu</b> (chỉ để đo, đừng bỏ dấu khi gửi AI vì mô hình dễ hiểu sai).</p>${html}`;
+      kqKhongDau.hidden = false;
+    } catch (e) {
+      baoLoi(loi, `Không so được: ${(e as Error).message}`);
+    } finally {
+      nutKhongDau.disabled = !o.value;
+    }
+  });
+
+  // ---------- Chọn mô hình ----------
+  const chips = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mo-hinh]'));
+  const macDinhMh = chips.filter((c) => c.getAttribute('aria-pressed') === 'true').map((c) => c.dataset.moHinh!);
+  let daChon: string[] = napTuyChon(KHOA_MH, { ds: macDinhMh }).ds.filter((m) => timMoHinh(m));
+  const datChip = () => chips.forEach((c) => c.setAttribute('aria-pressed', String(daChon.includes(c.dataset.moHinh!))));
+  const luuChon = () => luuTuyChon(KHOA_MH, { ds: daChon });
+  chips.forEach((c) =>
+    c.addEventListener('click', () => {
+      const ma = c.dataset.moHinh!;
+      daChon = daChon.includes(ma) ? daChon.filter((x) => x !== ma) : [...daChon, ma];
+      // giữ thứ tự như danh sách gốc
+      daChon = MO_HINH.map((m) => m.ma).filter((x) => daChon.includes(x));
+      datChip();
+      luuChon();
+      veGia();
+      veNguCanh();
+    }),
+  );
+  lay('#chon-het').addEventListener('click', () => {
+    daChon = MO_HINH.map((m) => m.ma);
+    datChip();
+    luuChon();
+    veGia();
+    veNguCanh();
+  });
+  lay('#bo-chon').addEventListener('click', () => {
+    daChon = [];
+    datChip();
+    luuChon();
+    veGia();
+    veNguCanh();
+  });
+
+  // ---------- Giá sửa tay ----------
+  let giaSua: Record<string, Gia> = napTuyChon(KHOA_GIA, { ds: {} as Record<string, Gia> }).ds ?? {};
+  const giaCua = (m: MoHinh): Gia => {
+    const s = giaSua[m.ma];
+    return s && Number.isFinite(s.vao) && Number.isFinite(s.ra) ? { vao: s.vao, ra: s.ra, cache: m.cache === null ? null : (s.cache ?? m.cache) } : { vao: m.vao, ra: m.ra, cache: m.cache };
+  };
+
+  // ---------- Bảng chi phí ----------
+  interface DongGia {
+    m: MoHinh;
+    vao: number;
+    ra: number;
+    uoc: boolean;
+    motLuot: number;
+    ngay: number;
+    thang: number;
+    ghiChu: string[];
+  }
+  let dongGia: DongGia[] = [];
+
+  function tokenVaoCua(m: MoHinh): { n: number; uoc: boolean } {
+    const them = Math.round(soNhap(oHeThong));
+    if (cheDoVao.value === 'tu-nhap') return { n: Math.round(soNhap(oTokenVao)) + them, uoc: false };
+    const v = soDem[m.boDem];
+    // DeepSeek đang tải bảng mã: tạm dùng số o200k
+    const n = v === null ? (soDem.o200k ?? 0) : v;
+    return { n: n + them, uoc: laUocTinh(m.boDem) || v === null };
+  }
+
+  function tinhGia() {
+    const tc = { cache: soNhap(oCache), batch: oBatch.checked, thapDiem: oThapDiem.checked };
+    const ra = Math.round(soNhap(oTokenRa));
+    const luot = soNhap(oLuot);
+    const ngay = Math.max(1, Math.round(soNhap(oSoNgay, 30)));
+    dongGia = daChon
+      .map((ma) => timMoHinh(ma)!)
+      .map((m) => {
+        const { n, uoc } = tokenVaoCua(m);
+        const kq = chiPhiMotLuot(m, giaCua(m), n, ra, tc);
+        const ghiChu: string[] = [];
+        if (kq.dai) ghiChu.push('Đang áp giá ngữ cảnh dài');
+        else if (m.ghiChu) ghiChu.push(m.ghiChu);
+        if (kq.daGiamBatch) ghiChu.push('Đã giảm 50% theo lô');
+        if (tc.batch && !m.batch) ghiChu.push('Hãng không có Batch API');
+        if (kq.daGiamThapDiem) ghiChu.push('Đã giảm 50% giờ thấp điểm');
+        if (m.cache === null && tc.cache > 0) ghiChu.push('Không có giá cache');
+        return { m, vao: n, ra, uoc, motLuot: kq.motLuot, ngay: kq.motLuot * luot, thang: kq.motLuot * luot * ngay, ghiChu };
+      });
+  }
+
+  function veGia() {
+    tinhGia();
+    const tyGia = soNhap(oTyGia, 26400) || 26400;
+    lay('#gia-rong').hidden = dongGia.length > 0;
+    lay('#bang-gia').hidden = dongGia.length === 0;
+    nutCsv.disabled = nutChepBang.disabled = dongGia.length === 0;
+    const reNhat = dongGia.length > 1 ? Math.min(...dongGia.map((d) => d.thang)) : -1;
+    const daCo = new Map(Array.from(dsGia.children).map((e) => [(e as HTMLElement).dataset.hangGia, e as HTMLElement]));
+    const moi: HTMLElement[] = [];
+    for (const d of dongGia) {
+      let h = daCo.get(d.m.ma);
+      if (!h) h = taoDongGia(d.m);
+      const g = giaCua(d.m);
+      const oVao = lay<HTMLInputElement>('[data-gia-vao]', h);
+      const oRa = lay<HTMLInputElement>('[data-gia-ra]', h);
+      if (document.activeElement !== oVao) oVao.value = String(g.vao);
+      if (document.activeElement !== oRa) oRa.value = String(g.ra);
+      oVao.toggleAttribute('data-da-sua', g.vao !== d.m.vao);
+      oRa.toggleAttribute('data-da-sua', g.ra !== d.m.ra);
+      h.toggleAttribute('data-re-nhat', d.thang === reNhat && reNhat >= 0);
+      lay('[data-re]', h).hidden = !(d.thang === reNhat && reNhat >= 0);
+      lay('[data-ghi-chu]', h).textContent = d.ghiChu.join(' · ');
+      lay('[data-tk]', h).textContent = `${d.uoc ? '≈ ' : ''}${soNguyen(d.vao)} / ${soNguyen(d.ra)}`;
+      for (const [chon, gt] of [
+        ['[data-mot-luot]', d.motLuot],
+        ['[data-moi-ngay]', d.ngay],
+        ['[data-moi-thang]', d.thang],
+      ] as const) {
+        const e = lay(chon, h);
+        e.dataset.usd = String(gt);
+        lay('b', e).textContent = usd(gt);
+        lay('small', e).textContent = vnd(gt * tyGia);
+      }
+      moi.push(h);
+    }
+    // chỉ dựng lại thứ tự khi danh sách đổi, để ô giá đang gõ không mất con trỏ
+    const cu = Array.from(dsGia.children);
+    if (cu.length !== moi.length || moi.some((e, i) => cu[i] !== e)) dsGia.replaceChildren(...moi);
+  }
+
+  function taoDongGia(m: MoHinh): HTMLElement {
+    const h = document.createElement('div');
+    h.className = 'hang-gia';
+    h.dataset.hangGia = m.ma;
+    h.innerHTML = `
+      <div class="o-ten"><b><span data-ten></span><span class="re-nhat" data-re hidden>Rẻ nhất</span></b><small data-hang></small><small data-ghi-chu></small></div>
+      <div class="o-tk"><span class="nhan-tk">Token vào / ra: </span><span data-tk></span></div>
+      <div class="o-gia">
+        <label>Giá vào<input type="number" class="o-nhap" min="0" step="any" inputmode="decimal" data-gia-vao /></label>
+        <label>Giá ra<input type="number" class="o-nhap" min="0" step="any" inputmode="decimal" data-gia-ra /></label>
+      </div>
+      <div class="o-tien" data-mot-luot><span class="nhan-dt">1 lượt</span><b></b><small></small></div>
+      <div class="o-tien" data-moi-ngay><span class="nhan-dt">Mỗi ngày</span><b></b><small></small></div>
+      <div class="o-tien" data-moi-thang><span class="nhan-dt">Mỗi tháng</span><b></b><small></small></div>`;
+    lay('[data-ten]', h).textContent = m.ten;
+    lay('[data-hang]', h).textContent = `${TEN_HANG[m.hang]} · ngữ cảnh ${m.ngucanh >= 1_000_000 ? `${so1(m.ngucanh / 1_000_000)} triệu` : `${so1(m.ngucanh / 1000, 0)} nghìn`} token`;
+    const oVao = lay<HTMLInputElement>('[data-gia-vao]', h);
+    const oRa = lay<HTMLInputElement>('[data-gia-ra]', h);
+    oVao.setAttribute('aria-label', `Giá đầu vào ${m.ten}, USD mỗi 1 triệu token`);
+    oRa.setAttribute('aria-label', `Giá đầu ra ${m.ten}, USD mỗi 1 triệu token`);
+    const sua = () => {
+      const vao = Number(oVao.value);
+      const ra = Number(oRa.value);
+      if (!(vao >= 0) || !(ra >= 0) || oVao.value === '' || oRa.value === '') return;
+      if (vao === m.vao && ra === m.ra) delete giaSua[m.ma];
+      else {
+        // giá cache đổi theo cùng tỉ lệ với giá đầu vào
+        const cache = m.cache === null ? null : m.vao ? (m.cache * vao) / m.vao : m.cache;
+        giaSua[m.ma] = { vao, ra, cache };
+      }
+      luuTuyChon(KHOA_GIA, { ds: giaSua });
+      veGia();
+    };
+    oVao.addEventListener('input', sua);
+    oRa.addEventListener('input', sua);
+    return h;
+  }
+
+  lay('#nut-gia-goc').addEventListener('click', (e) => {
+    giaSua = {};
+    xoaTuyChon(KHOA_GIA);
+    dsGia.replaceChildren();
+    veGia();
+    nhayChu(e.currentTarget as HTMLElement, 'Đã khôi phục');
+  });
+
+  function bangChu(): string[][] {
+    const tyGia = soNhap(oTyGia, 26400) || 26400;
+    return [
+      ['Mô hình', 'Hãng', 'Token vào mỗi lượt', 'Token ra mỗi lượt', 'Giá vào (USD/1 triệu token)', 'Giá ra (USD/1 triệu token)', '1 lượt (USD)', 'Mỗi ngày (USD)', 'Mỗi tháng (USD)', 'Mỗi tháng (VND)', 'Ghi chú'],
+      ...dongGia.map((d) => {
+        const g = giaCua(d.m);
+        return [
+          d.m.ten,
+          TEN_HANG[d.m.hang],
+          `${d.uoc ? '≈' : ''}${Math.round(d.vao)}`,
+          String(d.ra),
+          String(g.vao),
+          String(g.ra),
+          d.motLuot.toFixed(6),
+          d.ngay.toFixed(4),
+          d.thang.toFixed(2),
+          String(Math.round(d.thang * tyGia)),
+          d.ghiChu.join('; '),
+        ];
+      }),
+    ];
+  }
+
+  nutCsv.addEventListener('click', () => {
+    const tc = `Lượt mỗi ngày: ${soNhap(oLuot)}; số ngày mỗi tháng: ${soNhap(oSoNgay, 30)}; tỷ giá: ${soNhap(oTyGia, 26400)}; trúng cache: ${soNhap(oCache)}%; theo lô: ${oBatch.checked ? 'có' : 'không'}; giá ngày ${NGAY_GIA}`;
+    const dong = [...bangChu().map((r) => r.map(oCsv).join(',')), '', oCsv(tc)];
+    // BOM để Excel đọc đúng tiếng Việt
+    taiBlob(new Blob(['\uFEFF' + dong.join('\r\n')], { type: 'text/csv;charset=utf-8' }), `chi-phi-ai-${new Date().toISOString().slice(0, 10)}.csv`);
+  });
+
+  async function chep(chu: string, nut: HTMLElement) {
+    try {
+      await navigator.clipboard.writeText(chu);
+      nhayChu(nut, 'Đã sao chép');
+    } catch {
+      baoLoi(loi, 'Trình duyệt không cho sao chép tự động. Hãy xuất CSV hoặc bôi đen rồi bấm Ctrl + C.');
+    }
+  }
+  nutChepBang.addEventListener('click', () => chep(bangChu().map((r) => r.join('\t')).join('\n'), nutChepBang));
+
+  nutChep.addEventListener('click', () => {
+    const tyGia = soNhap(oTyGia, 26400) || 26400;
+    const dong = [
+      `Văn bản: ${lay('#so-ky-tu').textContent} ký tự, ${lay('#so-tu').textContent} từ`,
+      `Token GPT o200k_base: ${soNguyen(soDem.o200k ?? 0)} (chính xác)`,
+      `Token GPT cl100k_base: ${soNguyen(soDem.cl100k ?? 0)} (chính xác)`,
+      `Token DeepSeek V4: ${soDem.deepseek === null ? 'đang tải' : soNguyen(soDem.deepseek)} (chính xác)`,
+      `Token Claude 4.7 trở về sau: khoảng ${soNguyen(soDem['claude-moi'] ?? 0)} (ước tính ±25%)`,
+      `Token Claude 4.6 trở về trước: khoảng ${soNguyen(soDem['claude-cu'] ?? 0)} (ước tính ±25%)`,
+      `Token Gemini: khoảng ${soNguyen(soDem.gemini ?? 0)} (ước tính ±15%)`,
+    ];
+    if (dongGia.length) {
+      dong.push('', `Chi phí với ${soNhap(oLuot)} lượt mỗi ngày, ${soNhap(oTokenRa)} token ra mỗi lượt (giá ngày ${NGAY_GIA}):`);
+      for (const d of dongGia) dong.push(`- ${d.m.ten}: ${usd(d.motLuot)} mỗi lượt, ${usd(d.thang)} mỗi tháng (${vnd(d.thang * tyGia)})`);
+    }
+    chep(dong.join('\n'), nutChep);
+  });
+
+  // ---------- Cửa sổ ngữ cảnh ----------
+  function veNguCanh() {
+    const ds = lay('#ds-ngu-canh');
+    lay('#ngu-canh-rong').hidden = daChon.length > 0;
+    ds.replaceChildren();
+    const ra = Math.round(soNhap(oTokenRa));
+    for (const ma of daChon) {
+      const m = timMoHinh(ma)!;
+      const { n, uoc } = tokenVaoCua(m);
+      const tong = n + ra;
+      const pt = (tong / m.ngucanh) * 100;
+      const li = document.createElement('li');
+      li.dataset.nguCanh = m.ma;
+      li.toggleAttribute('data-vuot', tong > m.ngucanh);
+      const dong = document.createElement('div');
+      dong.className = 'dong';
+      const b = document.createElement('b');
+      b.textContent = m.ten;
+      const s = document.createElement('span');
+      s.dataset.phanTram = String(pt);
+      s.textContent = `${uoc ? '≈ ' : ''}${soNguyen(tong)} / ${soNguyen(m.ngucanh)} token · ${pt > 0 && pt < 0.01 ? '< 0,01' : so1(pt)}%${tong > m.ngucanh ? ' · vượt cửa sổ' : ''}`;
+      dong.append(b, s);
+      const ranh = document.createElement('div');
+      ranh.className = 'ranh';
+      ranh.setAttribute('role', 'progressbar');
+      ranh.setAttribute('aria-label', `Phần cửa sổ ngữ cảnh ${m.ten} đã dùng`);
+      ranh.setAttribute('aria-valuemin', '0');
+      ranh.setAttribute('aria-valuemax', '100');
+      ranh.setAttribute('aria-valuenow', String(Math.min(100, Math.round(pt))));
+      const vach = document.createElement('div');
+      vach.className = 'vach';
+      vach.style.width = `${Math.min(100, pt)}%`;
+      ranh.append(vach);
+      li.append(dong, ranh);
+      ds.append(li);
+    }
+  }
+
+  // ---------- Xem từng token ----------
+  let bangXem: BangMa = 'o200k';
+  const nutXem = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-xem]'));
+  nutXem.forEach((n) =>
+    n.addEventListener('click', () => {
+      bangXem = n.dataset.xem as BangMa;
+      nutXem.forEach((x) => x.setAttribute('aria-checked', String(x === n)));
+      veToken();
+    }),
+  );
+  hienMa.addEventListener('change', () => veToken());
+  let luotVe = 0;
+  async function veToken() {
+    const luot = ++luotVe;
+    const tom = lay('#tom-token');
+    const chu = o.value;
+    if (!chu) {
+      khungToken.replaceChildren();
+      tom.textContent = 'Dán chữ vào ô phía trên để xem từng token.';
+      return;
+    }
+    if (lay('#pn-token').hidden) return;
+    tom.textContent = bangXem === 'deepseek' ? 'Đang nạp bảng mã DeepSeek (khoảng 4 MB)…' : 'Đang tách token…';
+    try {
+      const bo = await napBangMa(bangXem);
+      if (luot !== luotVe) return;
+      const ma = bo.ma(chu);
+      const manh = tachManh(bo, ma, 4000);
+      const frag = document.createDocumentFragment();
+      let daHien = 0;
+      manh.forEach((m, i) => {
+        const s = document.createElement('span');
+        s.className = `t${i % 7}`;
+        s.textContent = m.chu;
+        s.title = `Mã token: ${m.ma.join(', ')}`;
+        if (m.ma.length > 1) s.dataset.nhieu = String(m.ma.length);
+        frag.append(s);
+        if (hienMa.checked) {
+          const sub = document.createElement('sub');
+          sub.textContent = m.ma.join(',');
+          frag.append(sub);
+        }
+        daHien += m.ma.length;
+      });
+      khungToken.replaceChildren(frag);
+      const ten = bangXem === 'o200k' ? 'GPT o200k_base' : bangXem === 'cl100k' ? 'GPT cl100k_base' : 'DeepSeek V4';
+      tom.textContent =
+        daHien < ma.length
+          ? `${ten}: ${soNguyen(ma.length)} token. Đang hiện ${soNguyen(daHien)} token đầu cho nhẹ máy.`
+          : `${ten}: ${soNguyen(ma.length)} token, ${soNguyen(manh.length)} mảnh chữ.`;
+    } catch (e) {
+      tom.textContent = `Không tách được token: ${(e as Error).message}`;
+    }
+  }
+
+  // ---------- Tuỳ chọn ----------
+  const capNhatTuyChon = () => {
+    oTokenVao.disabled = cheDoVao.value !== 'tu-nhap';
+    lay('#nhan-cache').textContent = `${oCache.value}%`;
+    veGia();
+    veNguCanh();
+  };
+  [cheDoVao, oTokenVao, oHeThong, oTokenRa, oLuot, oSoNgay, oTyGia, oCache, oBatch, oThapDiem].forEach((e) => {
+    e.addEventListener('input', capNhatTuyChon);
+    e.addEventListener('change', capNhatTuyChon);
+  });
+  ganTuDongLuu(APP);
+
+  // ---------- Văn bản, file ----------
+  let henLuu = 0;
+  function luuChu() {
+    clearTimeout(henLuu);
+    henLuu = window.setTimeout(() => {
+      // văn bản rất dài thì không lưu để khỏi đầy bộ nhớ trình duyệt
+      if (o.value && o.value.length < 1_000_000) luuTuyChon(KHOA_CHU, { chu: o.value });
+      else xoaTuyChon(KHOA_CHU);
+      daLuu.hidden = !o.value || o.value.length >= 1_000_000;
+    }, 400);
+  }
+  function datChu(chu: string) {
+    o.value = chu;
+    kqKhongDau.hidden = true;
+    baoLoi(loi, null);
+    luuChu();
+    henLaiDem();
+  }
+  o.addEventListener('input', () => {
+    kqKhongDau.hidden = true;
+    luuChu();
+    henLaiDem();
+  });
+  lay('#nut-mau').addEventListener('click', () => {
+    datChu(CHU_MAU);
+    o.focus();
+    o.setSelectionRange(0, 0);
+  });
+  nutXoa.addEventListener('click', () => {
+    datChu('');
+    o.focus();
+  });
+
+  lay('#tha-file').addEventListener('chon-file', async (e) => {
+    const files = (e as CustomEvent<{ files: File[] }>).detail.files;
+    const tong = files.reduce((s, f) => s + f.size, 0);
+    if (tong > GIOI_HAN_FILE) {
+      baoLoi(loi, `File nặng ${(tong / 1024 / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} MB, quá giới hạn 10 MB. Hãy cắt bớt hoặc chọn ít file hơn.`);
+      return;
+    }
+    const phan: string[] = [];
+    const hong: string[] = [];
+    for (const f of files) {
+      const chu = await f.text();
+      if (chu.includes('\u0000')) {
+        hong.push(f.name);
+        continue;
+      }
+      phan.push(files.length > 1 ? `===== ${f.name} =====\n${chu}` : chu);
+    }
+    if (!phan.length) {
+      baoLoi(loi, `Không đọc được ${hong.join(', ')}: đây có vẻ là file nhị phân (ảnh, PDF, Word). Hãy dùng file chữ như .txt, .md, .json, .csv hoặc mã nguồn.`);
+      return;
+    }
+    datChu(phan.join('\n\n'));
+    if (hong.length) baoLoi(loi, `Đã bỏ qua file không phải chữ: ${hong.join(', ')}.`);
+  });
+
+  // nạp lại chữ đã lưu
+  const daCo = napTuyChon(KHOA_CHU, { chu: '' }).chu;
+  if (daCo) {
+    o.value = daCo;
+    daLuu.hidden = false;
+  }
+  datChip();
+  capNhatTuyChon();
+  hienSo();
+  dem();
+
+</script>

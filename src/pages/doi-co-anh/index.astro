@@ -1,0 +1,1399 @@
+---
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import OThaFile from '../../components/OThaFile.astro';
+import ThanhTienDo from '../../components/ThanhTienDo.astro';
+import KhoiGap from '../../components/KhoiGapChiTiet.astro';
+import KhoiXuatAnh from '../../components/KhoiXuatAnh.astro';
+
+interface Co {
+  ma: string;
+  ten: string;
+  rong: number;
+  cao: number;
+  dpi?: number;
+}
+const nhomCo: { ten: string; icon: string; co: Co[] }[] = [
+  {
+    ten: 'Facebook',
+    icon: 'ph:facebook-logo',
+    co: [
+      { ma: 'bai-facebook', ten: 'Bài có link', rong: 1200, cao: 630 },
+      { ma: 'bia-facebook', ten: 'Ảnh bìa', rong: 851, cao: 315 },
+      { ma: 'dai-dien', ten: 'Ảnh đại diện', rong: 800, cao: 800 },
+    ],
+  },
+  {
+    ten: 'Instagram',
+    icon: 'ph:instagram-logo',
+    co: [
+      { ma: 'bai-vuong', ten: 'Bài vuông', rong: 1080, cao: 1080 },
+      { ma: 'doc-4-5', ten: 'Bài dọc 4:5', rong: 1080, cao: 1350 },
+      { ma: 'story', ten: 'Story, Reels', rong: 1080, cao: 1920 },
+    ],
+  },
+  { ten: 'TikTok', icon: 'ph:tiktok-logo', co: [{ ma: 'tiktok', ten: 'Ảnh, video dọc', rong: 1080, cao: 1920 }] },
+  {
+    ten: 'YouTube',
+    icon: 'ph:youtube-logo',
+    co: [
+      { ma: 'bia-video-youtube', ten: 'Thumbnail video', rong: 1280, cao: 720 },
+      { ma: 'bia-kenh-youtube', ten: 'Ảnh bìa kênh', rong: 2560, cao: 1440 },
+    ],
+  },
+  {
+    ten: 'LinkedIn',
+    icon: 'ph:linkedin-logo',
+    co: [
+      { ma: 'linkedin-bai', ten: 'Bài đăng', rong: 1200, cao: 627 },
+      { ma: 'linkedin-bia', ten: 'Ảnh bìa', rong: 1584, cao: 396 },
+    ],
+  },
+  {
+    ten: 'X (Twitter)',
+    icon: 'ph:x-logo',
+    co: [
+      { ma: 'x-bai', ten: 'Bài đăng', rong: 1600, cao: 900 },
+      { ma: 'x-bia', ten: 'Ảnh bìa', rong: 1500, cao: 500 },
+    ],
+  },
+  { ten: 'Zalo', icon: 'ph:chat-circle-dots', co: [{ ma: 'zalo-bai', ten: 'Bài nhật ký', rong: 1080, cao: 1080 }] },
+  { ten: 'Shopee', icon: 'ph:storefront', co: [{ ma: 'shopee-1-1', ten: 'Ảnh sản phẩm 1:1', rong: 1024, cao: 1024 }] },
+  {
+    ten: 'In ấn 300 dpi',
+    icon: 'ph:printer',
+    co: [
+      { ma: 'a4-doc', ten: 'A4 dọc', rong: 2480, cao: 3508, dpi: 300 },
+      { ma: 'a4-ngang', ten: 'A4 ngang', rong: 3508, cao: 2480, dpi: 300 },
+    ],
+  },
+];
+
+const buoc: [string, string, string] = [
+  'Kéo thả 1 hoặc nhiều ảnh vào ô, hoặc bấm để chọn. Chưa có ảnh thì bấm “Dùng thử mẫu”. Bấm ảnh nhỏ ở dải trên khung để đổi ảnh đang chỉnh.',
+  'Bấm tên cỡ để xem trước, đánh dấu ô vuông để chọn nhiều cỡ một lần. Kéo ảnh để dời, phóng to, xoay, lật; chọn “Lấp đầy” hoặc “Vừa khung” có nền mờ, màu hay dải màu.',
+  'Chọn định dạng JPG, PNG hoặc WebP và chất lượng, rồi bấm “Tải ảnh đang xem” hoặc “Tải zip” để lấy mọi ảnh ở mọi cỡ đã chọn trong 1 file.',
+];
+const hoiDap = [
+  {
+    hoi: 'Cỡ ảnh nào đăng Facebook, Instagram, TikTok, YouTube là chuẩn?',
+    dap: 'Bài Facebook kèm link dùng 1200 × 630. Bài vuông 1080 × 1080. Bài dọc 4:5 là 1080 × 1350, chiếm nhiều màn hình điện thoại nhất. Story, Reels và TikTok dùng 1080 × 1920. Thumbnail YouTube 1280 × 720. Danh sách còn có LinkedIn, X, Zalo, Shopee và khổ A4 để in.',
+  },
+  {
+    hoi: 'Làm sao xuất 1 ảnh ra nhiều cỡ cùng lúc?',
+    dap: 'Đánh dấu ô vuông cạnh mỗi cỡ cần lấy, rồi bấm “Tải zip”. Mỗi ảnh được xuất ra đủ các cỡ đã chọn, tên file có kèm cỡ, ví dụ anh-1080x1920.jpg. Chọn 3 ảnh và 4 cỡ sẽ được 12 file trong 1 file zip.',
+  },
+  {
+    hoi: '“Lấp đầy” và “Vừa khung” khác nhau thế nào?',
+    dap: '“Lấp đầy” phóng ảnh kín khung và cắt bỏ phần thừa, bạn kéo ảnh để chọn phần giữ lại. “Vừa khung” giữ trọn ảnh, phần trống được tô bằng chính ảnh làm mờ, 1 màu hoặc dải 2 màu.',
+  },
+  {
+    hoi: 'Muốn in ảnh theo cm hoặc inch thì làm sao?',
+    dap: 'Chọn “Tuỳ chỉnh”, đổi đơn vị sang cm hoặc inch và chọn độ phân giải (300 dpi cho in ấn). Công cụ tự đổi ra điểm ảnh và ghi DPI vào file JPG, PNG để máy in hiểu đúng cỡ thật. Mẫu A4 300 dpi có sẵn trong nhóm In ấn.',
+  },
+  {
+    hoi: 'Công cụ có tự căn vào khuôn mặt không?',
+    dap: 'Có, nếu trình duyệt hỗ trợ tính năng nhận diện khuôn mặt (FaceDetector). Khi đó ảnh chân dung được dời sao cho khuôn mặt nằm giữa khung. Trình duyệt chưa hỗ trợ thì ảnh được căn giữa, bạn kéo để chỉnh, công cụ sẽ ghi rõ ngay dưới khung xem trước.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="doi-co-anh"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Đổi cỡ nhiều ảnh cùng lúc theo chuẩn Facebook, Instagram, TikTok, YouTube, Shopee, A4. Xoay, lật, nền mờ, xuất JPG, PNG, WebP, tải zip miễn phí."
+>
+  <div id="man-rong">
+    <OThaFile
+      id="tha-anh"
+      multiple
+      accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif"
+      icon="ph:images"
+      tieuDe="Kéo thả hoặc bấm để chọn"
+      ghiChu="1 hoặc nhiều ảnh JPG, PNG, WebP"
+    />
+    <div class="mt-3 flex flex-wrap items-center justify-center gap-x-3 gap-y-1 text-sm text-chu-phu">
+      <span>Chưa có ảnh sẵn?</span>
+      <Nut id="nut-mau" kieu="phu" icon="ph:magic-wand">Dùng thử mẫu</Nut>
+    </div>
+  </div>
+
+  <ThanhTienDo id="tien-do" nhan="Đang mở ảnh" class="mt-5" />
+  <div id="loi" class="bao-loi mt-5" role="alert" hidden>
+    <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+  </div>
+
+  <div id="tuy-chon" class="grid gap-8 lg:grid-cols-12 lg:gap-10">
+    <div id="cot-trai" class="lg:col-span-7 lg:sticky lg:top-4 lg:self-start" hidden>
+      <div class="flex items-center gap-2">
+        <ul id="dai-anh" class="dai-anh" aria-label="Ảnh đã chọn"></ul>
+        <label class="nut nut-phu them-anh" title="Thêm ảnh">
+          <input type="file" id="them-anh" class="sr-only" multiple accept="image/jpeg,image/png,image/webp,image/heic,image/heif,.heic,.heif" />
+          <Icon name="ph:plus" aria-hidden="true" /><span class="sr-only">Thêm ảnh</span>
+        </label>
+      </div>
+      <div id="chip-co" class="chip-co mt-3" aria-label="Cỡ đã chọn để tải"></div>
+
+      <div class="san mt-3" id="san">
+        <canvas id="khung-ve" tabindex="0" aria-label="Xem trước ảnh. Kéo hoặc dùng phím mũi tên để dời ảnh."></canvas>
+      </div>
+      <div class="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-1 text-sm text-chu-phu">
+        <span class="flex items-center gap-1.5">
+          <Icon name="ph:hand-grabbing" class="size-[1.125rem] shrink-0" aria-hidden="true" />
+          <span class="goi-y-chuot">Kéo ảnh để dời vị trí</span>
+          <span class="goi-y-cham">Vuốt ngang để dời ảnh, chạm giữ rồi kéo để dời lên xuống</span>
+        </span>
+        <span id="co-dang-chon" class="font-bold text-chu tabular-nums"></span>
+      </div>
+      <p id="ghi-mat" class="ghi-chu mt-1 flex items-start gap-1.5" aria-live="polite"></p>
+
+      <div class="thanh-cong-cu mt-3" role="toolbar" aria-label="Xoay và lật ảnh">
+        <button type="button" class="nut nut-phu" id="nut-xoay-trai" title="Xoay trái 90°"><Icon name="ph:arrow-counter-clockwise" aria-hidden="true" /><span class="chu-cc">Xoay trái</span></button>
+        <button type="button" class="nut nut-phu" id="nut-xoay-phai" title="Xoay phải 90°"><Icon name="ph:arrow-clockwise" aria-hidden="true" /><span class="chu-cc">Xoay phải</span></button>
+        <button type="button" class="nut nut-phu" id="nut-lat-ngang" aria-pressed="false" title="Lật ngang"><Icon name="ph:flip-horizontal" aria-hidden="true" /><span class="chu-cc">Lật ngang</span></button>
+        <button type="button" class="nut nut-phu" id="nut-lat-doc" aria-pressed="false" title="Lật dọc"><Icon name="ph:flip-vertical" aria-hidden="true" /><span class="chu-cc">Lật dọc</span></button>
+        <button type="button" class="nut nut-phu" id="nut-can-giua" title="Căn giữa lại"><Icon name="ph:frame-corners" aria-hidden="true" /><span class="chu-cc">Căn giữa</span></button>
+      </div>
+      <div class="mt-3">
+        <label for="phong" class="nhan-o flex justify-between">
+          <span>Phóng to</span><output id="so-phong" for="phong" class="font-bold text-xanh-dam tabular-nums">100%</output>
+        </label>
+        <input type="range" id="phong" class="truot" min="100" max="300" step="1" value="100" />
+      </div>
+      <div class="mt-1 flex flex-wrap gap-x-6">
+        <label class="o-tick">
+          <input type="checkbox" id="luon-luoi" data-luu="luon-luoi" />
+          <span>Luôn hiện lưới 1/3</span>
+        </label>
+        <label class="o-tick" id="dong-tu-mat">
+          <input type="checkbox" id="tu-mat" data-luu="tu-mat" checked />
+          <span>Tự căn vào khuôn mặt</span>
+        </label>
+      </div>
+    </div>
+
+    <div id="cot-phai" class="lg:col-span-5" hidden>
+      <KhoiGap tieuDe="Cỡ ảnh" icon="ph:crop" mo id="gap-co">
+        <p class="ghi-chu -mt-2">Bấm tên cỡ để xem trước. Đánh dấu ô vuông để tải nhiều cỡ một lần.</p>
+        <input type="hidden" id="co-xem" value="bai-facebook" data-luu="co-xem" />
+        {
+          nhomCo.map((n) => (
+            <div class="nhom-co">
+              <p class="ten-nhom">
+                <Icon name={n.icon} aria-hidden="true" />
+                {n.ten}
+              </p>
+              <div class="luoi-mau">
+                {n.co.map((m) => (
+                  <div class="dong-co">
+                    <label class="o-chon-co" title={`Chọn ${n.ten} ${m.ten} để tải`}>
+                      <input type="checkbox" data-chon-co={m.ma} data-luu={`chon-${m.ma}`} />
+                      <span class="sr-only">Chọn {n.ten} {m.ten} để tải</span>
+                    </label>
+                    <button type="button" role="radio" class="chon mau" data-mau={m.ma} data-rong={m.rong} data-cao={m.cao} data-dpi={m.dpi ?? 72} data-ten={`${n.ten} ${m.ten}`} aria-checked="false">
+                      <span class="ten-mau">{m.ten}</span>
+                      <span class="co-mau">{m.rong} × {m.cao}</span>
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ))
+        }
+        <div class="nhom-co">
+          <p class="ten-nhom"><Icon name="ph:ruler" aria-hidden="true" />Cỡ riêng</p>
+          <div class="luoi-mau">
+            <div class="dong-co">
+              <label class="o-chon-co" title="Chọn cỡ tuỳ chỉnh để tải">
+                <input type="checkbox" data-chon-co="tuy-chinh" data-luu="chon-tuy-chinh" />
+                <span class="sr-only">Chọn cỡ tuỳ chỉnh để tải</span>
+              </label>
+              <button type="button" role="radio" class="chon mau" data-mau="tuy-chinh" data-ten="Tuỳ chỉnh" aria-checked="false">
+                <span class="ten-mau">Tuỳ chỉnh</span>
+                <span class="co-mau" id="co-tuy-chinh">Tự nhập cỡ</span>
+              </button>
+            </div>
+          </div>
+        </div>
+        <div id="o-tuy-chinh" class="grid gap-3" hidden>
+          <div class="grid grid-cols-2 gap-3">
+            <div>
+              <label for="don-vi" class="nhan-o">Đơn vị</label>
+              <select id="don-vi" class="o-nhap" data-luu="don-vi">
+                <option value="px" selected>Điểm ảnh (px)</option>
+                <option value="cm">cm</option>
+                <option value="in">inch</option>
+              </select>
+            </div>
+            <div id="o-dpi">
+              <label for="dpi" class="nhan-o">Độ phân giải</label>
+              <select id="dpi" class="o-nhap" data-luu="dpi">
+                <option value="72">72 dpi (màn hình)</option>
+                <option value="150">150 dpi</option>
+                <option value="300" selected>300 dpi (in đẹp)</option>
+              </select>
+            </div>
+          </div>
+          <div class="grid grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-end gap-2">
+            <div>
+              <label for="tc-rong" class="nhan-o">Rộng <span data-don-vi>(px)</span></label>
+              <input id="tc-rong" type="number" inputmode="decimal" min="1" step="any" value="1500" class="o-nhap" data-luu="tc-rong" />
+            </div>
+            <label class="o-khoa" title="Khoá tỉ lệ">
+              <input type="checkbox" id="khoa-ti-le" class="sr-only" data-luu="khoa-ti-le" />
+              <Icon name="ph:link-break" class="khoa-mo" aria-hidden="true" /><Icon name="ph:link" class="khoa-dong" aria-hidden="true" />
+              <span class="sr-only">Khoá tỉ lệ rộng cao</span>
+            </label>
+            <div>
+              <label for="tc-cao" class="nhan-o">Cao <span data-don-vi>(px)</span></label>
+              <input id="tc-cao" type="number" inputmode="decimal" min="1" step="any" value="1000" class="o-nhap" data-luu="tc-cao" />
+            </div>
+          </div>
+          <div class="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-2">
+            <div>
+              <label for="tc-phan-tram" class="nhan-o">Theo % ảnh gốc</label>
+              <input id="tc-phan-tram" type="number" inputmode="numeric" min="1" max="400" value="50" class="o-nhap" />
+            </div>
+            <button type="button" class="nut nut-phu" id="nut-phan-tram">Áp dụng</button>
+          </div>
+          <p class="ghi-chu" id="quy-doi"></p>
+        </div>
+      </KhoiGap>
+
+      <KhoiGap tieuDe="Cách đặt ảnh và nền" icon="ph:frame-corners" mo id="gap-dat">
+        <div class="grid grid-cols-2 gap-2" role="radiogroup" aria-label="Cách đặt ảnh">
+          <label class="chon chon-radio" data-che-do="lap">
+            <input type="radio" class="sr-only" name="che-do" value="lap" checked data-luu="che-do" />
+            <Icon name="ph:arrows-out" aria-hidden="true" />Lấp đầy
+          </label>
+          <label class="chon chon-radio" data-che-do="vua">
+            <input type="radio" class="sr-only" name="che-do" value="vua" data-luu="che-do" />
+            <Icon name="ph:frame-corners" aria-hidden="true" />Vừa khung
+          </label>
+        </div>
+        <div id="o-nen" class="grid gap-3" hidden>
+          <p class="nhan-o mb-0">Nền phần trống</p>
+          <div class="grid grid-cols-3 gap-2" role="radiogroup" aria-label="Nền phần trống">
+            <label class="chon chon-radio" data-nen="mo"><input type="radio" class="sr-only" name="nen" value="mo" checked data-luu="nen" />Nền mờ</label>
+            <label class="chon chon-radio" data-nen="mau"><input type="radio" class="sr-only" name="nen" value="mau" data-luu="nen" />1 màu</label>
+            <label class="chon chon-radio" data-nen="dai"><input type="radio" class="sr-only" name="nen" value="dai" data-luu="nen" />Dải màu</label>
+          </div>
+          <div id="o-mau-nen" class="flex flex-wrap items-center gap-2" hidden>
+            <input type="color" id="mau-nen" class="o-mau" value="#ffffff" aria-label="Màu nền" data-luu="mau-nen" />
+            <span id="o-dai-mau" class="flex flex-wrap items-center gap-2" hidden>
+              <input type="color" id="mau-nen-2" class="o-mau" value="#2f55e6" aria-label="Màu thứ 2 của dải màu" data-luu="mau-nen-2" />
+              <select id="huong-dai" class="o-nhap w-auto" aria-label="Hướng dải màu" data-luu="huong-dai">
+                <option value="doc" selected>Trên xuống</option>
+                <option value="ngang">Trái sang phải</option>
+                <option value="cheo">Chéo</option>
+                <option value="tron">Toả tròn</option>
+              </select>
+            </span>
+          </div>
+        </div>
+      </KhoiGap>
+
+      <KhoiGap tieuDe="Viền và bo góc" icon="ph:square" id="gap-vien">
+        <div>
+          <label for="do-vien" class="nhan-o flex justify-between">
+            <span>Độ dày viền</span><output id="so-vien" class="font-bold text-xanh-dam tabular-nums">0%</output>
+          </label>
+          <div class="flex items-center gap-3">
+            <input type="range" id="do-vien" class="truot" min="0" max="10" step="0.5" value="0" data-luu="do-vien" />
+            <input type="color" id="mau-vien" class="o-mau shrink-0" value="#ffffff" aria-label="Màu viền" data-luu="mau-vien" />
+          </div>
+        </div>
+        <div>
+          <label for="bo-goc" class="nhan-o flex justify-between">
+            <span>Bo góc</span><output id="so-bo-goc" class="font-bold text-xanh-dam tabular-nums">0%</output>
+          </label>
+          <input type="range" id="bo-goc" class="truot" min="0" max="50" step="1" value="0" data-luu="bo-goc" />
+          <p class="ghi-chu">Góc bo trong suốt khi xuất PNG hoặc WebP, tô trắng khi xuất JPG.</p>
+        </div>
+      </KhoiGap>
+
+      <KhoiGap tieuDe="Định dạng và chất lượng xuất" icon="ph:sliders-horizontal" id="gap-xuat">
+        <KhoiXuatAnh id="xuat" dinhDang={['image/jpeg', 'image/png', 'image/webp']} macDinh="image/jpeg" chatLuong={92} goiYHauTo="ví dụ -fb" />
+      </KhoiGap>
+
+      <div class="mt-6 grid gap-2.5">
+        <Nut id="nut-tai" icon="ph:download-simple" day>Tải ảnh đang xem</Nut>
+        <Nut id="nut-zip" kieu="phu" icon="ph:file-zip" day>Tải zip</Nut>
+        <p id="ghi-zip" class="ghi-chu text-center"></p>
+      </div>
+      <div class="mt-2 grid grid-cols-2 gap-2">
+        <Nut id="nut-lam-lai" kieu="ma" icon="ph:arrows-clockwise">Làm ảnh khác</Nut>
+        <Nut id="nut-dat-lai" kieu="ma" icon="ph:arrow-u-up-left">Đặt lại mặc định</Nut>
+      </div>
+    </div>
+  </div>
+</TrangCongCu>
+
+<style>
+  .san {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 16rem;
+    padding: 1rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    background-color: #eceef6;
+    background-image: radial-gradient(#cfd4e6 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+  #khung-ve {
+    display: block;
+    max-width: 100%;
+    border-radius: 2px;
+    box-shadow: 0 2px 4px rgb(14 20 48 / 0.08), 0 12px 32px -12px rgb(14 20 48 / 0.3);
+    cursor: grab;
+    /* vuốt dọc vẫn cuộn trang, kéo ngang hoặc chạm giữ mới dời ảnh (src/lib/keo-cham.ts) */
+    touch-action: pan-y;
+    -webkit-touch-callout: none;
+    -webkit-user-select: none;
+    user-select: none;
+    transition: outline-color 0.15s;
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+    /* ô cờ để thấy góc bo trong suốt */
+    background-color: #fff;
+    background-image: conic-gradient(#e4e7f1 25%, #fff 0 50%, #e4e7f1 0 75%, #fff 0);
+    background-size: 16px 16px;
+  }
+  #khung-ve:active {
+    cursor: grabbing;
+  }
+  #khung-ve[data-dang-giu] {
+    outline-color: var(--color-xanh);
+  }
+  .goi-y-cham {
+    display: none;
+  }
+  @media (hover: none) and (pointer: coarse) {
+    .goi-y-chuot {
+      display: none;
+    }
+    .goi-y-cham {
+      display: inline;
+    }
+  }
+  .dai-anh {
+    display: flex;
+    flex: 1;
+    min-width: 0;
+    gap: 0.5rem;
+    overflow-x: auto;
+    padding: 2px;
+    scrollbar-width: thin;
+  }
+  .dai-anh :global(button) {
+    position: relative;
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    overflow: hidden;
+    border: 2px solid var(--color-vien);
+    border-radius: 10px;
+    background: var(--color-nen);
+  }
+  .dai-anh :global(button[aria-current='true']) {
+    border-color: var(--color-xanh);
+    box-shadow: 0 0 0 2px var(--color-xanh-nhat);
+  }
+  .dai-anh :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .them-anh {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+  }
+  .them-anh:focus-within {
+    outline: 3px solid var(--color-xanh);
+    outline-offset: 2px;
+  }
+  .chip-co {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+  }
+  .chip-co:empty {
+    display: none;
+  }
+  .chip-co :global(button) {
+    min-height: 44px;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--color-vien);
+    border-radius: 999px;
+    background: #fff;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-chu-phu);
+    font-variant-numeric: tabular-nums;
+  }
+  .chip-co :global(button[aria-current='true']) {
+    border-color: var(--color-xanh);
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+  }
+  .thanh-cong-cu {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .thanh-cong-cu .nut {
+    flex-direction: column;
+    gap: 0.125rem;
+    min-height: 56px;
+    padding: 0.375rem 0.25rem;
+    font-size: 0.75rem;
+    white-space: normal;
+  }
+  .thanh-cong-cu .nut[aria-pressed='true'] {
+    border-color: var(--color-xanh);
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+  }
+  @media (max-width: 26rem) {
+    .chu-cc {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+    .thanh-cong-cu .nut {
+      min-height: 48px;
+    }
+  }
+  .o-tick {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .o-tick input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+  }
+  .nhom-co + .nhom-co {
+    margin-top: 0.25rem;
+  }
+  .ten-nhom {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    margin-bottom: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--color-chu-phu);
+  }
+  .ten-nhom :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .luoi-mau {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(8.75rem, 1fr));
+    gap: 0.5rem;
+  }
+  .dong-co {
+    display: flex;
+    min-width: 0;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    background: #fff;
+    transition: border-color 0.15s;
+  }
+  .dong-co:has(input:checked) {
+    border-color: var(--color-xanh);
+  }
+  .o-chon-co {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 44px;
+    border-right: 1px solid var(--color-vien);
+    cursor: pointer;
+  }
+  .o-chon-co input {
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+    cursor: pointer;
+  }
+  .mau {
+    flex: 1;
+    min-width: 0;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.0625rem;
+    min-height: 52px;
+    padding: 0.375rem 0.625rem;
+    border: 0;
+    border-radius: 0 var(--radius-nut) var(--radius-nut) 0;
+    text-align: left;
+  }
+  .ten-mau {
+    max-width: 100%;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    font-weight: 700;
+    line-height: 1.25;
+    color: var(--color-chu);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+  .co-mau {
+    font-size: 0.75rem;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: var(--color-chu-phu);
+  }
+  .mau[aria-checked='true'] .ten-mau {
+    color: var(--color-xanh-dam);
+  }
+  .chon-radio:has(input:checked) {
+    background: var(--color-xanh-nhat);
+    border-color: var(--color-xanh);
+    color: var(--color-xanh-dam);
+  }
+  .chon-radio:has(input:focus-visible),
+  .o-khoa:has(input:focus-visible) {
+    outline: 3px solid var(--color-xanh);
+    outline-offset: 2px;
+  }
+  .o-khoa {
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    background: #fff;
+    color: var(--color-chu-phu);
+    cursor: pointer;
+  }
+  .o-khoa :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .o-khoa :global(.khoa-dong) {
+    display: none;
+  }
+  .o-khoa:has(input:checked) {
+    border-color: var(--color-xanh);
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+  }
+  .o-khoa:has(input:checked) :global(.khoa-dong) {
+    display: block;
+  }
+  .o-khoa:has(input:checked) :global(.khoa-mo) {
+    display: none;
+  }
+</style>
+
+<script>
+  import { lay, datTienDo, baoLoi, nhuongLuot } from '../../lib/giao-dien';
+  import { docAnh, dongAnh, canvasRaBlob, veAnhMau, laHeic, type AnhDaDoc } from '../../lib/anh';
+  import { taiBlob, taiZip } from '../../lib/tai-ve';
+  import { ganKeo } from '../../lib/keo-cham';
+  import { taoBanMo } from '../../lib/lam-mo';
+  import { ganKhoiXuat, xuatCanvas, datTenFile } from '../../lib/xuat-anh';
+  import { ganTuDongLuu, datLaiMacDinh } from '../../lib/luu-tuy-chon';
+  import { ghiDpi } from '../../lib/doi-co-dpi';
+
+  const APP = 'doi-co-anh';
+  const MAX_PX = 4096;
+
+  interface Muc {
+    ten: string;
+    anh: AnhDaDoc;
+    nenMo: HTMLCanvasElement;
+    url: string;
+    /** điểm của ảnh (đã xoay, lật; 0–1) nằm ở tâm khung */
+    fx: number;
+    fy: number;
+    phong: number;
+    xoay: 0 | 90 | 180 | 270;
+    latNgang: boolean;
+    latDoc: boolean;
+    mat: 'chua' | 'co' | 'khong' | 'loi';
+  }
+  interface CoXuat {
+    ma: string;
+    rong: number;
+    cao: number;
+    dpi: number;
+  }
+
+  let ds: Muc[] = [];
+  let dangChon = 0;
+  let dangKeo = false;
+
+  const manRong = lay('#man-rong');
+  const cotTrai = lay('#cot-trai');
+  const cotPhai = lay('#cot-phai');
+  const san = lay('#san');
+  const cv = lay<HTMLCanvasElement>('#khung-ve');
+  const tienDo = lay('#tien-do');
+  const loi = lay('#loi');
+  const daiAnh = lay('#dai-anh');
+  const chipCo = lay('#chip-co');
+  const thanhPhong = lay<HTMLInputElement>('#phong');
+  const mauNen = lay<HTMLInputElement>('#mau-nen');
+  const mauNen2 = lay<HTMLInputElement>('#mau-nen-2');
+  const huongDai = lay<HTMLSelectElement>('#huong-dai');
+  const tcRong = lay<HTMLInputElement>('#tc-rong');
+  const tcCao = lay<HTMLInputElement>('#tc-cao');
+  const donVi = lay<HTMLSelectElement>('#don-vi');
+  const oDpi = lay<HTMLSelectElement>('#dpi');
+  const khoaTiLe = lay<HTMLInputElement>('#khoa-ti-le');
+  const coXem = lay<HTMLInputElement>('#co-xem');
+  const doVien = lay<HTMLInputElement>('#do-vien');
+  const mauVien = lay<HTMLInputElement>('#mau-vien');
+  const boGoc = lay<HTMLInputElement>('#bo-goc');
+  const luonLuoi = lay<HTMLInputElement>('#luon-luoi');
+  const tuMat = lay<HTMLInputElement>('#tu-mat');
+  const ghiMat = lay('#ghi-mat');
+  const nutTai = lay<HTMLButtonElement>('#nut-tai');
+  const nutZip = lay<HTMLButtonElement>('#nut-zip');
+  const cacMau = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-mau]'));
+  const cacChonCo = Array.from(document.querySelectorAll<HTMLInputElement>('[data-chon-co]'));
+  const khoiXuat = ganKhoiXuat(lay('#xuat'), () => capNhatNutTai());
+  const coFaceDetector = 'FaceDetector' in window;
+
+  const cheDo = () => (document.querySelector<HTMLInputElement>('input[name="che-do"]:checked')?.value ?? 'lap') as 'lap' | 'vua';
+  const kieuNen = () => (document.querySelector<HTMLInputElement>('input[name="nen"]:checked')?.value ?? 'mo') as 'mo' | 'mau' | 'dai';
+  const hienTai = () => ds[dangChon] as Muc | undefined;
+  const soVi = (n: number, le = 2) => n.toLocaleString('vi-VN', { maximumFractionDigits: le });
+
+  // ---------- Cỡ ----------
+  /** Cỡ tuỳ chỉnh đổi ra điểm ảnh, null nếu nhập sai */
+  function coTuyChinh(): CoXuat | null {
+    const dv = donVi.value;
+    const dpi = dv === 'px' ? 72 : Number(oDpi.value);
+    const doi = (v: number) => (dv === 'px' ? v : dv === 'cm' ? (v / 2.54) * dpi : v * dpi);
+    const r = Math.round(doi(Number(tcRong.value)));
+    const c = Math.round(doi(Number(tcCao.value)));
+    const hopLe = (n: number) => Number.isFinite(n) && n >= 16 && n <= MAX_PX;
+    if (!hopLe(r) || !hopLe(c)) return null;
+    return { ma: 'tuy-chinh', rong: r, cao: c, dpi };
+  }
+  function coCuaMa(ma: string): CoXuat | null {
+    if (ma === 'tuy-chinh') return coTuyChinh();
+    const b = cacMau.find((x) => x.dataset.mau === ma);
+    if (!b) return null;
+    return { ma, rong: Number(b.dataset.rong), cao: Number(b.dataset.cao), dpi: Number(b.dataset.dpi) || 72 };
+  }
+  const coXemHienTai = () => coCuaMa(coXem.value) ?? coCuaMa('bai-facebook')!;
+  const cacCoDaChon = () => cacChonCo.filter((x) => x.checked).map((x) => x.dataset.chonCo!);
+
+  // ---------- Đặt ảnh ----------
+  /** Cỡ ảnh sau khi xoay */
+  function coXoay(m: Muc) {
+    const dung = m.xoay === 90 || m.xoay === 270;
+    return { r: dung ? m.anh.cao : m.anh.rong, c: dung ? m.anh.rong : m.anh.cao };
+  }
+
+  /** Vị trí, cỡ ảnh trong khung W×H (đơn vị điểm ảnh xuất ra), đã kẹp để không hở mép */
+  function datAnh(m: Muc, W: number, H: number) {
+    const { r: r0, c: c0 } = coXoay(m);
+    const coSo = cheDo() === 'lap' ? Math.max(W / r0, H / c0) : Math.min(W / r0, H / c0);
+    const s = coSo * m.phong;
+    const r = r0 * s;
+    const c = c0 * s;
+    const kep = (v: number, khung: number, canh: number) => Math.min(Math.max(0, khung - canh), Math.max(Math.min(0, khung - canh), v));
+    const x = kep(W / 2 - m.fx * r, W, r);
+    const y = kep(H / 2 - m.fy * c, H, c);
+    return { x, y, r, c };
+  }
+
+  /** Vẽ nguồn (ảnh hoặc bản mờ) đã xoay, lật vào hình chữ nhật x,y,r,c */
+  function veNguon(ctx: CanvasRenderingContext2D, m: Muc, nguon: CanvasImageSource, x: number, y: number, r: number, c: number) {
+    ctx.save();
+    ctx.translate(x + r / 2, y + c / 2);
+    ctx.scale(m.latNgang ? -1 : 1, m.latDoc ? -1 : 1);
+    ctx.rotate((m.xoay * Math.PI) / 180);
+    const dung = m.xoay === 90 || m.xoay === 270;
+    const dw = dung ? c : r;
+    const dh = dung ? r : c;
+    ctx.drawImage(nguon, -dw / 2, -dh / 2, dw, dh);
+    ctx.restore();
+  }
+
+  function duongBo(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, rad: number) {
+    ctx.beginPath();
+    if (rad > 0 && 'roundRect' in ctx) ctx.roundRect(x, y, w, h, rad);
+    else ctx.rect(x, y, w, h);
+  }
+
+  /** Vẽ khung W×H vào ngữ cảnh ctx. k: tỉ lệ từ điểm ảnh xuất ra sang điểm ảnh canvas */
+  function ve(ctx: CanvasRenderingContext2D, m: Muc, W: number, H: number, k: number, luoi = false) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+    ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);
+    ctx.setTransform(k, 0, 0, k, 0, 0);
+    ctx.imageSmoothingEnabled = true;
+    ctx.imageSmoothingQuality = 'high';
+    const canhNgan = Math.min(W, H);
+    const banKinh = (Number(boGoc.value) / 100) * canhNgan;
+    ctx.save();
+    if (banKinh > 0) {
+      duongBo(ctx, 0, 0, W, H, banKinh);
+      ctx.clip();
+    }
+    const vua = cheDo() === 'vua';
+    const nen = kieuNen();
+    const { x, y, r, c } = datAnh(m, W, H);
+    if (vua && nen === 'dai') {
+      let g: CanvasGradient;
+      const h = huongDai.value;
+      if (h === 'tron') g = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.hypot(W, H) / 2);
+      else if (h === 'ngang') g = ctx.createLinearGradient(0, 0, W, 0);
+      else if (h === 'cheo') g = ctx.createLinearGradient(0, 0, W, H);
+      else g = ctx.createLinearGradient(0, 0, 0, H);
+      g.addColorStop(0, mauNen.value);
+      g.addColorStop(1, mauNen2.value);
+      ctx.fillStyle = g;
+    } else ctx.fillStyle = vua && nen === 'mau' ? mauNen.value : '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+
+    if (vua && nen === 'mo') {
+      // nền: bản mờ phóng to phủ kín khung, phủ lớp tối nhẹ cho ảnh chính nổi lên
+      const { r: r0, c: c0 } = coXoay(m);
+      const s = Math.max(W / r0, H / c0) * 1.12;
+      veNguon(ctx, m, m.nenMo, (W - r0 * s) / 2, (H - c0 * s) / 2, r0 * s, c0 * s);
+      ctx.fillStyle = 'rgba(10, 14, 34, 0.3)';
+      ctx.fillRect(0, 0, W, H);
+      const canh = Math.max(W, H);
+      ctx.save();
+      ctx.shadowColor = 'rgba(6, 9, 24, 0.6)';
+      ctx.shadowBlur = canh * 0.05 * k;
+      ctx.shadowOffsetY = canh * 0.006 * k;
+      veNguon(ctx, m, m.anh.nguon, x, y, r, c);
+      ctx.restore();
+    } else veNguon(ctx, m, m.anh.nguon, x, y, r, c);
+
+    const day = (Number(doVien.value) / 100) * canhNgan;
+    if (day > 0) {
+      ctx.strokeStyle = mauVien.value;
+      ctx.lineWidth = day;
+      duongBo(ctx, day / 2, day / 2, W - day, H - day, Math.max(0, banKinh - day / 2));
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    if (luoi) {
+      ctx.save();
+      ctx.lineWidth = 1 / k;
+      for (const [mau, lech] of [
+        ['rgba(14,20,48,0.45)', 1 / k],
+        ['rgba(255,255,255,0.9)', 0],
+      ] as const) {
+        ctx.strokeStyle = mau;
+        ctx.beginPath();
+        for (const t of [1 / 3, 2 / 3]) {
+          ctx.moveTo(W * t + lech, 0);
+          ctx.lineTo(W * t + lech, H);
+          ctx.moveTo(0, H * t + lech);
+          ctx.lineTo(W, H * t + lech);
+        }
+        ctx.stroke();
+      }
+      ctx.restore();
+    }
+  }
+
+  // ---------- Xem trước ----------
+  function veXemTruoc() {
+    const m = hienTai();
+    if (!m) return;
+    const co = coXemHienTai();
+    const kieuSan = getComputedStyle(san);
+    const rongToiDa = san.clientWidth - parseFloat(kieuSan.paddingLeft) - parseFloat(kieuSan.paddingRight);
+    const caoToiDa = Math.min(520, Math.max(260, window.innerHeight * 0.6));
+    const tiLe = Math.min(rongToiDa / co.rong, caoToiDa / co.cao);
+    const rCss = Math.max(1, Math.floor(co.rong * tiLe));
+    const cCss = Math.max(1, Math.floor(co.cao * tiLe));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const rPx = Math.round(rCss * dpr);
+    const cPx = Math.round(cCss * dpr);
+    if (cv.width !== rPx || cv.height !== cPx) {
+      cv.width = rPx;
+      cv.height = cPx;
+    }
+    cv.style.width = `${rCss}px`;
+    cv.style.height = `${cCss}px`;
+    ve(cv.getContext('2d')!, m, co.rong, co.cao, rPx / co.rong, dangKeo || luonLuoi.checked);
+    let nhan = `${co.rong} × ${co.cao} px`;
+    if (co.dpi !== 72) nhan += ` · ${soVi((co.rong / co.dpi) * 2.54, 1)} × ${soVi((co.cao / co.dpi) * 2.54, 1)} cm ở ${co.dpi} dpi`;
+    lay('#co-dang-chon').textContent = nhan;
+    thanhPhong.value = String(Math.round(m.phong * 100));
+    lay('#so-phong').textContent = `${thanhPhong.value}%`;
+    lay('#nut-lat-ngang').setAttribute('aria-pressed', String(m.latNgang));
+    lay('#nut-lat-doc').setAttribute('aria-pressed', String(m.latDoc));
+  }
+
+  let choVe = false;
+  function veSau() {
+    if (choVe) return;
+    choVe = true;
+    requestAnimationFrame(() => {
+      choVe = false;
+      veXemTruoc();
+    });
+  }
+
+  function capNhatNutTai() {
+    const soCo = Math.max(1, cacCoDaChon().length);
+    const soAnh = ds.length;
+    const tong = soCo * soAnh;
+    lay('[data-chu]', nutZip).textContent = `Tải zip (${tong} ảnh)`;
+    const kieu = khoiXuat.doc().kieu;
+    const duoi = kieu === 'image/png' ? 'PNG' : kieu === 'image/webp' ? 'WebP' : 'JPG';
+    lay('[data-chu]', nutTai).textContent = `Tải ảnh đang xem (${duoi})`;
+    lay('#ghi-zip').textContent = cacCoDaChon().length
+      ? `${soAnh} ảnh × ${soCo} cỡ đã đánh dấu`
+      : `${soAnh} ảnh ở cỡ đang xem. Đánh dấu ô vuông cạnh cỡ để lấy nhiều cỡ.`;
+  }
+
+  function veChipCo() {
+    const chon = cacCoDaChon();
+    const ds2 = chon.includes(coXem.value) ? chon : chon.length ? [...chon] : [];
+    chipCo.replaceChildren();
+    if (ds2.length < 2) return;
+    for (const ma of ds2) {
+      const co = coCuaMa(ma);
+      const b = cacMau.find((x) => x.dataset.mau === ma);
+      if (!co || !b) continue;
+      const nut = document.createElement('button');
+      nut.type = 'button';
+      nut.textContent = `${b.dataset.ten} · ${co.rong}×${co.cao}`;
+      nut.setAttribute('aria-current', String(ma === coXem.value));
+      nut.addEventListener('click', () => chonMau(ma));
+      chipCo.appendChild(nut);
+    }
+  }
+
+  function chonMau(ma: string, phat = true) {
+    coXem.value = ma;
+    if (phat) coXem.dispatchEvent(new Event('change', { bubbles: true }));
+    cacMau.forEach((b) => b.setAttribute('aria-checked', String(b.dataset.mau === ma)));
+    const tuyChinh = ma === 'tuy-chinh';
+    lay('#o-tuy-chinh').hidden = !tuyChinh;
+    baoLoi(loi, null);
+    if (tuyChinh) docTuyChinh();
+    veChipCo();
+    veSau();
+  }
+  cacMau.forEach((b) => b.addEventListener('click', () => chonMau(b.dataset.mau!)));
+  coXem.addEventListener('change', () => {
+    if (!cacMau.some((b) => b.dataset.mau === coXem.value)) coXem.value = 'bai-facebook';
+    chonMau(coXem.value, false);
+  });
+  cacChonCo.forEach((o) =>
+    o.addEventListener('change', () => {
+      veChipCo();
+      capNhatNutTai();
+    }),
+  );
+
+  // ---------- Cỡ tuỳ chỉnh ----------
+  let tiLeKhoa = 1.5;
+  function capNhatDonVi() {
+    const dv = donVi.value;
+    lay('#o-dpi').hidden = dv === 'px';
+    document.querySelectorAll('[data-don-vi]').forEach((x) => (x.textContent = `(${dv === 'in' ? 'inch' : dv})`));
+    const step = dv === 'px' ? '1' : '0.01';
+    tcRong.step = tcCao.step = step;
+  }
+  function docTuyChinh() {
+    const co = coTuyChinh();
+    const quyDoi = lay('#quy-doi');
+    if (!co) {
+      if (coXem.value === 'tuy-chinh') baoLoi(loi, `Cỡ tuỳ chỉnh phải từ 16 đến ${MAX_PX} điểm ảnh mỗi chiều. Bạn nhập lại chiều rộng và chiều cao nhé.`);
+      lay('#co-tuy-chinh').textContent = 'Cỡ chưa hợp lệ';
+      quyDoi.textContent = '';
+      return;
+    }
+    baoLoi(loi, null);
+    lay('#co-tuy-chinh').textContent = `${co.rong} × ${co.cao}`;
+    quyDoi.textContent = donVi.value === 'px' ? '' : `Đổi ra ${co.rong} × ${co.cao} điểm ảnh ở ${co.dpi} dpi.`;
+    veChipCo();
+    veSau();
+  }
+  khoaTiLe.addEventListener('change', () => {
+    const r = Number(tcRong.value);
+    const c = Number(tcCao.value);
+    if (r > 0 && c > 0) tiLeKhoa = r / c;
+  });
+  const lamTron = (v: number) => (donVi.value === 'px' ? String(Math.round(v)) : String(Math.round(v * 100) / 100));
+  tcRong.addEventListener('input', (e) => {
+    if (khoaTiLe.checked && e.isTrusted) tcCao.value = lamTron(Number(tcRong.value) / tiLeKhoa);
+    docTuyChinh();
+  });
+  tcCao.addEventListener('input', (e) => {
+    if (khoaTiLe.checked && e.isTrusted) tcRong.value = lamTron(Number(tcCao.value) * tiLeKhoa);
+    docTuyChinh();
+  });
+  donVi.addEventListener('change', (e) => {
+    // đổi đơn vị thì quy đổi số đang có cho giữ nguyên cỡ thật
+    const truoc = donVi.dataset.truoc ?? 'px';
+    const dpi = Number(oDpi.value);
+    const raPx = (v: number, dv: string) => (dv === 'px' ? v : dv === 'cm' ? (v / 2.54) * dpi : v * dpi);
+    const tuPx = (v: number, dv: string) => (dv === 'px' ? v : dv === 'cm' ? (v / dpi) * 2.54 : v / dpi);
+    if (e.isTrusted && truoc !== donVi.value) {
+      tcRong.value = lamTron(tuPx(raPx(Number(tcRong.value), truoc), donVi.value));
+      tcCao.value = lamTron(tuPx(raPx(Number(tcCao.value), truoc), donVi.value));
+      tcRong.dispatchEvent(new Event('change', { bubbles: true }));
+      tcCao.dispatchEvent(new Event('change', { bubbles: true }));
+    }
+    donVi.dataset.truoc = donVi.value;
+    capNhatDonVi();
+    docTuyChinh();
+  });
+  oDpi.addEventListener('change', docTuyChinh);
+  lay('#nut-phan-tram').addEventListener('click', () => {
+    const m = hienTai();
+    const p = Number(lay<HTMLInputElement>('#tc-phan-tram').value);
+    if (!m || !(p > 0)) return;
+    const { r, c } = coXoay(m);
+    donVi.value = 'px';
+    donVi.dataset.truoc = 'px';
+    capNhatDonVi();
+    tcRong.value = String(Math.round((r * p) / 100));
+    tcCao.value = String(Math.round((c * p) / 100));
+    tiLeKhoa = r / c;
+    for (const o of [donVi, tcRong, tcCao]) o.dispatchEvent(new Event('change', { bubbles: true }));
+    if (coXem.value !== 'tuy-chinh') chonMau('tuy-chinh');
+    else docTuyChinh();
+  });
+
+  // ---------- Đặt ảnh, nền, viền ----------
+  function capNhatNen() {
+    const vua = cheDo() === 'vua';
+    lay('#o-nen').hidden = !vua;
+    const n = kieuNen();
+    lay('#o-mau-nen').hidden = n === 'mo';
+    lay('#o-dai-mau').hidden = n !== 'dai';
+    mauNen.setAttribute('aria-label', n === 'dai' ? 'Màu thứ 1 của dải màu' : 'Màu nền');
+    veSau();
+  }
+  document.querySelectorAll<HTMLInputElement>('input[name="che-do"], input[name="nen"]').forEach((o) => o.addEventListener('change', capNhatNen));
+  for (const o of [mauNen, mauNen2, huongDai, mauVien]) o.addEventListener('input', veSau);
+  huongDai.addEventListener('change', veSau);
+  doVien.addEventListener('input', () => {
+    lay('#so-vien').textContent = `${soVi(Number(doVien.value), 1)}%`;
+    veSau();
+  });
+  boGoc.addEventListener('input', () => {
+    lay('#so-bo-goc').textContent = `${boGoc.value}%`;
+    veSau();
+  });
+  luonLuoi.addEventListener('change', veSau);
+
+  thanhPhong.addEventListener('input', () => {
+    const m = hienTai();
+    if (!m) return;
+    m.phong = Number(thanhPhong.value) / 100;
+    lay('#so-phong').textContent = `${thanhPhong.value}%`;
+    veSau();
+  });
+
+  /** Sau khi dời, ghi lại tiêu điểm theo vị trí đã kẹp ở cỡ đang xem để kéo quá mép không bị "dính" */
+  function chuanHoaTieuDiem(m: Muc) {
+    const co = coXemHienTai();
+    const { x, y, r, c } = datAnh(m, co.rong, co.cao);
+    m.fx = (co.rong / 2 - x) / r;
+    m.fy = (co.cao / 2 - y) / c;
+  }
+  function doi(dx: number, dy: number) {
+    const m = hienTai();
+    if (!m) return;
+    const co = coXemHienTai();
+    const { r, c } = datAnh(m, co.rong, co.cao);
+    m.fx -= dx / r;
+    m.fy -= dy / c;
+    chuanHoaTieuDiem(m);
+    veSau();
+  }
+  ganKeo(cv, {
+    batDau() {
+      dangKeo = true;
+    },
+    keo(dx, dy) {
+      const co = coXemHienTai();
+      const k = co.rong / cv.clientWidth;
+      doi(dx * k, dy * k);
+    },
+    ketThuc() {
+      dangKeo = false;
+      veSau();
+    },
+  });
+  // chạm mà không kéo cũng phải tắt lưới
+  const tatKeo = () => {
+    if (!dangKeo) return;
+    dangKeo = false;
+    veSau();
+  };
+  cv.addEventListener('pointerup', tatKeo);
+  cv.addEventListener('touchend', tatKeo);
+  cv.addEventListener('keydown', (e) => {
+    const co = coXemHienTai();
+    const buoc = (e.shiftKey ? 0.1 : 0.02) * Math.max(co.rong, co.cao);
+    const d: Record<string, [number, number]> = { ArrowLeft: [-buoc, 0], ArrowRight: [buoc, 0], ArrowUp: [0, -buoc], ArrowDown: [0, buoc] };
+    const huong = d[e.key];
+    if (!huong) return;
+    e.preventDefault();
+    doi(huong[0], huong[1]);
+  });
+  window.addEventListener('resize', veSau);
+
+  function xoay(chieu: 1 | -1) {
+    const m = hienTai();
+    if (!m) return;
+    m.xoay = (((m.xoay + chieu * 90) % 360) + 360) % 360 as Muc['xoay'];
+    // tiêu điểm xoay theo ảnh
+    const { fx, fy } = m;
+    if (chieu === 1) {
+      m.fx = 1 - fy;
+      m.fy = fx;
+    } else {
+      m.fx = fy;
+      m.fy = 1 - fx;
+    }
+    veSau();
+  }
+  lay('#nut-xoay-phai').addEventListener('click', () => xoay(1));
+  lay('#nut-xoay-trai').addEventListener('click', () => xoay(-1));
+  lay('#nut-lat-ngang').addEventListener('click', () => {
+    const m = hienTai();
+    if (!m) return;
+    m.latNgang = !m.latNgang;
+    m.fx = 1 - m.fx;
+    veSau();
+  });
+  lay('#nut-lat-doc').addEventListener('click', () => {
+    const m = hienTai();
+    if (!m) return;
+    m.latDoc = !m.latDoc;
+    m.fy = 1 - m.fy;
+    veSau();
+  });
+  lay('#nut-can-giua').addEventListener('click', () => {
+    const m = hienTai();
+    if (!m) return;
+    m.fx = m.fy = 0.5;
+    m.phong = 1;
+    if (tuMat.checked && m.mat === 'co') {
+      m.mat = 'chua';
+      timMat(m);
+    }
+    veSau();
+  });
+
+  // ---------- Khuôn mặt ----------
+  interface MatTim {
+    boundingBox: DOMRectReadOnly;
+  }
+  async function timMat(m: Muc) {
+    if (!coFaceDetector || !tuMat.checked || m.mat !== 'chua') return;
+    try {
+      const May = (window as unknown as { FaceDetector: new (o: object) => { detect: (a: CanvasImageSource) => Promise<MatTim[]> } }).FaceDetector;
+      const may = new May({ fastMode: true, maxDetectedFaces: 5 });
+      const mat = await may.detect(m.anh.nguon);
+      if (!mat.length) {
+        m.mat = 'khong';
+      } else {
+        const lon = mat.reduce((a, b) => (b.boundingBox.width * b.boundingBox.height > a.boundingBox.width * a.boundingBox.height ? b : a));
+        const bb = lon.boundingBox;
+        // toạ độ ảnh gốc → ảnh đã xoay, lật hiện tại
+        let fx = (bb.x + bb.width / 2) / m.anh.rong;
+        let fy = (bb.y + bb.height / 2) / m.anh.cao;
+        for (let i = 0; i < m.xoay / 90; i++) [fx, fy] = [1 - fy, fx];
+        if (m.latNgang) fx = 1 - fx;
+        if (m.latDoc) fy = 1 - fy;
+        m.fx = fx;
+        m.fy = fy;
+        m.mat = 'co';
+      }
+    } catch {
+      m.mat = 'loi';
+    }
+    if (m === hienTai()) {
+      capNhatGhiMat();
+      veSau();
+    }
+  }
+  function capNhatGhiMat() {
+    const m = hienTai();
+    if (!coFaceDetector) {
+      lay('#dong-tu-mat').hidden = true;
+      ghiMat.textContent = 'Trình duyệt này chưa có tính năng nhận diện khuôn mặt nên ảnh được căn giữa. Bạn kéo ảnh để chọn phần muốn giữ.';
+      return;
+    }
+    if (!tuMat.checked || !m) {
+      ghiMat.textContent = '';
+      return;
+    }
+    ghiMat.textContent =
+      m.mat === 'co'
+        ? 'Đã căn khuôn mặt vào giữa khung.'
+        : m.mat === 'khong'
+          ? 'Không thấy khuôn mặt trong ảnh này nên ảnh được căn giữa.'
+          : m.mat === 'loi'
+            ? 'Không nhận diện được khuôn mặt trên ảnh này nên ảnh được căn giữa.'
+            : 'Đang tìm khuôn mặt…';
+  }
+  tuMat.addEventListener('change', () => {
+    if (tuMat.checked) for (const m of ds) if (m.mat !== 'co') ((m.mat = 'chua'), timMat(m));
+    capNhatGhiMat();
+  });
+
+  // ---------- Danh sách ảnh ----------
+  function veDaiAnh() {
+    daiAnh.replaceChildren();
+    ds.forEach((m, i) => {
+      const li = document.createElement('li');
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.setAttribute('aria-current', String(i === dangChon));
+      b.setAttribute('aria-label', `Chỉnh ảnh ${i + 1}: ${m.ten}`);
+      b.title = m.ten;
+      const img = document.createElement('img');
+      img.src = m.url;
+      img.alt = '';
+      b.appendChild(img);
+      b.addEventListener('click', () => {
+        dangChon = i;
+        veDaiAnh();
+        capNhatGhiMat();
+        veSau();
+      });
+      li.appendChild(b);
+      daiAnh.appendChild(li);
+    });
+    daiAnh.parentElement!.hidden = false;
+  }
+
+  async function moAnh(tep: { blob: Blob; ten: string }[]) {
+    baoLoi(loi, null);
+    const hong: string[] = [];
+    let dau = -1;
+    for (let i = 0; i < tep.length; i++) {
+      datTienDo(tienDo, ((i + 0.5) / tep.length) * 100, tep.length > 1 ? `Đang mở ảnh ${i + 1}/${tep.length}` : 'Đang mở ảnh');
+      await nhuongLuot();
+      const { blob, ten } = tep[i];
+      let anh: AnhDaDoc;
+      try {
+        anh = await docAnh(blob);
+      } catch {
+        hong.push(blob instanceof File && laHeic(blob) ? `${ten} (HEIC, trình duyệt này chưa đọc được, bạn mở bằng Safari hoặc đổi sang JPG)` : ten);
+        continue;
+      }
+      const m: Muc = {
+        ten: ten.replace(/\.[^.]+$/, '') || 'anh',
+        anh,
+        nenMo: taoBanMo(anh.nguon, anh.rong, anh.cao),
+        url: URL.createObjectURL(blob),
+        fx: 0.5,
+        fy: 0.5,
+        phong: 1,
+        xoay: 0,
+        latNgang: false,
+        latDoc: false,
+        mat: 'chua',
+      };
+      ds.push(m);
+      if (dau < 0) dau = ds.length - 1;
+      timMat(m);
+    }
+    if (hong.length)
+      baoLoi(
+        loi,
+        hong.length === tep.length && tep.length === 1
+          ? hong[0].includes('HEIC')
+            ? 'Trình duyệt này chưa đọc được ảnh HEIC. Bạn mở trang bằng Safari hoặc đổi ảnh sang JPG trước nhé.'
+            : 'Không đọc được file này. File có thể bị hỏng hoặc không phải ảnh JPG, PNG, WebP.'
+          : `Bỏ qua ${hong.length} file không đọc được: ${hong.join(', ')}.`,
+      );
+    if (dau < 0) {
+      datTienDo(tienDo, null);
+      return;
+    }
+    dangChon = dau;
+    datTienDo(tienDo, 100, 'Đã mở ảnh');
+    manRong.hidden = true;
+    cotTrai.hidden = false;
+    cotPhai.hidden = false;
+    veDaiAnh();
+    capNhatGhiMat();
+    capNhatNutTai();
+    veXemTruoc();
+    window.setTimeout(() => datTienDo(tienDo, null), 500);
+  }
+
+  lay('#tha-anh').addEventListener('chon-file', (e) => {
+    const files = (e as CustomEvent<{ files: File[] }>).detail.files;
+    moAnh(files.map((f) => ({ blob: f, ten: f.name })));
+  });
+  lay<HTMLInputElement>('#them-anh').addEventListener('change', (e) => {
+    const o = e.target as HTMLInputElement;
+    const files = Array.from(o.files ?? []);
+    o.value = '';
+    if (files.length) moAnh(files.map((f) => ({ blob: f, ten: f.name })));
+  });
+
+  lay('#nut-mau').addEventListener('click', async () => {
+    const nut = lay<HTMLButtonElement>('#nut-mau');
+    nut.disabled = true;
+    try {
+      datTienDo(tienDo, 10, 'Đang tạo ảnh mẫu');
+      await nhuongLuot();
+      const blob = await canvasRaBlob(veAnhMau(1800, 1200, 0), 'image/jpeg', 0.92);
+      await moAnh([{ blob, ten: 'anh-mau.jpg' }]);
+    } catch {
+      datTienDo(tienDo, null);
+      baoLoi(loi, 'Không tạo được ảnh mẫu trên trình duyệt này. Bạn chọn ảnh có sẵn trong máy để thử nhé.');
+    } finally {
+      nut.disabled = false;
+    }
+  });
+
+  lay('#nut-lam-lai').addEventListener('click', () => {
+    for (const m of ds) {
+      dongAnh(m.anh);
+      URL.revokeObjectURL(m.url);
+    }
+    ds = [];
+    dangChon = 0;
+    cotTrai.hidden = true;
+    cotPhai.hidden = true;
+    manRong.hidden = false;
+    baoLoi(loi, null);
+    datTienDo(tienDo, null);
+  });
+
+  lay('#nut-dat-lai').addEventListener('click', () => {
+    datLaiMacDinh(APP, lay('[data-cong-cu]'));
+    // ô ẩn không có giá trị mặc định riêng (đổi value là đổi luôn thuộc tính) nên đặt tay
+    chonMau('bai-facebook');
+    donVi.dataset.truoc = donVi.value;
+    for (const m of ds) {
+      m.phong = 1;
+      m.xoay = 0;
+      m.latNgang = m.latDoc = false;
+      m.fx = m.fy = 0.5;
+      if (m.mat === 'co') m.mat = 'chua';
+      timMat(m);
+    }
+    capNhatNutTai();
+    capNhatGhiMat();
+    veSau();
+  });
+
+  // ---------- Xuất ----------
+  async function xuatMot(m: Muc, co: CoXuat): Promise<{ blob: Blob; ten: string }> {
+    const tc = khoiXuat.doc();
+    const ra = document.createElement('canvas');
+    ra.width = co.rong;
+    ra.height = co.cao;
+    try {
+      ve(ra.getContext('2d')!, m, co.rong, co.cao, 1);
+      const kq = await xuatCanvas(ra, tc.kieu, tc.chatLuong);
+      const blob = co.dpi !== 72 ? await ghiDpi(kq.blob, co.dpi) : kq.blob;
+      return { blob, ten: datTenFile(m.ten, tc, kq.kieu, `${co.rong}x${co.cao}`) };
+    } finally {
+      ra.width = ra.height = 0;
+    }
+  }
+
+  nutTai.addEventListener('click', async () => {
+    const m = hienTai();
+    if (!m) return;
+    const co = coXem.value === 'tuy-chinh' ? coTuyChinh() : coXemHienTai();
+    if (!co) {
+      docTuyChinh();
+      return;
+    }
+    nutTai.disabled = true;
+    datTienDo(tienDo, 40, 'Đang xuất ảnh');
+    await nhuongLuot();
+    try {
+      const f = await xuatMot(m, co);
+      taiBlob(f.blob, f.ten);
+      datTienDo(tienDo, 100, 'Đã xuất ảnh');
+      window.setTimeout(() => datTienDo(tienDo, null), 700);
+    } catch {
+      datTienDo(tienDo, null);
+      baoLoi(loi, 'Không xuất được ảnh ở cỡ này vì máy thiếu bộ nhớ. Bạn thử chọn cỡ nhỏ hơn nhé.');
+    } finally {
+      nutTai.disabled = false;
+    }
+  });
+
+  nutZip.addEventListener('click', async () => {
+    if (!ds.length) return;
+    const ma = cacCoDaChon();
+    const cacCo = (ma.length ? ma : [coXem.value]).map(coCuaMa).filter((x): x is CoXuat => !!x);
+    if (!cacCo.length) {
+      docTuyChinh();
+      return;
+    }
+    nutZip.disabled = true;
+    const tong = ds.length * cacCo.length;
+    const tep: { ten: string; blob: Blob }[] = [];
+    try {
+      let n = 0;
+      for (const m of ds) {
+        for (const co of cacCo) {
+          datTienDo(tienDo, (n / tong) * 100, `Đang xuất ảnh ${n + 1}/${tong}`);
+          await nhuongLuot();
+          tep.push(await xuatMot(m, co));
+          n++;
+        }
+      }
+      datTienDo(tienDo, 100, 'Đang gói file zip');
+      await nhuongLuot();
+      await taiZip(tep, 'anh-doi-co.zip');
+      datTienDo(tienDo, 100, `Đã xuất ${tong} ảnh`);
+      window.setTimeout(() => datTienDo(tienDo, null), 900);
+    } catch {
+      datTienDo(tienDo, null);
+      baoLoi(loi, 'Không gói được file zip vì máy thiếu bộ nhớ. Bạn bớt số cỡ hoặc số ảnh rồi thử lại nhé.');
+    } finally {
+      nutZip.disabled = false;
+    }
+  });
+
+  // ---------- Nạp tuỳ chọn đã lưu ----------
+  ganTuDongLuu(APP, lay('[data-cong-cu]'));
+  donVi.dataset.truoc = donVi.value;
+  capNhatDonVi();
+  capNhatNen();
+  lay('#so-vien').textContent = `${soVi(Number(doVien.value), 1)}%`;
+  lay('#so-bo-goc').textContent = `${boGoc.value}%`;
+  {
+    const r = Number(tcRong.value);
+    const c = Number(tcCao.value);
+    if (r > 0 && c > 0) tiLeKhoa = r / c;
+  }
+  chonMau(coXem.value, false);
+  capNhatGhiMat();
+  capNhatNutTai();
+</script>

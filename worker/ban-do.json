@@ -1,0 +1,44 @@
+{
+  "danhMuc": "congcu.hmarketing.vn",
+  "tenMien": {
+    "demchu.hmarketing.vn": "dem-ky-tu",
+    "maqr.hmarketing.vn": "tao-ma-qr",
+    "nenanh.hmarketing.vn": "nen-anh",
+    "coanh.hmarketing.vn": "doi-co-anh",
+    "tachnen.hmarketing.vn": "tach-nen-anh",
+    "donglogo.hmarketing.vn": "dong-logo-anh",
+    "trichdan.hmarketing.vn": "anh-trich-dan",
+    "truocsau.hmarketing.vn": "ghep-anh-truoc-sau",
+    "nhacchu.hmarketing.vn": "may-nhac-chu",
+    "giongdoc.hmarketing.vn": "tao-giong-doc",
+    "phude.hmarketing.vn": "tao-phu-de",
+    "catvideo.hmarketing.vn": "cat-video",
+    "prompt.hmarketing.vn": "tao-prompt",
+    "favicon.hmarketing.vn": "tao-favicon",
+    "demtoken.hmarketing.vn": "dem-token",
+    "quytacai.hmarketing.vn": "quy-tac-ai"
+  },
+  "sanSang": [
+    "dem-ky-tu",
+    "tao-ma-qr",
+    "nen-anh",
+    "doi-co-anh",
+    "tach-nen-anh",
+    "dong-logo-anh",
+    "anh-trich-dan",
+    "ghep-anh-truoc-sau",
+    "may-nhac-chu",
+    "tao-giong-doc",
+    "tao-phu-de",
+    "cat-video",
+    "tao-prompt",
+    "tao-favicon",
+    "dem-token",
+    "quy-tac-ai"
+  ],
+  "trangCon": {
+    "tao-giong-doc": [
+      "api"
+    ]
+  }
+}

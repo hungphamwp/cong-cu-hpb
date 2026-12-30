@@ -1,0 +1,154 @@
+---
+// Khối mã nguồn nền navy, tô màu lúc build, có nút "Chép". Dùng: <KhoiMa ma={chuoiMa} nhan="HTML" />
+import { Icon } from 'astro-icon/components';
+import { toMauMa } from '../lib/to-mau-ma';
+
+interface Props {
+  ma: string;
+  /** nhãn góc trái: HTML, React, Vue, JavaScript… */
+  nhan: string;
+  id?: string;
+  class?: string;
+}
+const { ma, nhan, id, class: lop = '' } = Astro.props;
+const daTo = toMauMa(ma.replace(/^\n+|\s+$/g, ''));
+---
+
+<figure class:list={['khoi-ma', lop]} id={id} data-khoi-ma>
+  <figcaption class="dau-ma">
+    <span class="nhan-ma">{nhan}</span>
+    <button type="button" class="nut-chep" data-chep aria-label={`Chép mã ${nhan}`}>
+      <Icon name="ph:copy" class="icon-chep" aria-hidden="true" />
+      <Icon name="ph:check-bold" class="icon-xong" aria-hidden="true" />
+      <span data-chep-chu>Chép</span>
+    </button>
+  </figcaption>
+  <pre tabindex="0"><code set:html={daTo} /></pre>
+</figure>
+
+<script>
+  // chép mã: Clipboard API, trình duyệt chặn thì chọn chữ bằng execCommand
+  async function chep(chu: string): Promise<boolean> {
+    try {
+      await navigator.clipboard.writeText(chu);
+      return true;
+    } catch {
+      const o = document.createElement('textarea');
+      o.value = chu;
+      o.setAttribute('readonly', '');
+      o.style.position = 'fixed';
+      o.style.opacity = '0';
+      document.body.append(o);
+      o.select();
+      const ok = document.execCommand('copy');
+      o.remove();
+      return ok;
+    }
+  }
+  document.addEventListener('click', async (e) => {
+    const nut = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-chep]');
+    if (!nut) return;
+    const khoi = nut.closest('[data-khoi-ma]');
+    const ma = khoi?.querySelector('code')?.textContent ?? '';
+    const ok = await chep(ma);
+    const chu = nut.querySelector('[data-chep-chu]')!;
+    chu.textContent = ok ? 'Đã chép' : 'Chưa chép được';
+    nut.toggleAttribute('data-da-chep', ok);
+    clearTimeout(Number(nut.dataset.hen));
+    nut.dataset.hen = String(
+      window.setTimeout(() => {
+        chu.textContent = 'Chép';
+        nut.removeAttribute('data-da-chep');
+      }, 1800),
+    );
+  });
+</script>
+
+<style>
+  .khoi-ma {
+    margin: 0;
+    overflow: hidden;
+    border-radius: var(--radius-the);
+    background: var(--color-navy);
+    box-shadow: var(--shadow-the);
+  }
+  .dau-ma {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.375rem 0.5rem 0.375rem 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  }
+  .nhan-ma {
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: #a9b3dc;
+  }
+  .nut-chep {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    min-height: 36px;
+    padding: 0.25rem 0.75rem;
+    border-radius: 8px;
+    border: 1px solid rgb(255 255 255 / 0.16);
+    background: transparent;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: #fff;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .nut-chep:hover {
+    background: rgb(255 255 255 / 0.08);
+    border-color: rgb(255 255 255 / 0.32);
+  }
+  .nut-chep svg {
+    width: 1rem;
+    height: 1rem;
+  }
+  .icon-xong,
+  .nut-chep[data-da-chep] .icon-chep {
+    display: none;
+  }
+  .nut-chep[data-da-chep] .icon-xong {
+    display: inline;
+    color: #7fe0b0;
+  }
+  pre {
+    margin: 0;
+    padding: 1rem 1.125rem 1.125rem;
+    overflow-x: auto;
+    font-family: ui-monospace, 'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    color: #e6e9f7;
+    tab-size: 2;
+  }
+  @media (min-width: 48rem) {
+    pre {
+      font-size: 0.875rem;
+    }
+  }
+  pre :global(.m-cm) {
+    color: #7d86ad;
+    font-style: italic;
+  }
+  pre :global(.m-str) {
+    color: #9be3c1;
+  }
+  pre :global(.m-kw) {
+    color: #c7a6ff;
+  }
+  pre :global(.m-so) {
+    color: #ffc58a;
+  }
+  pre :global(.m-the) {
+    color: #8fb0ff;
+  }
+  pre :global(.m-ham) {
+    color: #7fd8f0;
+  }
+</style>

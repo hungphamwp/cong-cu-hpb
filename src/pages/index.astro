@@ -1,0 +1,503 @@
+---
+import { Icon } from 'astro-icon/components';
+import Khung from '../layouts/Khung.astro';
+import KhoiHPB from '../components/KhoiHPB.astro';
+import { CONG_CU, UNG_DUNG_KHAC, TEN_NGAN } from '../data/cong-cu';
+import SoDoHeSinhThai from '../components/SoDoHeSinhThai.astro';
+import { URL_DANH_MUC, linkCongCu } from '../data/duong-dan';
+
+const tong = CONG_CU.length + UNG_DUNG_KHAC.length;
+const goiY = [
+  { ten: 'Giọng đọc', slug: 'tao-giong-doc' },
+  { ten: 'Tách nền', slug: 'tach-nen-anh' },
+  { ten: 'Phụ đề', slug: 'tao-phu-de' },
+  { ten: 'Mã QR', slug: 'tao-ma-qr' },
+];
+// chiều cao các vạch sóng âm trên thẻ giọng đọc minh hoạ
+// dải chữ chạy: tên mọi ứng dụng kèm icon và màu nhóm
+const MAU_NHOM: Record<string, string> = { anh: '#7A95FF', video: '#F477F7', chu: '#7FD8C4', 'giong-doc-am-thanh': '#B58CFF', 'ai-lap-trinh': '#5EE0F0' };
+const dai = [
+  ...CONG_CU.filter((c) => c.sanSang).map((c) => ({ ten: TEN_NGAN[c.slug] ?? c.ten, icon: c.icon, mau: MAU_NHOM[c.nhom] })),
+  ...UNG_DUNG_KHAC.map((u) => ({ ten: u.tenNgan, icon: u.icon, mau: '#FFC46B' })),
+];
+// quy trình làm 1 video ngắn, mỗi bước gắn ứng dụng dùng được
+const buoc = [
+  { icon: 'ph:pencil-simple-line', ten: 'Viết kịch bản', moTa: 'Canh độ dài tiêu đề, mô tả cho từng nền tảng.', app: ['dem-ky-tu'] },
+  { icon: 'ph:microphone', ten: 'Thu giọng', moTa: 'Đọc bằng giọng AI hoặc tự quay với máy nhắc chữ.', app: ['tao-giong-doc', 'may-nhac-chu'] },
+  { icon: 'ph:scissors', ten: 'Cắt ghép', moTa: 'Cắt đoạn thừa, đổi khung 9:16, tách nhạc.', app: ['cat-video'] },
+  { icon: 'ph:closed-captioning', ten: 'Thêm phụ đề', moTa: 'AI nghe tiếng Việt, sửa từng dòng, đóng chữ cứng.', app: ['tao-phu-de'] },
+  { icon: 'ph:image', ten: 'Làm ảnh bìa', moTa: 'Tách nền, đổi cỡ đúng nền tảng, đóng logo.', app: ['tach-nen-anh', 'doi-co-anh', 'dong-logo-anh'] },
+];
+const song = [30, 55, 80, 45, 95, 60, 35, 70, 100, 50, 75, 40, 85, 55, 30, 65, 90, 45, 70, 35, 60, 80, 40, 55];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'WebSite',
+  name: 'Công cụ content miễn phí HPB',
+  url: URL_DANH_MUC,
+  inLanguage: 'vi',
+  publisher: { '@type': 'Organization', name: 'HPB Media', url: 'https://hmarketing.vn' },
+};
+---
+
+<Khung
+  tieuDe="Hệ sinh thái công cụ content miễn phí | HPB Media"
+  moTa={`${tong} ứng dụng làm content miễn phí của HPB Media: giọng đọc, tách nền, phụ đề, cắt video, nén ảnh, video bất động sản. Chạy trên trình duyệt, không đăng ký.`}
+  duongDan="/"
+>
+  <script slot="head" type="application/ld+json" is:inline set:html={JSON.stringify(jsonLd)} />
+
+  <div class="nen-toi">
+    <section class="khung relative pt-12 pb-16 md:pt-20 md:pb-24 lg:pt-24">
+      <div class="grid items-center gap-14 lg:grid-cols-12 lg:gap-10">
+        <div class="lg:col-span-6">
+          <p class="nhan-dau">
+            <span class="cham" aria-hidden="true"></span>
+            {tong} ứng dụng miễn phí · không cần đăng ký
+          </p>
+          <h1 class="tieu-de-lon">
+            Làm content nhanh gấp đôi với bộ <span class="chu-mau">công cụ miễn phí</span>
+          </h1>
+          <p class="mt-6 max-w-xl text-base leading-relaxed text-[#C3C9E0] md:text-lg">
+            Tạo giọng đọc tiếng Việt, tách nền ảnh, làm phụ đề, cắt video, dựng video bất động sản. Mở trang là dùng, file không
+            rời khỏi máy bạn.
+          </p>
+
+          <form class="o-tim mt-9" role="search" id="form-tim">
+            <label for="tim" class="sr-only">Tìm công cụ</label>
+            <Icon name="ph:magnifying-glass-bold" class="kinh" aria-hidden="true" />
+            <input
+              id="tim"
+              type="search"
+              placeholder="Bạn cần làm gì?"
+              autocomplete="off"
+              enterkeyhint="search"
+              aria-controls="cong-cu"
+            />
+            <button type="submit" class="nut-tim">Tìm</button>
+          </form>
+          <p id="ket-qua-tim" class="mt-3 min-h-5 text-sm text-[#C3C9E0]" aria-live="polite"></p>
+
+          <div class="mt-2 flex flex-wrap items-center gap-2">
+            <span class="mr-1 text-sm text-[#8E96B8]">Hay dùng:</span>
+            {goiY.map((g) => <a class="chip" href={linkCongCu(g.slug)}>{g.ten}</a>)}
+          </div>
+        </div>
+
+        <div class="minh-hoa lg:col-span-6" aria-hidden="true">
+          <div class="anh-sau trai"><img src="/anh/dau-trang/tao-giong-doc-nho.webp" alt="" width="800" height="450" loading="eager" /></div>
+          <div class="anh-sau phai"><img src="/anh/dau-trang/tach-nen-anh-nho.webp" alt="" width="800" height="450" loading="eager" /></div>
+          <div class="khung-video">
+            <img src="/anh/dau-trang/trang-chu.webp" alt="" width="1600" height="900" loading="eager" fetchpriority="high" />
+            <span class="nhan-app"><Icon name="ph:closed-captioning" /> Phụ đề tự động</span>
+            <p class="phu-de">Hôm nay mình chia sẻ <span class="tu-sang">3 mẹo</span> quay video</p>
+          </div>
+
+          <div class="the-nho the-giong">
+            <div class="flex items-center gap-3">
+              <span class="nut-phat"><Icon name="ph:play-fill" /></span>
+              <div class="min-w-0">
+                <p class="text-[0.8125rem] font-semibold text-white">Giọng nữ miền Bắc</p>
+                <p class="text-xs text-[#8E96B8]">Tạo giọng đọc · 0:24</p>
+              </div>
+            </div>
+            <div class="song">{song.map((h, i) => <i style={`height:${h}%;animation-delay:${(i % 8) * 0.12}s`} />)}</div>
+          </div>
+
+          <div class="the-nho the-dem">
+            <p class="text-xs font-semibold tracking-wide text-[#8E96B8] uppercase">Đếm ký tự</p>
+            <div class="mt-3 space-y-2.5">
+              <div class="dong-dem"><span>Tiêu đề YouTube</span><b>58/100</b><i style="--p:58%" /></div>
+              <div class="dong-dem"><span>Mô tả SEO</span><b>142/160</b><i style="--p:89%" /></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <dl class="so-lieu">
+        <div><dt>ứng dụng dùng độc lập</dt><dd>{tong}</dd></div>
+        <div><dt>đồng, không giới hạn lượt</dt><dd>0</dd></div>
+        <div><dt>file tải lên máy chủ</dt><dd>0</dd></div>
+        <div><dt>chạy trên mọi trình duyệt</dt><dd>100%</dd></div>
+      </dl>
+    </section>
+
+    <div class="dai-chay" aria-hidden="true">
+      <div class="ray">
+        {[0, 1].map(() => (
+          <ul>
+            {dai.map((d) => (
+              <li style={`--mau:${d.mau}`}>
+                <Icon name={d.icon} />
+                {d.ten}
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </div>
+
+    <section id="cong-cu" class="scroll-mt-4 pt-16 md:pt-24" aria-labelledby="td-he-sinh-thai">
+      <div class="khung pb-20 md:pb-28">
+        <div class="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+          <div class="max-w-2xl">
+            <p class="nhan">Hệ sinh thái ứng dụng</p>
+            <h2 id="td-he-sinh-thai" class="mt-3 text-[clamp(1.75rem,1.3rem+2vw,2.75rem)] leading-tight font-light tracking-[-0.02em] text-white">
+              <span class="font-extrabold">{tong} ứng dụng</span> quanh 1 việc: làm content nhanh hơn
+            </h2>
+          </div>
+          <p class="max-w-sm text-[0.9375rem] text-[#A3AACA]">Chọn ứng dụng để mở ngay. Mỗi ứng dụng có địa chỉ riêng, lưu lại để dùng lần sau.</p>
+        </div>
+        <div class="mt-10">
+          <SoDoHeSinhThai />
+        </div>
+
+        <div id="khong-thay" class="py-12 text-center text-white" hidden>
+          <p class="text-lg font-bold">Chưa có công cụ nào khớp với “<span id="tu-da-tim"></span>”</p>
+          <p class="mt-1 text-[#A3AACA]">Thử từ ngắn hơn như “ảnh”, “qr”, “đếm chữ”.</p>
+          <button type="button" class="nut nut-sang mt-5" id="xoa-tim">Xem lại tất cả công cụ</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="quy-trinh" aria-labelledby="td-quy-trinh">
+    <div class="khung py-20 md:py-28">
+      <div class="grid gap-6 md:grid-cols-12 md:items-end">
+        <div class="md:col-span-7">
+          <p class="nhan-sang">Dùng cùng nhau</p>
+          <h2 id="td-quy-trinh" class="mt-3 text-[clamp(1.875rem,1.3rem+2.4vw,3rem)] leading-[1.1] font-extrabold tracking-[-0.03em] text-navy">
+            1 video ngắn, 5 bước,<br /><span class="chu-mau-dam">đủ công cụ</span> từ đầu tới cuối
+          </h2>
+        </div>
+        <p class="text-pretty text-[1.0625rem] leading-relaxed text-chu-phu md:col-span-5">
+          Các ứng dụng nối tiếp nhau theo đúng việc bạn làm mỗi ngày. Không cần cài phần mềm, không đổi qua lại giữa nhiều trang
+          trả phí.
+        </p>
+      </div>
+
+      <ol class="cac-buoc">
+        {
+          buoc.map((b, i) => (
+            <li class="buoc">
+              <span class="so-buoc">{String(i + 1).padStart(2, '0')}</span>
+              <span class="o-icon"><Icon name={b.icon} aria-hidden="true" /></span>
+              <h3 class="mt-5 text-lg font-bold text-navy">{b.ten}</h3>
+              <p class="mt-1.5 text-[0.9375rem] leading-relaxed text-chu-phu">{b.moTa}</p>
+              <p class="mt-4 flex flex-wrap gap-2">
+                {b.app.map((a) => (
+                  <a class="chip-app" href={linkCongCu(a)}>
+                    {TEN_NGAN[a]}
+                    <Icon name="ph:arrow-up-right" aria-hidden="true" />
+                  </a>
+                ))}
+              </p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </section>
+
+  <section class="khung pb-20 md:pb-28">
+    <KhoiHPB tieuDeDam="Bộ công cụ này" tieuDeManh="do HPB Media làm" />
+  </section>
+</Khung>
+
+<style>
+  .nen-toi {
+    position: relative;
+    overflow: hidden;
+    background-color: var(--color-navy);
+    background-image:
+      radial-gradient(42rem 26rem at 85% 8%, rgb(138 63 252 / 0.35), transparent 70%),
+      radial-gradient(36rem 24rem at 100% 40%, rgb(242 76 246 / 0.16), transparent 70%),
+      radial-gradient(48rem 30rem at 0% 0%, rgb(47 85 230 / 0.28), transparent 70%);
+  }
+  .nen-toi::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image:
+      linear-gradient(rgb(255 255 255 / 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgb(255 255 255 / 0.035) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: linear-gradient(to bottom, #000 0%, transparent 55%);
+    pointer-events: none;
+  }
+  .nen-toi > * { position: relative; }
+
+  .nhan-dau {
+    display: inline-flex; align-items: center; gap: 0.625rem;
+    padding: 0.4375rem 0.875rem 0.4375rem 0.75rem;
+    border: 1px solid rgb(255 255 255 / 0.14); border-radius: 999px;
+    background: rgb(255 255 255 / 0.05);
+    color: #DDE1F2; font-size: 0.8125rem; font-weight: 600;
+  }
+  .cham { width: 0.5rem; height: 0.5rem; border-radius: 999px; background: #3DDC97; box-shadow: 0 0 0 4px rgb(61 220 151 / 0.18); }
+
+  .tieu-de-lon {
+    margin-top: 1.5rem;
+    color: #fff;
+    font-size: clamp(2.25rem, 1.3rem + 3.6vw, 4.125rem);
+    font-weight: 800;
+    line-height: 1.12;
+    letter-spacing: -0.035em;
+  }
+  .chu-mau {
+    background: linear-gradient(95deg, #8FA6FF 0%, #C08CFF 45%, #F58CF7 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    padding-block: 0.12em;
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
+  }
+
+  .o-tim { position: relative; max-width: 36rem; }
+  .o-tim input {
+    width: 100%; height: 64px;
+    padding: 0 6.5rem 0 3.5rem;
+    background: #fff; border: 0; border-radius: 14px;
+    box-shadow: 0 0 0 6px rgb(255 255 255 / 0.08), 0 20px 40px -12px rgb(0 0 0 / 0.5);
+    font-size: 1.0625rem; font-weight: 500; color: var(--color-chu);
+  }
+  .o-tim input::placeholder { color: #6b7290; font-weight: 400; }
+  .o-tim input:focus { outline: none; box-shadow: 0 0 0 4px rgb(143 166 255 / 0.6), 0 20px 40px -12px rgb(0 0 0 / 0.5); }
+  .o-tim :global(.kinh) {
+    position: absolute; top: 50%; left: 1.25rem; width: 1.375rem; height: 1.375rem;
+    transform: translateY(-50%); color: var(--color-xanh); pointer-events: none;
+  }
+  .nut-tim {
+    position: absolute; top: 50%; right: 0.5rem; transform: translateY(-50%);
+    height: 48px; padding: 0 1.375rem; border-radius: 10px;
+    background: var(--color-xanh); color: #fff; font-weight: 700; font-size: 0.9375rem;
+    transition: background-color 0.15s;
+  }
+  .nut-tim:hover { background: var(--color-xanh-dam); }
+
+  .chip {
+    display: inline-flex; align-items: center; min-height: 36px; padding: 0 0.875rem;
+    border: 1px solid rgb(255 255 255 / 0.16); border-radius: 999px;
+    color: #DDE1F2; font-size: 0.8125rem; font-weight: 600; text-decoration: none;
+    transition: background-color 0.15s, border-color 0.15s;
+  }
+  .chip:hover { background: rgb(255 255 255 / 0.08); border-color: rgb(255 255 255 / 0.32); color: #fff; }
+
+  /* Minh hoạ bên phải */
+  .minh-hoa { position: relative; padding: 0 0 5rem; }
+  /* 2 ảnh xếp nghiêng phía sau khung video chính */
+  .anh-sau {
+    position: absolute; top: 0; width: 62%; aspect-ratio: 16 / 9; overflow: hidden;
+    border-radius: 16px; border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: 0 30px 60px -20px rgb(0 0 0 / 0.7);
+    opacity: 0.55;
+  }
+  .anh-sau img { width: 100%; height: 100%; object-fit: cover; object-position: 75% 30%; }
+  .anh-sau.trai { left: -6%; transform: translateY(-14%) rotate(-7deg); }
+  .anh-sau.phai { right: -8%; transform: translateY(-20%) rotate(6deg); }
+  .khung-video { z-index: 1; }
+  @media (max-width: 63.99rem) { .anh-sau { display: none; } }
+  .khung-video {
+    position: relative; overflow: hidden;
+    border-radius: 18px;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    box-shadow: 0 40px 80px -24px rgb(0 0 0 / 0.65);
+    aspect-ratio: 16 / 9;
+  }
+  .khung-video img { width: 100%; height: 100%; object-fit: cover; }
+  .khung-video::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgb(14 20 48 / 0.7), transparent 45%); }
+  .nhan-app {
+    position: absolute; z-index: 1; top: 0.875rem; left: 0.875rem;
+    display: inline-flex; align-items: center; gap: 0.375rem;
+    padding: 0.375rem 0.75rem; border-radius: 999px;
+    background: rgb(14 20 48 / 0.82); color: #fff; font-size: 0.75rem; font-weight: 700;
+  }
+  .nhan-app :global(svg) { width: 1rem; height: 1rem; color: #F477F7; }
+  .phu-de {
+    position: absolute; z-index: 1; left: 50%; bottom: 30%; transform: translateX(-50%);
+    width: max-content; max-width: 88%; white-space: nowrap;
+    color: #fff; font-size: clamp(0.875rem, 0.7rem + 0.6vw, 1.125rem); font-weight: 700; text-align: center;
+    text-shadow: 0 2px 8px rgb(0 0 0 / 0.6);
+  }
+  .tu-sang { color: #FFD66B; }
+
+  .the-nho {
+    position: absolute; z-index: 2;
+    background: #1A2247;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 14px;
+    box-shadow: 0 24px 48px -16px rgb(0 0 0 / 0.6);
+    padding: 0.875rem 1rem;
+  }
+  .the-giong { left: -1.5rem; bottom: 0; width: 17rem; }
+  .the-dem { right: -1rem; bottom: 0.25rem; width: 14.5rem; }
+  .nut-phat { display: grid; place-items: center; flex: none; width: 2.25rem; height: 2.25rem; border-radius: 999px; background: #B58CFF; color: #0E1430; }
+  .nut-phat :global(svg) { width: 1rem; height: 1rem; }
+  .song { display: flex; align-items: center; gap: 3px; height: 2rem; margin-top: 0.75rem; }
+  .song i { flex: 1; border-radius: 2px; background: linear-gradient(to top, #8A3FFC, #C9A8FF); animation: nhip 1.4s ease-in-out infinite alternate; transform-origin: center; }
+  @keyframes nhip { from { transform: scaleY(0.45); } to { transform: scaleY(1); } }
+  .dong-dem { display: grid; grid-template-columns: 1fr auto; row-gap: 0.3125rem; font-size: 0.75rem; color: #C3C9E0; }
+  .dong-dem b { color: #fff; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .dong-dem i { grid-column: 1 / -1; height: 5px; border-radius: 999px; background: linear-gradient(90deg, #3DDC97 var(--p), rgb(255 255 255 / 0.1) var(--p)); }
+
+  @media (max-width: 47.99rem) {
+    .minh-hoa { padding-bottom: 0; }
+    .phu-de { bottom: 12%; }
+    .the-giong { position: relative; left: auto; bottom: auto; width: auto; margin: -1.5rem 1rem 0; }
+    .the-dem { display: none; }
+  }
+
+  /* Số liệu */
+  .so-lieu {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr));
+    margin-top: 4rem;
+    border-top: 1px solid rgb(255 255 255 / 0.1);
+  }
+  .so-lieu > div { display: flex; flex-direction: column-reverse; justify-content: flex-end; gap: 0.25rem; padding: 1.5rem 0 0; }
+  .so-lieu dd { color: #fff; font-size: clamp(2rem, 1.6rem + 1.6vw, 2.75rem); font-weight: 800; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+  .so-lieu dt { color: #A3AACA; font-size: 0.875rem; }
+  @media (min-width: 48rem) {
+    .so-lieu { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .so-lieu > div + div { padding-left: 1.75rem; border-left: 1px solid rgb(255 255 255 / 0.1); }
+  }
+
+  #cong-cu .nhan { color: #B58CFF; font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+
+  /* dải tên ứng dụng chạy ngang */
+  .dai-chay {
+    overflow: hidden;
+    padding-block: 1.125rem;
+    border-block: 1px solid rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.02);
+    mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+  }
+  .ray { display: flex; width: max-content; animation: chay 48s linear infinite; }
+  .dai-chay:hover .ray { animation-play-state: paused; }
+  .ray ul { display: flex; gap: 2.75rem; padding-right: 2.75rem; }
+  .ray li {
+    display: inline-flex; align-items: center; gap: 0.625rem;
+    color: #E4E7F5; font-size: 1.125rem; font-weight: 700; letter-spacing: -0.01em; white-space: nowrap;
+  }
+  .ray li :global(svg) { width: 1.5rem; height: 1.5rem; color: var(--mau); }
+  @keyframes chay { to { transform: translateX(-50%); } }
+
+  /* quy trình 5 bước, nền sáng */
+  .quy-trinh {
+    background:
+      radial-gradient(40rem 22rem at 100% 0%, rgb(138 63 252 / 0.08), transparent 70%),
+      radial-gradient(36rem 20rem at 0% 100%, rgb(47 85 230 / 0.07), transparent 70%),
+      #F6F7FC;
+  }
+  .nhan-sang { color: var(--color-tim); font-size: 0.75rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase; }
+  .chu-mau-dam {
+    background: linear-gradient(95deg, #2F55E6, #8A3FFC 60%, #C73CE0);
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    padding-block: 0.1em;
+  }
+  .cac-buoc {
+    position: relative;
+    display: grid;
+    gap: 1rem;
+    margin-top: 3.5rem;
+  }
+  @media (min-width: 40rem) { .cac-buoc { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  @media (min-width: 64rem) {
+    .cac-buoc { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.25rem; }
+    /* đường nối các bước */
+    .cac-buoc::before {
+      content: '';
+      position: absolute;
+      top: 3.25rem;
+      left: 3rem;
+      right: 3rem;
+      height: 2px;
+      background: repeating-linear-gradient(90deg, #8A3FFC 0 8px, transparent 8px 16px);
+      opacity: 0.35;
+    }
+  }
+  .buoc {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    padding: 1.5rem;
+    border-radius: 20px;
+    background: #fff;
+    border: 1px solid rgb(14 20 48 / 0.07);
+    box-shadow: 0 1px 2px rgb(14 20 48 / 0.04), 0 18px 36px -24px rgb(14 20 48 / 0.25);
+    transition: transform 0.3s cubic-bezier(0.25, 1, 0.5, 1), box-shadow 0.3s;
+  }
+  .buoc:hover { transform: translateY(-4px); box-shadow: 0 1px 2px rgb(14 20 48 / 0.04), 0 28px 48px -24px rgb(47 85 230 / 0.35); }
+  .so-buoc {
+    position: absolute; top: 1.25rem; right: 1.5rem;
+    font-size: 2.25rem; font-weight: 800; letter-spacing: -0.04em; line-height: 1;
+    color: transparent; -webkit-text-stroke: 1.5px rgb(138 63 252 / 0.3);
+  }
+  .o-icon {
+    position: relative;
+    display: grid; place-items: center;
+    width: 3.5rem; height: 3.5rem; border-radius: 16px;
+    background: linear-gradient(135deg, #2F55E6, #8A3FFC);
+    color: #fff;
+    box-shadow: 0 12px 24px -10px rgb(138 63 252 / 0.7);
+  }
+  .o-icon :global(svg) { width: 1.625rem; height: 1.625rem; }
+  .chip-app {
+    display: inline-flex; align-items: center; gap: 0.25rem;
+    min-height: 36px; padding: 0 0.75rem;
+    border-radius: 999px; background: #EEF1FD; color: var(--color-xanh);
+    font-size: 0.8125rem; font-weight: 700; text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .chip-app :global(svg) { width: 0.875rem; height: 0.875rem; }
+  .chip-app:hover { background: var(--color-xanh); color: #fff; }
+  .chip-app:focus-visible { outline: 2px solid var(--color-xanh); outline-offset: 2px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .song i, .ray { animation: none; }
+  }
+</style>
+
+<script>
+  import { boDau } from '../lib/chu';
+
+  const o = document.getElementById('tim') as HTMLInputElement;
+  const form = document.getElementById('form-tim') as HTMLFormElement;
+  const ketQua = document.getElementById('ket-qua-tim')!;
+  const khongThay = document.getElementById('khong-thay')!;
+  const tuDaTim = document.getElementById('tu-da-tim')!;
+  const cacNhom = Array.from(document.querySelectorAll<HTMLElement>('[data-nhom]'));
+
+  function loc() {
+    const tu = boDau(o.value).split(/\s+/).filter(Boolean);
+    let tong = 0;
+    for (const n of cacNhom) {
+      const muc = n.hasAttribute('data-muc') ? [n] : Array.from(n.querySelectorAll<HTMLElement>('[data-muc]'));
+      let trongNhom = 0;
+      for (const m of muc) {
+        const khop = tu.every((t) => (m.dataset.tim ?? '').includes(t));
+        if (m !== n) m.hidden = !khop;
+        if (khop) trongNhom++;
+      }
+      n.hidden = trongNhom === 0;
+      tong += trongNhom;
+    }
+    khongThay.hidden = tong > 0;
+    tuDaTim.textContent = o.value.trim();
+    ketQua.textContent = tu.length && tong > 0 ? `Tìm thấy ${tong} ứng dụng` : '';
+  }
+
+  o.addEventListener('input', loc);
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    loc();
+    document.getElementById('cong-cu')?.scrollIntoView({ behavior: 'smooth' });
+    setTimeout(() => document.querySelector<HTMLElement>('[data-muc]:not([hidden]) a')?.focus({ preventScroll: true }), 400);
+  });
+  document.getElementById('xoa-tim')!.addEventListener('click', () => {
+    o.value = '';
+    loc();
+    o.focus();
+  });
+  if (o.value) loc();
+</script>

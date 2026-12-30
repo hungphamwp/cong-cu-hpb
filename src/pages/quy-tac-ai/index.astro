@@ -1,0 +1,1207 @@
+---
+import { Icon } from 'astro-icon/components';
+import TrangCongCu from '../../layouts/TrangCongCu.astro';
+import Nut from '../../components/Nut.astro';
+import { MAU, LOAI_DU_AN, CONG_NGHE_GOI_Y, CAM_CO_SAN, KIEM_CO_SAN, DINH_DANG, NGAY_KIEM } from '../../lib/quy-tac-ai';
+
+const ICON_FILE: Record<string, string> = {
+  claude: 'ph:sparkle',
+  agents: 'ph:robot',
+  cursor: 'ph:cursor-text',
+  copilot: 'ph:github-logo',
+  gemini: 'ph:star-four',
+  windsurf: 'ph:wind',
+};
+const BUOC = [
+  { ma: 'du-an', ten: 'Dự án' },
+  { ma: 'cong-nghe', ten: 'Công nghệ, lệnh' },
+  { ma: 'quy-uoc', ten: 'Cấu trúc, quy ước' },
+  { ma: 'cam', ten: 'Điều cấm, kiểm tra' },
+];
+const LENH = [
+  { ma: 'lenhCai', ten: 'Lệnh cài đặt', goiY: 'npm install' },
+  { ma: 'lenhDev', ten: 'Lệnh chạy thử', goiY: 'npm run dev' },
+  { ma: 'lenhBuild', ten: 'Lệnh build', goiY: 'npm run build' },
+  { ma: 'lenhTest', ten: 'Lệnh kiểm thử', goiY: 'npm test' },
+  { ma: 'lenhLint', ten: 'Lệnh lint', goiY: 'npm run lint' },
+  { ma: 'lenhDinhDang', ten: 'Lệnh định dạng code', goiY: 'npx prettier --write .' },
+];
+
+const buoc: [string, string, string] = [
+  'Bấm 1 mẫu dựng sẵn gần với dự án của bạn (Next.js, Astro, WordPress, Laravel, Python…) hoặc tự điền từ đầu. Biểu mẫu chia 4 bước: dự án, công nghệ và lệnh, cấu trúc và quy ước, điều cấm và cách kiểm.',
+  'Xem trước từng file ở cột bên phải: CLAUDE.md, AGENTS.md, quy tắc Cursor, Copilot, GEMINI.md, Windsurf. Chuyển sang “Sửa” để thêm bớt chữ, thanh độ dài báo khi file quá dài so với giới hạn của công cụ.',
+  'Sao chép hoặc tải từng file, hay tải 1 file zip giữ đúng đường dẫn thư mục rồi giải nén vào gốc dự án. Bản nháp tự lưu trên trình duyệt để lần sau sửa tiếp.',
+];
+const hoiDap = [
+  {
+    hoi: 'CLAUDE.md, AGENTS.md và các file quy tắc khác dùng để làm gì?',
+    dap: 'Đó là file hướng dẫn mà AI agent tự đọc mỗi khi làm việc trong dự án: dự án làm gì, chạy lệnh nào, không được đụng vào đâu, kiểm gì trước khi báo xong. Có file này, Claude Code, Codex, Cursor, Copilot hay Gemini làm đúng ý ngay từ đầu, bạn không phải dặn lại mỗi lần.',
+  },
+  {
+    hoi: 'Nên tải file nào nếu tôi dùng nhiều công cụ AI?',
+    dap: 'AGENTS.md là chuẩn chung được Codex, Cursor, GitHub Copilot, Gemini, Windsurf, Jules và nhiều agent khác cùng đọc, nên luôn có file này. Thêm CLAUDE.md nếu dùng Claude Code. Muốn khỏi chép trùng, bật “CLAUDE.md và GEMINI.md chỉ nhập AGENTS.md”: 2 file này chỉ còn 1 dòng @AGENTS.md trỏ về file chung.',
+  },
+  {
+    hoi: 'Định dạng file có đúng chuẩn mới nhất không?',
+    dap: `Định dạng được kiểm theo tài liệu chính thức ngày ${NGAY_KIEM}: quy tắc Cursor là file .mdc trong .cursor/rules với frontmatter description và alwaysApply; Windsurf dùng .windsurf/rules với trigger: always_on; Copilot đọc .github/copilot-instructions.md. Mỗi tab có link tài liệu gốc để bạn đối chiếu khi công cụ đổi cách đọc.`,
+  },
+  {
+    hoi: 'File quy tắc nên dài bao nhiêu?',
+    dap: 'Càng gọn càng tốt, vì agent đọc lại file mỗi lượt nên file dài vừa tốn token vừa dễ bị bỏ sót ý. Anthropic khuyên CLAUDE.md dưới 200 dòng, Cursor khuyên dưới 500 dòng, Windsurf chỉ đọc tối đa 12.000 ký tự mỗi file, Codex gộp tối đa 32 KiB. Thanh độ dài chuyển vàng khi gần chạm và đỏ khi vượt.',
+  },
+  {
+    hoi: 'Thông tin dự án tôi điền có bị gửi đi không?',
+    dap: 'Không. Công cụ sinh file ngay trên trình duyệt, không gọi AI hay máy chủ nào. Bản nháp chỉ lưu trong bộ nhớ trình duyệt trên máy bạn; bấm “Làm lại từ đầu” là xoá. Đừng điền khoá API hay mật khẩu vào file quy tắc vì file này thường được commit lên git.',
+  },
+];
+---
+
+<TrangCongCu
+  slug="quy-tac-ai"
+  buoc={buoc}
+  hoiDap={hoiDap}
+  moTaSeo="Tạo CLAUDE.md, AGENTS.md, quy tắc Cursor (.mdc), Copilot, GEMINI.md, Windsurf cho dự án lập trình bằng AI. 8 mẫu dựng sẵn, sửa trực tiếp, tải zip."
+>
+  <div class="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
+    <h2 class="tieu-de-nho">Điền nhanh từ mẫu</h2>
+    <p id="da-luu" class="ghi-chu flex items-center gap-1.5 text-[0.8125rem]!" hidden>
+      <Icon name="ph:check-circle" class="size-4 text-luc" aria-hidden="true" />Bản nháp đã lưu trên máy
+    </p>
+  </div>
+  <div class="luoi-mau mt-3">
+    {
+      MAU.map((m) => (
+        <button type="button" class="the-mau" data-mau={m.ma} aria-pressed="false">
+          <span class="i-mau" aria-hidden="true"><Icon name={m.icon} /></span>
+          <span>{m.ten}</span>
+        </button>
+      ))
+    }
+  </div>
+
+  <div class="mt-7 grid gap-8 lg:grid-cols-12 lg:gap-10">
+    <!-- Biểu mẫu nhiều bước -->
+    <form id="bieu-mau" class="min-w-0 lg:col-span-6" novalidate>
+      <ol class="hang-buoc" role="tablist" aria-label="Các bước điền">
+        {
+          BUOC.map((b, i) => (
+            <li role="presentation">
+              <button type="button" role="tab" class="nut-buoc" id={`tab-${b.ma}`} aria-controls={`buoc-${b.ma}`} aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1} data-buoc={i}>
+                <span class="so-buoc">{i + 1}</span>
+                <span class="ten-buoc">{b.ten}</span>
+              </button>
+            </li>
+          ))
+        }
+      </ol>
+
+      <div class="than-buoc">
+        <fieldset id="buoc-du-an" role="tabpanel" aria-labelledby="tab-du-an" class="nhom-o">
+          <legend class="sr-only">Dự án</legend>
+          <div>
+            <label for="truong-ten" class="nhan-o">Tên dự án</label>
+            <input id="truong-ten" class="o-nhap" data-truong="ten" maxlength="80" autocomplete="off" placeholder="Ví dụ: Web bán hàng của shop Mây" />
+          </div>
+          <div>
+            <label for="truong-mo-ta" class="nhan-o">Mô tả ngắn</label>
+            <textarea id="truong-mo-ta" class="o-nhap o-vua" data-truong="moTa" maxlength="600" placeholder="Dự án làm gì, cho ai dùng, điểm gì quan trọng nhất"></textarea>
+          </div>
+          <div class="hai-cot">
+            <div>
+              <label for="truong-loai" class="nhan-o">Loại dự án</label>
+              <select id="truong-loai" class="o-nhap" data-truong="loai">
+                {LOAI_DU_AN.map((l) => <option value={l.ma}>{l.vi}</option>)}
+              </select>
+            </div>
+            <div>
+              <label for="truong-tra-loi" class="nhan-o">AI trả lời bằng</label>
+              <select id="truong-tra-loi" class="o-nhap" data-truong="traLoi">
+                <option value="vi">Tiếng Việt có dấu</option>
+                <option value="en">Tiếng Anh</option>
+                <option value="theo-nguoi-hoi">Theo ngôn ngữ người hỏi</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <p class="nhan-o" id="nhan-ngon-ngu">Viết file quy tắc bằng</p>
+            <div class="chon-nhom" role="radiogroup" aria-labelledby="nhan-ngon-ngu">
+              <button type="button" class="chon" role="radio" data-ngon-ngu="vi" aria-checked="true">Tiếng Việt</button>
+              <button type="button" class="chon" role="radio" data-ngon-ngu="en" aria-checked="false">Tiếng Anh</button>
+            </div>
+            <p class="ghi-chu mt-1.5">Mô hình AI hiểu tốt cả 2 thứ tiếng. Tiếng Anh thường tốn ít token hơn.</p>
+          </div>
+          <label class="hop-chon">
+            <input type="checkbox" id="truong-nhap-agents" data-truong="nhapAgents" />
+            CLAUDE.md và GEMINI.md chỉ nhập AGENTS.md (không chép trùng nội dung)
+          </label>
+        </fieldset>
+
+        <fieldset id="buoc-cong-nghe" role="tabpanel" aria-labelledby="tab-cong-nghe" class="nhom-o" hidden>
+          <legend class="sr-only">Công nghệ và lệnh</legend>
+          <div>
+            <p class="nhan-o">Ngôn ngữ, framework <span class="font-normal text-chu-phu">(chọn nhiều)</span></p>
+            <div id="ds-cong-nghe" class="flex flex-wrap gap-2">
+              {CONG_NGHE_GOI_Y.map((c) => <button type="button" class="chon chip-cn" data-cong-nghe={c} aria-pressed="false">{c}</button>)}
+            </div>
+            <div class="them-cn mt-3">
+              <input id="o-them-cn" class="o-nhap" maxlength="40" autocomplete="off" placeholder="Thêm công nghệ khác, ví dụ: Bun" aria-label="Thêm công nghệ khác" />
+              <Nut id="nut-them-cn" kieu="phu" icon="ph:plus">Thêm</Nut>
+            </div>
+          </div>
+          <div class="hai-cot">
+            {
+              LENH.map((l) => (
+                <div>
+                  <label for={`truong-${l.ma}`} class="nhan-o">{l.ten}</label>
+                  <input id={`truong-${l.ma}`} class="o-nhap o-ma" data-truong={l.ma} autocomplete="off" spellcheck="false" placeholder={l.goiY} />
+                </div>
+              ))
+            }
+          </div>
+          <p class="ghi-chu">Bỏ trống ô nào thì file không nhắc lệnh đó.</p>
+        </fieldset>
+
+        <fieldset id="buoc-quy-uoc" role="tabpanel" aria-labelledby="tab-quy-uoc" class="nhom-o" hidden>
+          <legend class="sr-only">Cấu trúc và quy ước</legend>
+          <div>
+            <label for="truong-cau-truc" class="nhan-o">Cấu trúc thư mục</label>
+            <textarea id="truong-cau-truc" class="o-nhap o-ma o-cao" data-truong="cauTruc" spellcheck="false" placeholder={'src/        mã nguồn\npublic/     file tĩnh\ntests/      bài kiểm'}></textarea>
+          </div>
+          <div>
+            <label for="truong-dat-ten" class="nhan-o">Quy ước đặt tên</label>
+            <input id="truong-dat-ten" class="o-nhap" data-truong="datTen" autocomplete="off" placeholder="Component PascalCase, hàm camelCase" />
+          </div>
+          <div>
+            <label for="truong-dinh-dang" class="nhan-o">Định dạng code</label>
+            <input id="truong-dinh-dang" class="o-nhap" data-truong="dinhDangCode" autocomplete="off" placeholder="Prettier, 2 dấu cách, nháy đơn" />
+          </div>
+          <div class="hai-cot">
+            <div>
+              <label for="truong-commit" class="nhan-o">Kiểu lời commit</label>
+              <select id="truong-commit" class="o-nhap" data-truong="kieuCommit">
+                <option value="conventional">Conventional Commits (feat:, fix:)</option>
+                <option value="tieng-viet">Tiếng Việt có dấu, câu ngắn</option>
+                <option value="tu-do">Không quy định</option>
+              </select>
+            </div>
+            <div>
+              <label for="truong-ghi-chu-code" class="nhan-o">Ghi chú trong code</label>
+              <select id="truong-ghi-chu-code" class="o-nhap" data-truong="ghiChuCode">
+                <option value="vi">Tiếng Việt có dấu</option>
+                <option value="en">Tiếng Anh</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label for="truong-quy-uoc-khac" class="nhan-o">Quy ước khác <span class="font-normal text-chu-phu">(mỗi dòng 1 ý)</span></label>
+            <textarea id="truong-quy-uoc-khac" class="o-nhap o-vua" data-truong="quyUocKhac" placeholder="Ví dụ: Ảnh dùng WebP, có width và height"></textarea>
+          </div>
+        </fieldset>
+
+        <fieldset id="buoc-cam" role="tabpanel" aria-labelledby="tab-cam" class="nhom-o" hidden>
+          <legend class="sr-only">Điều cấm và kiểm tra</legend>
+          <div>
+            <p class="nhan-o">Điều cấm</p>
+            <div class="ds-hop">
+              {CAM_CO_SAN.map((c) => <label class="hop-chon"><input type="checkbox" data-cam={c.ma} />{c.vi}</label>)}
+            </div>
+          </div>
+          <div class="hai-cot">
+            <div>
+              <label for="truong-khong-sua" class="nhan-o">File, thư mục không được sửa <span class="font-normal text-chu-phu">(mỗi dòng 1 đường dẫn)</span></label>
+              <textarea id="truong-khong-sua" class="o-nhap o-ma o-vua" data-truong="khongSua" spellcheck="false" placeholder={'.env.local\ncomponents/ui/'}></textarea>
+            </div>
+            <div>
+              <label for="truong-cam-khac" class="nhan-o">Điều cấm khác <span class="font-normal text-chu-phu">(mỗi dòng 1 ý)</span></label>
+              <textarea id="truong-cam-khac" class="o-nhap o-vua" data-truong="camKhac" placeholder="Ví dụ: Không đổi màu thương hiệu"></textarea>
+            </div>
+          </div>
+          <div>
+            <p class="nhan-o">Kiểm trước khi báo xong</p>
+            <div class="ds-hop">
+              {KIEM_CO_SAN.map((k) => <label class="hop-chon"><input type="checkbox" data-kiem={k.ma} />{k.vi}</label>)}
+            </div>
+          </div>
+          <div class="hai-cot">
+            <div>
+              <label for="truong-kiem-khac" class="nhan-o">Bước kiểm khác</label>
+              <textarea id="truong-kiem-khac" class="o-nhap o-vua" data-truong="kiemKhac" placeholder="Ví dụ: Chụp ảnh 3 khung 375, 768, 1440"></textarea>
+            </div>
+            <div>
+              <label for="truong-ghi-chu-them" class="nhan-o">Ghi chú thêm</label>
+              <textarea id="truong-ghi-chu-them" class="o-nhap o-vua" data-truong="ghiChuThem" placeholder="Bối cảnh khác agent cần biết"></textarea>
+            </div>
+          </div>
+        </fieldset>
+      </div>
+
+      <div class="dieu-huong">
+        <Nut id="nut-lui" kieu="phu" icon="ph:arrow-left" disabled>Quay lại</Nut>
+        <Nut id="nut-tiep" iconSau="ph:arrow-right">Tiếp</Nut>
+        <Nut id="nut-lam-lai" kieu="ma" icon="ph:arrow-counter-clockwise">Làm lại từ đầu</Nut>
+      </div>
+    </form>
+
+    <!-- Xem trước và tải -->
+    <section class="cot-xem min-w-0 lg:col-span-6" aria-label="Xem trước file quy tắc">
+      <div class="luoi-file" role="tablist" aria-label="File quy tắc">
+        {
+          DINH_DANG.map((f, i) => (
+            <button type="button" role="tab" class="tab-file" id={`tf-${f.ma}`} data-file={f.ma} aria-selected={i === 0 ? 'true' : 'false'} aria-controls="khung-file" tabindex={i === 0 ? 0 : -1}>
+              <Icon name={ICON_FILE[f.ma]} aria-hidden="true" />
+              <span class="min-w-0">
+                <b>{f.duongDan.split('/').pop()}</b>
+                <small>{f.cong}</small>
+              </span>
+              <i class="cham-sua" data-cham-sua hidden title="Đã sửa tay" />
+            </button>
+          ))
+        }
+      </div>
+
+      <div id="khung-file" class="khung-file mt-3" role="tabpanel">
+        <div class="dau-file">
+          <div class="min-w-0">
+            <p class="duong-dan"><Icon name="ph:file-md" aria-hidden="true" /><code id="duong-dan">CLAUDE.md</code></p>
+            <p id="ghi-chu-file" class="ghi-chu-file"></p>
+          </div>
+          <div class="chon-nhom che-do" role="radiogroup" aria-label="Chế độ xem">
+            <button type="button" class="chon" role="radio" data-che-do="xem" aria-checked="true"><Icon name="ph:eye" aria-hidden="true" />Xem trước</button>
+            <button type="button" class="chon" role="radio" data-che-do="sua" aria-checked="false"><Icon name="ph:pencil-simple" aria-hidden="true" />Sửa</button>
+            <button type="button" class="chon" role="radio" data-che-do="tho" aria-checked="false"><Icon name="ph:code" aria-hidden="true" />Chữ gốc</button>
+          </div>
+        </div>
+        <div id="xem-truoc" class="xem-truoc" tabindex="0" aria-label="Xem trước Markdown"></div>
+        <pre id="xem-tho" class="xem-tho" tabindex="0" aria-label="Chữ gốc của file" hidden></pre>
+        <textarea id="o-sua" class="o-sua" spellcheck="false" aria-label="Sửa nội dung file" hidden></textarea>
+        <div id="bao-sua" class="bao-sua" hidden>
+          <Icon name="ph:pencil-simple" aria-hidden="true" />
+          <span>File này đã sửa tay nên không tự đổi theo biểu mẫu.</span>
+          <button type="button" id="nut-bo-sua" class="nut-chu">Bỏ sửa, tạo lại</button>
+        </div>
+        <div class="do-dai">
+          <div class="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+            <p id="so-do-dai" class="text-sm font-semibold tabular-nums">0 dòng · 0 ký tự</p>
+            <a id="nguon-file" class="link-nguon" href="https://agents.md/" target="_blank" rel="noopener">Tài liệu gốc (kiểm {NGAY_KIEM})</a>
+          </div>
+          <div class="ranh" role="progressbar" aria-label="Độ dài so với giới hạn khuyên dùng" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="vach-do-dai" class="vach"></div></div>
+          <p id="do-dai" class="trang-thai-dd" data-muc="ok" aria-live="polite">Độ dài vừa phải</p>
+        </div>
+      </div>
+
+      <div class="hang-nut mt-4">
+        <Nut id="nut-chep" kieu="phu" icon="ph:copy">Sao chép</Nut>
+        <Nut id="nut-tai" kieu="phu" icon="ph:download-simple">Tải file này</Nut>
+      </div>
+
+      <div class="hop-zip mt-5">
+        <p class="nhan-o">File đưa vào zip</p>
+        <div class="ds-zip">
+          {
+            DINH_DANG.map((f) => (
+              <label class="hop-chon">
+                <input type="checkbox" data-chon-tai={f.ma} checked />
+                <code>{f.duongDan}</code>
+              </label>
+            ))
+          }
+        </div>
+        <Nut id="nut-zip" icon="ph:file-zip" day class="mt-3">Tải zip (6 file)</Nut>
+        <p class="ghi-chu mt-2">Giải nén vào thư mục gốc dự án, các file tự vào đúng chỗ.</p>
+      </div>
+      <div id="loi" class="bao-loi mt-3" role="alert" hidden>
+        <Icon name="ph:warning-circle-bold" aria-hidden="true" /><span data-loi-noi-dung></span>
+      </div>
+    </section>
+  </div>
+</TrangCongCu>
+
+<style>
+  .tieu-de-nho {
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .luoi-mau {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  @media (min-width: 64rem) {
+    .luoi-mau {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  .the-mau {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 52px;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    background: #fff;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.25;
+    text-align: left;
+    color: var(--color-chu);
+    transition: border-color 0.15s, background-color 0.15s, transform 0.15s;
+  }
+  .the-mau:hover {
+    border-color: var(--color-xanh);
+    transform: translateY(-1px);
+  }
+  .the-mau[aria-pressed='true'] {
+    border-color: var(--color-xanh);
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+  }
+  .i-mau {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9px;
+    background: color-mix(in oklab, var(--mau) 22%, #fff);
+    color: #0b5f6b;
+  }
+  .i-mau :global(svg) {
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  /* bước */
+  .hang-buoc {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  .nut-buoc {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    min-height: 64px;
+    padding: 0.5rem 0.25rem;
+    border-radius: var(--radius-nut);
+    font-size: 0.75rem;
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    color: var(--color-chu-phu);
+    position: relative;
+  }
+  .nut-buoc::after {
+    content: '';
+    position: absolute;
+    left: 0.5rem;
+    right: 0.5rem;
+    bottom: 0;
+    height: 3px;
+    border-radius: 999px;
+    background: var(--color-vien);
+  }
+  .nut-buoc:hover {
+    color: var(--color-chu);
+  }
+  .nut-buoc[aria-selected='true'] {
+    color: var(--color-xanh-dam);
+  }
+  .nut-buoc[aria-selected='true']::after,
+  .nut-buoc[data-xong]::after {
+    background: var(--color-xanh);
+  }
+  .so-buoc {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    border: 1.5px solid currentColor;
+    font-size: 0.8125rem;
+    font-weight: 700;
+  }
+  .nut-buoc[aria-selected='true'] .so-buoc {
+    background: var(--color-xanh);
+    border-color: var(--color-xanh);
+    color: #fff;
+  }
+  @media (min-width: 40rem) {
+    .nut-buoc {
+      flex-direction: row;
+      justify-content: center;
+      gap: 0.5rem;
+      min-height: 52px;
+      font-size: 0.8125rem;
+      text-align: left;
+    }
+  }
+  .than-buoc {
+    padding-top: 1.25rem;
+  }
+  .nhom-o {
+    display: grid;
+    gap: 1rem;
+    min-width: 0;
+  }
+  .hai-cot {
+    display: grid;
+    gap: 1rem;
+  }
+  @media (min-width: 40rem) {
+    .hai-cot {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .o-vua {
+    min-height: 5.5rem;
+    resize: vertical;
+    line-height: 1.5;
+  }
+  .o-cao {
+    min-height: 9rem;
+    resize: vertical;
+  }
+  .o-ma {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.875rem;
+  }
+  .them-cn {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 0.5rem;
+    max-width: 28rem;
+  }
+  .chip-cn {
+    min-height: 40px;
+    padding: 0.25rem 0.75rem;
+    font-size: 0.8125rem;
+  }
+  @media (max-width: 39.99rem) {
+    .chip-cn {
+      min-height: 44px;
+    }
+  }
+  .ds-hop {
+    display: grid;
+    gap: 0;
+  }
+  .hop-chon {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-height: 44px;
+    font-size: 0.875rem;
+    font-weight: 500;
+    line-height: 1.4;
+    cursor: pointer;
+  }
+  .hop-chon input {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+    accent-color: var(--color-xanh);
+  }
+  .dieu-huong {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--color-vien);
+  }
+  .dieu-huong > :global(:last-child) {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: 40rem) {
+    .dieu-huong {
+      display: flex;
+      flex-wrap: wrap;
+    }
+    .dieu-huong > :global(:last-child) {
+      margin-left: auto;
+    }
+  }
+  /* cột xem */
+  @media (min-width: 64rem) {
+    .cot-xem {
+      position: sticky;
+      top: 1rem;
+      align-self: start;
+    }
+  }
+  .luoi-file {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.375rem;
+  }
+  @media (min-width: 40rem) {
+    .luoi-file {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+  }
+  .tab-file {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 52px;
+    padding: 0.375rem 0.625rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-nut);
+    background: #fff;
+    text-align: left;
+    color: var(--color-chu-phu);
+    transition: border-color 0.15s, background-color 0.15s;
+  }
+  .tab-file :global(svg) {
+    flex: none;
+    width: 1.25rem;
+    height: 1.25rem;
+  }
+  .tab-file b {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    color: var(--color-chu);
+  }
+  .tab-file small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-size: 0.6875rem;
+  }
+  .tab-file:hover {
+    border-color: var(--color-xanh);
+  }
+  .tab-file[aria-selected='true'] {
+    border-color: var(--color-xanh);
+    background: var(--color-xanh-nhat);
+    color: var(--color-xanh-dam);
+  }
+  .cham-sua {
+    position: absolute;
+    top: 0.375rem;
+    right: 0.375rem;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: #e0a400;
+  }
+  .khung-file {
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    overflow: hidden;
+    background: #fff;
+  }
+  .dau-file {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.875rem 1rem;
+    border-bottom: 1px solid var(--color-vien);
+    background: var(--color-nen);
+  }
+  .duong-dan {
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    font-size: 0.875rem;
+    font-weight: 700;
+  }
+  .duong-dan :global(svg) {
+    width: 1.125rem;
+    height: 1.125rem;
+    color: var(--color-xanh);
+  }
+  .ghi-chu-file {
+    margin-top: 0.25rem;
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--color-chu-phu);
+  }
+  .che-do :global(.chon) {
+    min-height: 44px;
+    padding-inline: 0.625rem;
+    font-size: 0.8125rem;
+  }
+  .che-do :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .xem-truoc,
+  .xem-tho,
+  .o-sua {
+    display: block;
+    width: 100%;
+    height: 26rem;
+    overflow: auto;
+    padding: 1rem 1.125rem;
+  }
+  .xem-tho,
+  .o-sua {
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    color: var(--color-chu);
+  }
+  .o-sua {
+    border: 0;
+    resize: vertical;
+    background: #fffef8;
+  }
+  .o-sua:focus-visible {
+    outline: 3px solid var(--color-xanh);
+    outline-offset: -3px;
+  }
+  .xem-truoc {
+    font-size: 0.875rem;
+    line-height: 1.6;
+  }
+  .xem-truoc :global(h1) {
+    font-size: 1.25rem;
+    font-weight: 800;
+    letter-spacing: -0.01em;
+  }
+  .xem-truoc :global(h2) {
+    margin-top: 1.125rem;
+    padding-bottom: 0.25rem;
+    border-bottom: 1px solid var(--color-vien);
+    font-size: 1rem;
+    font-weight: 700;
+  }
+  .xem-truoc :global(h3) {
+    margin-top: 0.875rem;
+    font-size: 0.9375rem;
+    font-weight: 700;
+  }
+  .xem-truoc :global(p) {
+    margin-top: 0.5rem;
+  }
+  .xem-truoc :global(ul),
+  .xem-truoc :global(ol) {
+    margin-top: 0.5rem;
+    padding-left: 1.25rem;
+  }
+  .xem-truoc :global(ul) {
+    list-style: disc;
+  }
+  .xem-truoc :global(ol) {
+    list-style: decimal;
+  }
+  .xem-truoc :global(li) {
+    margin-top: 0.1875rem;
+  }
+  .xem-truoc :global(code) {
+    padding: 0.0625rem 0.3125rem;
+    border-radius: 5px;
+    background: #eef1fa;
+    font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+    font-size: 0.8125rem;
+  }
+  .xem-truoc :global(pre) {
+    margin-top: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border-radius: 8px;
+    background: var(--color-navy);
+    color: #e6e9f5;
+    overflow-x: auto;
+  }
+  .xem-truoc :global(pre code) {
+    padding: 0;
+    background: none;
+    color: inherit;
+    white-space: pre;
+  }
+  .xem-truoc :global(pre.frontmatter) {
+    margin-top: 0;
+    margin-bottom: 0.75rem;
+    background: #eaf8fa;
+    color: #0b5f6b;
+  }
+  .bao-sua {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.5rem;
+    padding: 0.375rem 1rem;
+    border-top: 1px solid #f1d27a;
+    background: #fff8e1;
+    font-size: 0.8125rem;
+    color: #6b4a00;
+  }
+  .bao-sua :global(svg) {
+    width: 1rem;
+    height: 1rem;
+  }
+  .nut-chu {
+    min-height: 44px;
+    padding: 0 0.625rem;
+    border-radius: var(--radius-nut);
+    font-size: 0.8125rem;
+    font-weight: 700;
+    color: var(--color-xanh-dam);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .nut-chu:hover {
+    background: rgb(255 255 255 / 0.6);
+  }
+  .do-dai {
+    padding: 0.75rem 1rem 0.875rem;
+    border-top: 1px solid var(--color-vien);
+  }
+  .link-nguon {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-size: 0.8125rem;
+    font-weight: 600;
+    color: var(--color-xanh-dam);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  .do-dai .ranh {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--color-vien);
+    overflow: hidden;
+  }
+  .do-dai .vach {
+    height: 100%;
+    width: 0;
+    border-radius: 999px;
+    background: var(--color-luc);
+    transition: width 0.15s, background-color 0.15s;
+  }
+  .trang-thai-dd {
+    margin-top: 0.375rem;
+    font-size: 0.8125rem;
+    color: var(--color-luc);
+  }
+  .trang-thai-dd[data-muc='vang'] {
+    color: #8a5300;
+  }
+  .trang-thai-dd[data-muc='do'] {
+    color: var(--color-do);
+    font-weight: 700;
+  }
+  .hang-nut {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.625rem;
+  }
+  .hop-zip {
+    padding: 1rem;
+    border: 1px solid var(--color-vien);
+    border-radius: var(--radius-the);
+    background: var(--color-nen);
+  }
+  .ds-zip {
+    display: grid;
+    gap: 0 1rem;
+  }
+  @media (min-width: 40rem) {
+    .ds-zip {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  .ds-zip code {
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 39.99rem) {
+    .che-do {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      width: 100%;
+      gap: 0.375rem;
+    }
+    .che-do :global(.chon) {
+      padding-inline: 0.25rem;
+      white-space: nowrap;
+    }
+    /* màn hẹp: bỏ icon để chữ nút không tràn */
+    .che-do :global(svg) {
+      display: none;
+    }
+    .the-mau {
+      gap: 0.5rem;
+      padding: 0.5rem 0.5rem;
+      font-size: 0.8125rem;
+    }
+    .i-mau {
+      width: 1.875rem;
+      height: 1.875rem;
+    }
+    .xem-truoc,
+    .xem-tho,
+    .o-sua {
+      height: 22rem;
+    }
+  }
+</style>
+
+<script>
+  import { lay, baoLoi, nhayChu } from '../../lib/giao-dien';
+  import { taiBlob, taiZip } from '../../lib/tai-ve';
+  import { napTuyChon, luuTuyChon, xoaTuyChon } from '../../lib/luu-tuy-chon';
+  import { dungMarkdown } from '../../lib/markdown-gon';
+  import { MAU, DINH_DANG, LOAI_DU_AN, duAnRong, apMau, sinhFile, doDai, tenTai, type DuAn } from '../../lib/quy-tac-ai';
+
+  const KHOA = 'quy-tac-ai-nhap';
+  const form = lay<HTMLFormElement>('#bieu-mau');
+  const loi = lay('#loi');
+  const daLuu = lay('#da-luu');
+  const xemTruoc = lay('#xem-truoc');
+  const xemTho = lay('#xem-tho');
+  const oSua = lay<HTMLTextAreaElement>('#o-sua');
+  const nutZip = lay<HTMLButtonElement>('#nut-zip');
+
+  interface TrangThai {
+    d: DuAn;
+    suaTay: Record<string, string>;
+    chonTai: string[];
+    mau: string;
+  }
+  const macDinh = (): TrangThai => ({ d: duAnRong(), suaTay: {}, chonTai: DINH_DANG.map((f) => f.ma), mau: '' });
+  function napNhap(): TrangThai {
+    try {
+      const tho = napTuyChon(KHOA, { json: '' }).json;
+      if (!tho) return macDinh();
+      const cu = JSON.parse(tho) as Partial<TrangThai>;
+      const m = macDinh();
+      return {
+        d: { ...m.d, ...(cu.d ?? {}) },
+        suaTay: cu.suaTay && typeof cu.suaTay === 'object' ? cu.suaTay : {},
+        chonTai: Array.isArray(cu.chonTai) ? cu.chonTai.filter((x) => DINH_DANG.some((f) => f.ma === x)) : m.chonTai,
+        mau: typeof cu.mau === 'string' ? cu.mau : '',
+      };
+    } catch {
+      return macDinh();
+    }
+  }
+  let tt = napNhap();
+  let fileXem = DINH_DANG[0].ma;
+  let cheDo: 'xem' | 'sua' | 'tho' = 'xem';
+
+  let henLuu = 0;
+  function luu() {
+    clearTimeout(henLuu);
+    henLuu = window.setTimeout(() => {
+      luuTuyChon(KHOA, { json: JSON.stringify(tt) });
+      daLuu.hidden = false;
+    }, 300);
+  }
+
+  // ---------- Đổ dữ liệu vào biểu mẫu và đọc ra ----------
+  const truong = Array.from(form.querySelectorAll<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>('[data-truong]'));
+  function doVaoForm() {
+    const d = tt.d as unknown as Record<string, unknown>;
+    for (const o of truong) {
+      const k = o.dataset.truong!;
+      if (o instanceof HTMLInputElement && o.type === 'checkbox') o.checked = Boolean(d[k]);
+      else o.value = String(d[k] ?? '');
+    }
+    form.querySelectorAll<HTMLButtonElement>('[data-ngon-ngu]').forEach((b) => b.setAttribute('aria-checked', String(b.dataset.ngonNgu === tt.d.ngonNguFile)));
+    form.querySelectorAll<HTMLInputElement>('[data-cam]').forEach((c) => (c.checked = tt.d.cam.includes(c.dataset.cam!)));
+    form.querySelectorAll<HTMLInputElement>('[data-kiem]').forEach((c) => (c.checked = tt.d.kiem.includes(c.dataset.kiem!)));
+    veCongNghe();
+    document.querySelectorAll<HTMLButtonElement>('[data-mau]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.mau === tt.mau)));
+    document.querySelectorAll<HTMLInputElement>('[data-chon-tai]').forEach((c) => (c.checked = tt.chonTai.includes(c.dataset.chonTai!)));
+    // nhãn loại dự án, điều cấm, bước kiểm theo ngôn ngữ file
+    const en = tt.d.ngonNguFile === 'en';
+    form.querySelectorAll<HTMLOptionElement>('#truong-loai option').forEach((op) => {
+      const l = LOAI_DU_AN.find((x) => x.ma === op.value);
+      if (l) op.textContent = en ? `${l.vi} (${l.en})` : l.vi;
+    });
+  }
+  function docTuForm() {
+    const d = tt.d as unknown as Record<string, unknown>;
+    for (const o of truong) {
+      const k = o.dataset.truong!;
+      d[k] = o instanceof HTMLInputElement && o.type === 'checkbox' ? o.checked : o.value;
+    }
+    tt.d.cam = Array.from(form.querySelectorAll<HTMLInputElement>('[data-cam]:checked')).map((c) => c.dataset.cam!);
+    tt.d.kiem = Array.from(form.querySelectorAll<HTMLInputElement>('[data-kiem]:checked')).map((c) => c.dataset.kiem!);
+  }
+  form.addEventListener('input', (e) => {
+    if ((e.target as HTMLElement).id === 'o-them-cn') return;
+    docTuForm();
+    capNhat();
+  });
+  form.addEventListener('change', (e) => {
+    if ((e.target as HTMLElement).id === 'o-them-cn') return;
+    docTuForm();
+    capNhat();
+  });
+  form.addEventListener('submit', (e) => e.preventDefault());
+
+  form.querySelectorAll<HTMLButtonElement>('[data-ngon-ngu]').forEach((b) =>
+    b.addEventListener('click', () => {
+      tt.d.ngonNguFile = b.dataset.ngonNgu as DuAn['ngonNguFile'];
+      doVaoForm();
+      capNhat();
+    }),
+  );
+
+  // ---------- Công nghệ ----------
+  const dsCn = lay('#ds-cong-nghe');
+  const goiY = new Set(Array.from(dsCn.querySelectorAll<HTMLButtonElement>('[data-cong-nghe]')).map((b) => b.dataset.congNghe!));
+  function veCongNghe() {
+    // công nghệ tự thêm (không có trong gợi ý) hiện thành chip riêng, bấm để bỏ
+    dsCn.querySelectorAll('[data-tu-them]').forEach((e) => e.remove());
+    for (const c of tt.d.congNghe) {
+      if (goiY.has(c)) continue;
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'chon chip-cn';
+      b.dataset.congNghe = c;
+      b.dataset.tuThem = '';
+      b.textContent = c;
+      dsCn.append(b);
+    }
+    dsCn.querySelectorAll<HTMLButtonElement>('[data-cong-nghe]').forEach((b) => b.setAttribute('aria-pressed', String(tt.d.congNghe.includes(b.dataset.congNghe!))));
+  }
+  dsCn.addEventListener('click', (e) => {
+    const b = (e.target as HTMLElement).closest<HTMLButtonElement>('[data-cong-nghe]');
+    if (!b) return;
+    const c = b.dataset.congNghe!;
+    tt.d.congNghe = tt.d.congNghe.includes(c) ? tt.d.congNghe.filter((x) => x !== c) : [...tt.d.congNghe, c];
+    veCongNghe();
+    capNhat();
+  });
+  const oThemCn = lay<HTMLInputElement>('#o-them-cn');
+  const themCn = () => {
+    const c = oThemCn.value.trim().replace(/\s+/g, ' ');
+    if (!c) {
+      oThemCn.focus();
+      return;
+    }
+    if (!tt.d.congNghe.some((x) => x.toLowerCase() === c.toLowerCase())) tt.d.congNghe = [...tt.d.congNghe, c];
+    oThemCn.value = '';
+    veCongNghe();
+    capNhat();
+  };
+  lay('#nut-them-cn').addEventListener('click', themCn);
+  oThemCn.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      e.preventDefault();
+      themCn();
+    }
+  });
+
+  // ---------- Bước ----------
+  const nutBuoc = Array.from(form.querySelectorAll<HTMLButtonElement>('[data-buoc]'));
+  let buoc = 0;
+  function denBuoc(i: number, focus = false) {
+    buoc = Math.max(0, Math.min(nutBuoc.length - 1, i));
+    nutBuoc.forEach((b, j) => {
+      const la = j === buoc;
+      b.setAttribute('aria-selected', String(la));
+      b.tabIndex = la ? 0 : -1;
+      b.toggleAttribute('data-xong', j < buoc);
+      lay(`#${b.getAttribute('aria-controls')}`).hidden = !la;
+    });
+    lay<HTMLButtonElement>('#nut-lui').disabled = buoc === 0;
+    const tiep = lay<HTMLButtonElement>('#nut-tiep');
+    lay('[data-chu]', tiep).textContent = buoc === nutBuoc.length - 1 ? 'Xong, xem file' : 'Tiếp';
+    if (focus) nutBuoc[buoc].focus();
+  }
+  nutBuoc.forEach((b, i) => {
+    b.addEventListener('click', () => denBuoc(i));
+    b.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      denBuoc((i + d + nutBuoc.length) % nutBuoc.length, true);
+    });
+  });
+  lay('#nut-lui').addEventListener('click', () => denBuoc(buoc - 1));
+  lay('#nut-tiep').addEventListener('click', () => {
+    if (buoc === nutBuoc.length - 1) {
+      lay('.cot-xem').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      return;
+    }
+    denBuoc(buoc + 1);
+    // trên điện thoại cuộn lên đầu bước mới
+    if (window.innerWidth < 1024) form.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  });
+
+  // ---------- Mẫu ----------
+  document.querySelectorAll<HTMLButtonElement>('[data-mau]').forEach((b) =>
+    b.addEventListener('click', () => {
+      const m = MAU.find((x) => x.ma === b.dataset.mau)!;
+      tt = { ...tt, d: apMau(m, tt.d.ngonNguFile), suaTay: {}, mau: m.ma };
+      doVaoForm();
+      denBuoc(0);
+      capNhat();
+    }),
+  );
+  lay('#nut-lam-lai').addEventListener('click', () => {
+    tt = macDinh();
+    xoaTuyChon(KHOA);
+    doVaoForm();
+    denBuoc(0);
+    capNhat(false);
+    daLuu.hidden = true;
+    lay<HTMLInputElement>('#truong-ten').focus();
+  });
+
+  // ---------- Xem trước ----------
+  const noiDung = (ma: string) => tt.suaTay[ma] ?? sinhFile(ma, tt.d);
+  const tabFile = Array.from(document.querySelectorAll<HTMLButtonElement>('[data-file]'));
+  tabFile.forEach((t, i) => {
+    t.addEventListener('click', () => chonFile(t.dataset.file!));
+    t.addEventListener('keydown', (e) => {
+      const d = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+      if (!d) return;
+      e.preventDefault();
+      const k = tabFile[(i + d + tabFile.length) % tabFile.length];
+      chonFile(k.dataset.file!);
+      k.focus();
+    });
+  });
+  function chonFile(ma: string) {
+    fileXem = ma;
+    tabFile.forEach((t) => {
+      const la = t.dataset.file === ma;
+      t.setAttribute('aria-selected', String(la));
+      t.tabIndex = la ? 0 : -1;
+    });
+    lay('#khung-file').setAttribute('aria-labelledby', `tf-${ma}`);
+    veXem();
+  }
+  document.querySelectorAll<HTMLButtonElement>('[data-che-do]').forEach((b) =>
+    b.addEventListener('click', () => {
+      cheDo = b.dataset.cheDo as typeof cheDo;
+      document.querySelectorAll<HTMLButtonElement>('[data-che-do]').forEach((x) => x.setAttribute('aria-checked', String(x === b)));
+      veXem();
+      if (cheDo === 'sua') oSua.focus();
+    }),
+  );
+  oSua.addEventListener('input', () => {
+    const goc = sinhFile(fileXem, tt.d);
+    if (oSua.value === goc) delete tt.suaTay[fileXem];
+    else tt.suaTay[fileXem] = oSua.value;
+    veDoDai();
+    veChamSua();
+    lay('#bao-sua').hidden = !(fileXem in tt.suaTay);
+    luu();
+  });
+  lay('#nut-bo-sua').addEventListener('click', () => {
+    delete tt.suaTay[fileXem];
+    veXem();
+    veChamSua();
+    luu();
+  });
+
+  function veChamSua() {
+    tabFile.forEach((t) => (lay('[data-cham-sua]', t).hidden = !(t.dataset.file! in tt.suaTay)));
+  }
+
+  function veDoDai() {
+    const dd = DINH_DANG.find((f) => f.ma === fileXem)!;
+    const nd = noiDung(fileXem);
+    const kq = doDai(dd, nd);
+    lay('#so-do-dai').textContent = `${kq.dong.toLocaleString('vi-VN')} dòng · ${kq.kyTu.toLocaleString('vi-VN')} ký tự · ${(kq.byte / 1024).toLocaleString('vi-VN', { maximumFractionDigits: 1 })} KiB`;
+    const phan = dd.toiDaDong ? kq.dong / dd.toiDaDong : dd.toiDaKyTu ? kq.kyTu / dd.toiDaKyTu : dd.toiDaByte ? kq.byte / dd.toiDaByte : kq.dong / 300;
+    const vach = lay('#vach-do-dai');
+    vach.style.width = `${Math.min(100, phan * 100)}%`;
+    vach.style.background = kq.canhBao.muc === 'do' ? 'var(--color-do)' : kq.canhBao.muc === 'vang' ? '#e0a400' : 'var(--color-luc)';
+    lay('.do-dai [role="progressbar"]').setAttribute('aria-valuenow', String(Math.min(100, Math.round(phan * 100))));
+    const tt2 = lay('#do-dai');
+    tt2.dataset.muc = kq.canhBao.muc;
+    const gioiHan = dd.toiDaDong ? `khuyên dùng dưới ${dd.toiDaDong} dòng` : dd.toiDaKyTu ? `tối đa ${dd.toiDaKyTu.toLocaleString('vi-VN')} ký tự` : dd.toiDaByte ? 'Codex đọc tối đa 32 KiB' : 'nên gọn dưới 300 dòng';
+    tt2.textContent = kq.canhBao.muc === 'ok' ? `Độ dài vừa phải (${gioiHan})` : kq.canhBao.chu;
+  }
+
+  function veXem() {
+    const dd = DINH_DANG.find((f) => f.ma === fileXem)!;
+    const nd = noiDung(fileXem);
+    lay('#duong-dan').textContent = dd.duongDan;
+    lay('#ghi-chu-file').textContent = dd.ghiChu;
+    lay<HTMLAnchorElement>('#nguon-file').href = dd.nguon;
+    xemTruoc.hidden = cheDo !== 'xem';
+    xemTho.hidden = cheDo !== 'tho';
+    oSua.hidden = cheDo !== 'sua';
+    if (cheDo === 'xem') xemTruoc.innerHTML = dungMarkdown(nd);
+    if (cheDo === 'tho') xemTho.textContent = nd;
+    if (cheDo === 'sua' && document.activeElement !== oSua) oSua.value = nd;
+    lay('#bao-sua').hidden = !(fileXem in tt.suaTay);
+    veDoDai();
+  }
+
+  function veZip() {
+    const n = tt.chonTai.length;
+    lay('[data-chu]', nutZip).textContent = n ? `Tải zip (${n} file)` : 'Chọn ít nhất 1 file';
+    nutZip.disabled = n === 0;
+  }
+  document.querySelectorAll<HTMLInputElement>('[data-chon-tai]').forEach((c) =>
+    c.addEventListener('change', () => {
+      tt.chonTai = Array.from(document.querySelectorAll<HTMLInputElement>('[data-chon-tai]:checked')).map((x) => x.dataset.chonTai!);
+      veZip();
+      luu();
+    }),
+  );
+
+  function capNhat(luuLai = true) {
+    veXem();
+    veChamSua();
+    veZip();
+    baoLoi(loi, null);
+    if (luuLai) luu();
+  }
+
+  // ---------- Sao chép, tải ----------
+  lay('#nut-chep').addEventListener('click', async (e) => {
+    const nut = e.currentTarget as HTMLElement;
+    try {
+      await navigator.clipboard.writeText(noiDung(fileXem));
+      nhayChu(nut, 'Đã sao chép');
+    } catch {
+      baoLoi(loi, 'Trình duyệt không cho sao chép tự động. Chuyển sang “Chữ gốc”, bôi đen rồi bấm Ctrl + C.');
+    }
+  });
+  const blobMd = (s: string) => new Blob([s], { type: 'text/markdown;charset=utf-8' });
+  lay('#nut-tai').addEventListener('click', () => {
+    const dd = DINH_DANG.find((f) => f.ma === fileXem)!;
+    taiBlob(blobMd(noiDung(fileXem)), tenTai(dd.duongDan));
+  });
+  nutZip.addEventListener('click', async () => {
+    const ds = DINH_DANG.filter((f) => tt.chonTai.includes(f.ma));
+    if (!ds.length) return;
+    nutZip.disabled = true;
+    try {
+      const ten = (tt.d.ten.trim() || 'du-an')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/gi, 'd')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+      await taiZip(
+        ds.map((f) => ({ ten: f.duongDan, blob: blobMd(noiDung(f.ma)) })),
+        `quy-tac-ai-${ten || 'du-an'}.zip`,
+      );
+      nhayChu(nutZip, 'Đã tải zip');
+    } catch (e) {
+      baoLoi(loi, `Không tạo được file zip: ${(e as Error).message}`);
+    } finally {
+      veZip();
+    }
+  });
+
+  daLuu.hidden = !napTuyChon(KHOA, { json: '' }).json;
+  doVaoForm();
+  denBuoc(0);
+  capNhat(false);
+</script>
